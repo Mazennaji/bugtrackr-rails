@@ -1,6 +1,7 @@
 class Issue < ApplicationRecord
   belongs_to :column
   belongs_to :assignee, class_name: "User", foreign_key: "assignee_id", optional: true
+  belongs_to :sprint, optional: true
   has_many :comments, dependent: :destroy
   has_many :notifications, as: :notifiable, dependent: :destroy
   has_many :activities, dependent: :destroy
@@ -29,15 +30,16 @@ class Issue < ApplicationRecord
   validates :title, presence: true
   validates :priority, inclusion: { in: PRIORITIES }, allow_nil: true
   validate :acceptable_attachments
+  validate :sprint_belongs_to_project
 
   default_scope { order(:created_at) }
 
   def self.ransackable_attributes(auth_object = nil)
-    %w[title description priority assignee_id column_id due_date created_at]
+    %w[title description priority assignee_id column_id sprint_id due_date created_at]
   end
 
   def self.ransackable_associations(auth_object = nil)
-    %w[column assignee comments labels]
+    %w[column assignee comments labels sprint]
   end
 
   def record_activity!(user:, action:, metadata: {})
@@ -58,5 +60,12 @@ class Issue < ApplicationRecord
         errors.add(:attachments, "#{attachment.filename} has an unsupported content type")
       end
     end
+  end
+
+  def sprint_belongs_to_project
+    return unless sprint && column
+    return if sprint.project_id == column.project_id
+
+    errors.add(:sprint, "must belong to the same project")
   end
 end

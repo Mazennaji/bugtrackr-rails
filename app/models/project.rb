@@ -3,6 +3,7 @@ class Project < ApplicationRecord
   has_many :columns, dependent: :destroy
   has_many :issues, through: :columns
   has_many :labels, dependent: :destroy
+  has_many :sprints, dependent: :destroy
 
   validates :name, presence: true
 
