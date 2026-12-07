@@ -16,50 +16,9 @@ BugTrackr is a backend API for issue tracking and Kanban project management, bui
 
 ## System Architecture
 
-```mermaid
-flowchart TB
-    subgraph Clients["Clients"]
-        Web["Web / SPA Frontend"]
-        Mobile["Mobile / CLI Client"]
-        Swagger["Swagger UI (/api-docs)"]
-    end
-
-    subgraph App["Rails 8.1 API Server (Puma)"]
-        Auth["JWT Auth & Ban Check<br/>(ApplicationController)"]
-        RBAC["Team Role Guard<br/>(TeamAuthorizable)"]
-        Controllers["REST API v1 Controllers<br/>Teams · Projects · Columns · Issues<br/>Comments · Attachments · Admin"]
-        Cable["ActionCable Server (/cable)<br/>BoardChannel (JWT + Team Check)"]
-        Ransack["Ransack Query Engine<br/>(Search & Filtering)"]
-    end
-
-    subgraph Async["Background Processing"]
-        Worker["Solid Queue Worker<br/>(NotifyAssigneeJob)"]
-        Mailer["ActionMailer<br/>(SMTP / Gmail)"]
-    end
-
-    subgraph Data["Data & Storage Layer"]
-        PG[("PostgreSQL 15<br/>Primary Database")]
-        Redis[("Redis 7<br/>ActionCable Pub/Sub")]
-        Storage[("ActiveStorage<br/>Local Disk / S3")]
-    end
-
-    Web & Mobile & Swagger -->|HTTPS + Bearer JWT| Auth
-    Web & Mobile -->|WebSocket + ?token=JWT| Cable
-
-    Auth --> RBAC --> Controllers
-    Controllers --> Ransack --> PG
-    Controllers -->|CRUD & Transactions| PG
-    Controllers -->|Upload / Purge Blobs| Storage
-    Controllers -->|Broadcast Board State| Redis
-    Controllers -->|Enqueue Jobs| Worker
-
-    Redis -->|Push Live Updates| Cable
-    Cable -->|Real-time Board JSON| Web & Mobile
-
-    Worker -->|Create Notification| PG
-    Worker -->|Deliver Email| Mailer
-    Controllers -->|Comment Alert| Mailer
-```
+<p align="center">
+  <img src="docs/assets/system-architecture.svg" alt="BugTrackr System Architecture" width="100%" />
+</p>
 
 ### How a request moves through the app
 
