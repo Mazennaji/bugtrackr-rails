@@ -45,6 +45,7 @@ Rails.application.routes.draw do
             resources :comments, only: [ :index, :create, :destroy ]
             resources :attachments, only: [ :index, :create, :destroy ]
             resources :labels, controller: "issue_labels", only: [ :index, :create, :destroy ]
+            resources :activities, only: [ :index ]
           end
         end
       end
