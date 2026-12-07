@@ -62,6 +62,11 @@ Rails.application.routes.draw do
               end
             end
             resources :worklogs, only: [ :index, :create, :destroy ]
+            resources :subtasks, only: [ :index, :create, :update, :destroy ] do
+              member do
+                patch :toggle
+              end
+            end
           end
         end
       end
