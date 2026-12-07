@@ -14,7 +14,13 @@ class Api::V1::ProjectsController < ApplicationController
   end
 
   def create
-    project = @team.projects.create!(project_params)
+    project = ActiveRecord::Base.transaction do
+      new_project = @team.projects.create!(project_params)
+      [ "To Do", "In Progress", "Done" ].each_with_index do |col_name, idx|
+        new_project.columns.create!(name: col_name, position: idx + 1)
+      end
+      new_project
+    end
     render json: project, status: :created
   end
 
