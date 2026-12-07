@@ -13,6 +13,7 @@ Rails.application.routes.draw do
       patch "profile", to: "profile#update"
       patch "profile/password", to: "profile#update_password"
       get "search", to: "search#index"
+      post "invitations/:token/accept", to: "team_invitations#accept"
 
       resources :bookmarks, only: [ :index, :create, :destroy ]
 
@@ -39,6 +40,7 @@ Rails.application.routes.draw do
 
       resources :teams do
         resources :team_members, only: [ :index, :create, :update, :destroy ]
+        resources :invitations, controller: "team_invitations", only: [ :index, :create, :destroy ]
         resources :projects do
           member do
             get :board
