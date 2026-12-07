@@ -6,6 +6,8 @@ class User < ApplicationRecord
   has_many :owned_teams, class_name: "Team", foreign_key: "owner_id"
   has_many :comments, dependent: :destroy
   has_many :notifications, dependent: :destroy
+  has_many :bookmarks, dependent: :destroy
+  has_many :bookmarked_issues, through: :bookmarks, source: :issue
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
   validates :name, presence: true

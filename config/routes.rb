@@ -9,6 +9,8 @@ Rails.application.routes.draw do
       post "auth/login",    to: "auth#login"
       post "auth/refresh",  to: "auth#refresh"
 
+      resources :bookmarks, only: [ :index, :create, :destroy ]
+
       resources :notifications, only: [ :index ] do
         collection do
           get :unread
