@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
-  mount Rswag::Ui::Engine => '/api-docs'
-  mount Rswag::Api::Engine => '/api-docs'
+  mount Rswag::Ui::Engine => "/api-docs"
+  mount Rswag::Api::Engine => "/api-docs"
   mount ActionCable.server => "/cable"
 
   namespace :api do
@@ -9,9 +9,9 @@ Rails.application.routes.draw do
       post "auth/login",    to: "auth#login"
       post "auth/refresh",  to: "auth#refresh"
 
-      resources :notifications, only: [:index] do
+      resources :notifications, only: [ :index ] do
         collection do
-          get  :unread
+          get :unread
           patch :mark_all_read
         end
         member do
@@ -20,8 +20,8 @@ Rails.application.routes.draw do
       end
 
       namespace :admin do
-        get  "dashboard", to: "dashboard#index"
-        resources :users, only: [:index, :show, :destroy] do
+        get "dashboard", to: "dashboard#index"
+        resources :users, only: [ :index, :show, :destroy ] do
           member do
             patch :ban
             patch :unban
@@ -31,17 +31,18 @@ Rails.application.routes.draw do
       end
 
       resources :teams do
-        resources :team_members, only: [:index, :create, :update, :destroy]
+        resources :team_members, only: [ :index, :create, :update, :destroy ]
         resources :projects do
           member do
             get :board
           end
-          resources :columns, only: [:index, :create, :update, :destroy]
+          resources :columns, only: [ :index, :create, :update, :destroy ]
           resources :issues do
             member do
               patch :move
             end
-            resources :comments, only: [:index, :create, :destroy]
+            resources :comments, only: [ :index, :create, :destroy ]
+            resources :attachments, only: [ :index, :create, :destroy ]
           end
         end
       end
