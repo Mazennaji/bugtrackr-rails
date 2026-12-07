@@ -46,6 +46,7 @@ Rails.application.routes.draw do
             resources :attachments, only: [ :index, :create, :destroy ]
             resources :labels, controller: "issue_labels", only: [ :index, :create, :destroy ]
             resources :activities, only: [ :index ]
+            resources :dependencies, controller: "issue_dependencies", only: [ :index, :create, :destroy ]
           end
         end
       end

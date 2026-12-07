@@ -6,6 +6,10 @@ class Issue < ApplicationRecord
   has_many :activities, dependent: :destroy
   has_many :issue_labels, dependent: :destroy
   has_many :labels, through: :issue_labels
+  has_many :issue_dependencies, dependent: :destroy
+  has_many :blockers, through: :issue_dependencies
+  has_many :inverse_dependencies, class_name: "IssueDependency", foreign_key: :blocker_id, dependent: :destroy
+  has_many :blocking_issues, through: :inverse_dependencies, source: :issue
   has_many_attached :attachments
 
   PRIORITIES = %w[low medium high critical].freeze
