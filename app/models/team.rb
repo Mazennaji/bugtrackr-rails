@@ -3,6 +3,7 @@ class Team < ApplicationRecord
   has_many :team_members, dependent: :destroy
   has_many :members, through: :team_members, source: :user
   has_many :projects, dependent: :destroy
+  has_many :team_invitations, dependent: :destroy
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true
