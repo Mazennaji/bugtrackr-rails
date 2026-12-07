@@ -90,9 +90,9 @@ class Api::V1::IssuesController < ApplicationController
   end
 
   def issue_params
-    params.require(:issue).permit(:title, :description, :priority, :due_date, :assignee_id, :column_id)
+    params.require(:issue).permit(:title, :description, :priority, :due_date, :assignee_id, :column_id, :sprint_id)
   rescue ActionController::ParameterMissing
-    params.permit(:title, :description, :priority, :due_date, :assignee_id, :column_id)
+    params.permit(:title, :description, :priority, :due_date, :assignee_id, :column_id, :sprint_id)
   end
 
   def broadcast_board(project)
