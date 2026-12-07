@@ -53,6 +53,11 @@ Rails.application.routes.draw do
             resources :labels, controller: "issue_labels", only: [ :index, :create, :destroy ]
             resources :activities, only: [ :index ]
             resources :dependencies, controller: "issue_dependencies", only: [ :index, :create, :destroy ]
+            resources :watchers, only: [ :index, :create ] do
+              collection do
+                delete :destroy
+              end
+            end
           end
         end
       end
