@@ -3,11 +3,25 @@ class Issue < ApplicationRecord
   belongs_to :assignee, class_name: "User", foreign_key: "assignee_id", optional: true
   has_many :comments, dependent: :destroy
   has_many :notifications, as: :notifiable, dependent: :destroy
+  has_many_attached :attachments
 
   PRIORITIES = %w[low medium high critical].freeze
+  MAX_ATTACHMENT_SIZE = 10.megabytes
+  ALLOWED_ATTACHMENT_TYPES = %w[
+    image/png
+    image/jpeg
+    image/gif
+    image/webp
+    application/pdf
+    text/plain
+    text/csv
+    application/json
+    application/zip
+  ].freeze
 
   validates :title, presence: true
   validates :priority, inclusion: { in: PRIORITIES }, allow_nil: true
+  validate :acceptable_attachments
 
   default_scope { order(:created_at) }
 
@@ -17,5 +31,21 @@ class Issue < ApplicationRecord
 
   def self.ransackable_associations(auth_object = nil)
     %w[column assignee comments]
+  end
+
+  private
+
+  def acceptable_attachments
+    return unless attachments.attached?
+
+    attachments.each do |attachment|
+      if attachment.blob.byte_size > MAX_ATTACHMENT_SIZE
+        errors.add(:attachments, "#{attachment.filename} is too large (max 10MB)")
+      end
+
+      unless ALLOWED_ATTACHMENT_TYPES.include?(attachment.blob.content_type)
+        errors.add(:attachments, "#{attachment.filename} has an unsupported content type")
+      end
+    end
   end
 end
