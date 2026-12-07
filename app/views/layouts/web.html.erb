@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BugTrackr — Ruby on Rails Kanban & Issue Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <% if current_user %>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand-badge sm">BT</div>
+          <a href="<%= root_path %>" class="brand-name" style="text-decoration:none;color:inherit">Bug<span>Trackr</span></a>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-head"><span>Teams</span></div>
+          <% if @teams.any? %>
+            <ul class="nav-list">
+              <% @teams.each do |team| %>
+                <li>
+                  <a href="<%= root_path(team_id: team.id) %>" class="nav-item <%= 'active' if team.id == current_team&.id %>" style="text-decoration:none">
+                    <%= team.name %>
+                  </a>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+          <%= form_with url: web_teams_path, method: :post, local: true, class: "inline-form", style: "margin-top:4px" do %>
+            <input type="text" name="name" placeholder="New team..." required style="padding:6px 8px;font-size:0.8rem" />
+            <button type="submit" class="icon-btn" title="Create Team">+</button>
+          <% end %>
+        </div>
+
+        <% if current_team %>
+          <div class="sidebar-section">
+            <div class="section-head"><span>Projects</span></div>
+            <ul class="nav-list">
+              <% @projects.each do |project| %>
+                <li>
+                  <a href="<%= root_path(team_id: current_team.id, project_id: project.id) %>" class="nav-item <%= 'active' if project.id == current_project&.id %>" style="text-decoration:none">
+                    <%= project.name %>
+                  </a>
+                </li>
+              <% end %>
+            </ul>
+            <%= form_with url: web_projects_path, method: :post, local: true, class: "inline-form", style: "margin-top:4px" do %>
+              <input type="text" name="name" placeholder="New project..." required style="padding:6px 8px;font-size:0.8rem" />
+              <button type="submit" class="icon-btn" title="Create Project">+</button>
+            <% end %>
+          </div>
+        <% end %>
+
+        <nav class="sidebar-section">
+          <div class="section-head"><span>Workspace</span></div>
+          <ul class="nav-list">
+            <li><a href="<%= root_path %>" class="nav-item <%= 'active' if controller_name == 'boards' %>" style="text-decoration:none">Kanban Board</a></li>
+            <li><a href="<%= web_search_path %>" class="nav-item <%= 'active' if action_name == 'search' %>" style="text-decoration:none">Global Search</a></li>
+            <li><a href="<%= web_bookmarks_path %>" class="nav-item <%= 'active' if action_name == 'bookmarks' %>" style="text-decoration:none">Bookmarks</a></li>
+            <li><a href="<%= web_sprints_path %>" class="nav-item <%= 'active' if action_name == 'sprints' %>" style="text-decoration:none">Sprints</a></li>
+            <li><a href="<%= web_analytics_path %>" class="nav-item <%= 'active' if action_name == 'analytics' %>" style="text-decoration:none">Analytics</a></li>
+            <li><a href="<%= web_profile_path %>" class="nav-item <%= 'active' if action_name == 'profile' %>" style="text-decoration:none">Profile</a></li>
+            <li><a href="/api-docs" target="_blank" class="nav-item" style="text-decoration:none">API Docs</a></li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-chip">
+            <div class="avatar"><%= current_user.name.to_s[0]&.upcase || "U" %></div>
+            <div class="user-meta">
+              <strong><%= current_user.name %></strong>
+              <small><%= current_user.email %></small>
+            </div>
+          </div>
+          <%= form_with url: web_logout_path, method: :delete, local: true do %>
+            <button type="submit" class="btn btn-ghost btn-sm">Sign Out</button>
+          <% end %>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <% if flash[:notice] %>
+          <div style="background:rgba(16,185,129,0.18);color:#6ee7b7;padding:10px 24px;border-bottom:1px solid rgba(16,185,129,0.35);font-size:0.9rem">
+            <%= flash[:notice] %>
+          </div>
+        <% end %>
+        <% if flash[:alert] %>
+          <div style="background:rgba(239,68,68,0.18);color:#fca5a5;padding:10px 24px;border-bottom:1px solid rgba(239,68,68,0.35);font-size:0.9rem">
+            <%= flash[:alert] %>
+          </div>
+        <% end %>
+
+        <%= yield %>
+      </main>
+    </div>
+  <% else %>
+    <%= yield %>
+  <% end %>
+</body>
+</html>
