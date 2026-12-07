@@ -52,7 +52,9 @@ Rails.application.routes.draw do
             member do
               patch :move
             end
-            resources :comments, only: [ :index, :create, :destroy ]
+            resources :comments, only: [ :index, :create, :destroy ] do
+              resources :reactions, controller: "comment_reactions", only: [ :index, :create, :destroy ]
+            end
             resources :attachments, only: [ :index, :create, :destroy ]
             resources :labels, controller: "issue_labels", only: [ :index, :create, :destroy ]
             resources :activities, only: [ :index ]
