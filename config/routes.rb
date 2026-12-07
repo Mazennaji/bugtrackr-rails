@@ -37,12 +37,14 @@ Rails.application.routes.draw do
             get :board
           end
           resources :columns, only: [ :index, :create, :update, :destroy ]
+          resources :labels, only: [ :index, :create, :update, :destroy ]
           resources :issues do
             member do
               patch :move
             end
             resources :comments, only: [ :index, :create, :destroy ]
             resources :attachments, only: [ :index, :create, :destroy ]
+            resources :labels, controller: "issue_labels", only: [ :index, :create, :destroy ]
           end
         end
       end
