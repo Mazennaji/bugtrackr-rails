@@ -40,6 +40,7 @@ Rails.application.routes.draw do
           get :export, to: "project_exports#show"
           resources :columns, only: [ :index, :create, :update, :destroy ]
           resources :labels, only: [ :index, :create, :update, :destroy ]
+          resources :issue_templates, only: [ :index, :create, :update, :destroy ]
           resources :webhooks, only: [ :index, :create, :update, :destroy ]
           resources :sprints do
             member do
