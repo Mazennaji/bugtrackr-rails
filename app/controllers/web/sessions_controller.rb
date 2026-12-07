@@ -1,8 +1,8 @@
-class Web::SessionsController < ActionController::Base
-  layout "web"
+class Web::SessionsController < Web::BaseController
+  skip_before_action :require_login!, :load_sidebar_context
 
   def new
-    redirect_to root_path if session[:user_id]
+    redirect_to root_path if current_user
   end
 
   def create
