@@ -52,6 +52,9 @@ Rails.application.routes.draw do
             end
           end
           resources :issues do
+            collection do
+              post :bulk
+            end
             member do
               patch :move
               post :clone
