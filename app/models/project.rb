@@ -5,6 +5,7 @@ class Project < ApplicationRecord
   has_many :labels, dependent: :destroy
   has_many :sprints, dependent: :destroy
   has_many :webhooks, dependent: :destroy
+  has_many :issue_templates, dependent: :destroy
 
   validates :name, presence: true
 
