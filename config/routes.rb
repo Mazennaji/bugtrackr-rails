@@ -36,6 +36,8 @@ Rails.application.routes.draw do
           member do
             get :board
           end
+          get :analytics, to: "project_analytics#show"
+          get :export, to: "project_exports#show"
           resources :columns, only: [ :index, :create, :update, :destroy ]
           resources :labels, only: [ :index, :create, :update, :destroy ]
           resources :webhooks, only: [ :index, :create, :update, :destroy ]
