@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 820" width="1320" height="820" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <!-- Soft drop shadow -->
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08" />
+    </filter>
+
+    <!-- Gradients -->
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+
+    <linearGradient id="clientGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <linearGradient id="railsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+
+    <linearGradient id="cableGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#6d28d9" />
+    </linearGradient>
+
+    <linearGradient id="workerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+
+    <linearGradient id="pgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+
+    <linearGradient id="redisGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#be123c" />
+    </linearGradient>
+
+    <linearGradient id="storageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+
+    <!-- Arrow markers -->
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="8" y="8" width="1304" height="804" rx="18" fill="url(#canvasBg)" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <!-- Title Header -->
+  <text x="40" y="48" font-size="23" font-weight="800" fill="#0f172a">BugTrackr — System Architecture</text>
+  <text x="40" y="70" font-size="13.5" fill="#475569">REST API, JWT &amp; RBAC Security Layer, Real-Time ActionCable WebSockets, Solid Queue Workers &amp; Persistence</text>
+
+  <!-- ==================== ZONE 1: CLIENTS (LEFT) ==================== -->
+  <rect x="36" y="100" width="240" height="590" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="6 4" />
+  <rect x="56" y="88" width="110" height="24" rx="12" fill="#2563eb" />
+  <text x="111" y="104" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">CLIENTS</text>
+
+  <!-- Web / SPA -->
+  <g filter="url(#shadow)">
+    <rect x="56" y="140" width="200" height="106" rx="12" fill="#ffffff" stroke="#3b82f6" stroke-width="2" />
+    <rect x="56" y="140" width="200" height="32" rx="10" fill="url(#clientGrad)" />
+    <text x="156" y="160" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Web / SPA App</text>
+    <text x="156" y="196" font-size="12" fill="#334155" text-anchor="middle">Kanban Board UI</text>
+    <text x="156" y="216" font-size="11.5" fill="#64748b" text-anchor="middle">HTTPS REST + WebSockets</text>
+  </g>
+
+  <!-- Mobile / CLI -->
+  <g filter="url(#shadow)">
+    <rect x="56" y="295" width="200" height="106" rx="12" fill="#ffffff" stroke="#3b82f6" stroke-width="2" />
+    <rect x="56" y="295" width="200" height="32" rx="10" fill="url(#clientGrad)" />
+    <text x="156" y="315" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Mobile / API Clients</text>
+    <text x="156" y="351" font-size="12" fill="#334155" text-anchor="middle">Bearer JWT Auth</text>
+    <text x="156" y="371" font-size="11.5" fill="#64748b" text-anchor="middle">JSON &amp; Multipart Uploads</text>
+  </g>
+
+  <!-- Swagger UI -->
+  <g filter="url(#shadow)">
+    <rect x="56" y="450" width="200" height="106" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="2" />
+    <rect x="56" y="450" width="200" height="32" rx="10" fill="url(#storageGrad)" />
+    <text x="156" y="470" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Swagger UI</text>
+    <text x="156" y="506" font-size="12" fill="#334155" text-anchor="middle">OpenAPI 3.0 Docs</text>
+    <text x="156" y="526" font-size="11.5" fill="#64748b" text-anchor="middle">Mounted at /api-docs</text>
+  </g>
+
+  <!-- ==================== ZONE 2: RAILS 8.1 API SERVER (CENTER) ==================== -->
+  <rect x="360" y="100" width="530" height="440" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.8" />
+  <rect x="380" y="88" width="248" height="24" rx="12" fill="#dc2626" />
+  <text x="504" y="104" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">RAILS 8.1 API SERVER (PUMA)</text>
+
+  <!-- Auth + Ban Gate -->
+  <g filter="url(#shadow)">
+    <rect x="384" y="136" width="228" height="84" rx="11" fill="#ffffff" stroke="#ef4444" stroke-width="2" />
+    <rect x="384" y="136" width="228" height="28" rx="9" fill="url(#railsGrad)" />
+    <text x="498" y="154" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">JWT Auth &amp; Ban Guard</text>
+    <text x="498" y="182" font-size="11.5" fill="#334155" text-anchor="middle">ApplicationController</text>
+    <text x="498" y="200" font-size="11" fill="#64748b" text-anchor="middle">JsonWebToken · 401 / 403</text>
+  </g>
+
+  <!-- RBAC Guard -->
+  <g filter="url(#shadow)">
+    <rect x="642" y="136" width="224" height="84" rx="11" fill="#ffffff" stroke="#ef4444" stroke-width="2" />
+    <rect x="642" y="136" width="224" height="28" rx="9" fill="url(#railsGrad)" />
+    <text x="754" y="154" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">Team RBAC Guard</text>
+    <text x="754" y="182" font-size="11.5" fill="#334155" text-anchor="middle">TeamAuthorizable Concern</text>
+    <text x="754" y="200" font-size="11" fill="#64748b" text-anchor="middle">owner · manager · dev · viewer</text>
+  </g>
+
+  <!-- REST Controllers -->
+  <g filter="url(#shadow)">
+    <rect x="384" y="254" width="482" height="126" rx="11" fill="#ffffff" stroke="#f97316" stroke-width="2" />
+    <rect x="384" y="254" width="482" height="30" rx="9" fill="#ea580c" />
+    <text x="625" y="273" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">REST API v1 Controllers &amp; Ransack Search</text>
+
+    <!-- Service Pills inside Controllers box -->
+    <rect x="402" y="298" width="94" height="28" rx="6" fill="#ffedd5" stroke="#fdba74" />
+    <text x="449" y="316" font-size="11.5" font-weight="600" fill="#9a3412" text-anchor="middle">Auth</text>
+
+    <rect x="506" y="298" width="114" height="28" rx="6" fill="#ffedd5" stroke="#fdba74" />
+    <text x="563" y="316" font-size="11.5" font-weight="600" fill="#9a3412" text-anchor="middle">Teams &amp; Roles</text>
+
+    <rect x="630" y="298" width="112" height="28" rx="6" fill="#ffedd5" stroke="#fdba74" />
+    <text x="686" y="316" font-size="11.5" font-weight="600" fill="#9a3412" text-anchor="middle">Projects/Cols</text>
+
+    <rect x="752" y="298" width="96" height="28" rx="6" fill="#ffedd5" stroke="#fdba74" />
+    <text x="800" y="316" font-size="11.5" font-weight="600" fill="#9a3412" text-anchor="middle">Issues</text>
+
+    <rect x="402" y="336" width="108" height="28" rx="6" fill="#fef3c7" stroke="#fcd34d" />
+    <text x="456" y="354" font-size="11.5" font-weight="600" fill="#92400e" text-anchor="middle">Comments</text>
+
+    <rect x="520" y="336" width="114" height="28" rx="6" fill="#fef3c7" stroke="#fcd34d" />
+    <text x="577" y="354" font-size="11.5" font-weight="600" fill="#92400e" text-anchor="middle">Attachments</text>
+
+    <rect x="644" y="336" width="104" height="28" rx="6" fill="#fef3c7" stroke="#fcd34d" />
+    <text x="696" y="354" font-size="11.5" font-weight="600" fill="#92400e" text-anchor="middle">Notifications</text>
+
+    <rect x="758" y="336" width="90" height="28" rx="6" fill="#fee2e2" stroke="#fca5a5" />
+    <text x="803" y="354" font-size="11.5" font-weight="600" fill="#991b1b" text-anchor="middle">Admin API</text>
+  </g>
+
+  <!-- ActionCable WebSocket Server -->
+  <g filter="url(#shadow)">
+    <rect x="384" y="414" width="376" height="102" rx="11" fill="#ffffff" stroke="#8b5cf6" stroke-width="2" />
+    <rect x="384" y="414" width="376" height="30" rx="9" fill="url(#cableGrad)" />
+    <text x="572" y="433" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">ActionCable Real-Time Server (/cable)</text>
+    <text x="572" y="468" font-size="12" font-weight="600" fill="#4c1d95" text-anchor="middle">BoardChannel · Stream: board_&lt;project_id&gt;</text>
+    <text x="572" y="490" font-size="11" fill="#64748b" text-anchor="middle">JWT auth on connect · Team check on subscribe</text>
+  </g>
+
+  <!-- ==================== ZONE 3: ASYNC WORKERS (BOTTOM CENTER) ==================== -->
+  <rect x="360" y="576" width="530" height="140" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.8" />
+  <rect x="380" y="564" width="230" height="24" rx="12" fill="#d97706" />
+  <text x="495" y="580" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">BACKGROUND PROCESSING</text>
+
+  <!-- Solid Queue -->
+  <g filter="url(#shadow)">
+    <rect x="384" y="604" width="228" height="90" rx="11" fill="#ffffff" stroke="#f59e0b" stroke-width="2" />
+    <rect x="384" y="604" width="228" height="28" rx="9" fill="url(#workerGrad)" />
+    <text x="498" y="622" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">Solid Queue Worker</text>
+    <text x="498" y="652" font-size="11.5" fill="#334155" text-anchor="middle">NotifyAssigneeJob</text>
+    <text x="498" y="672" font-size="11" fill="#64748b" text-anchor="middle">Creates Notification + queues mail</text>
+  </g>
+
+  <!-- ActionMailer -->
+  <g filter="url(#shadow)">
+    <rect x="642" y="604" width="224" height="90" rx="11" fill="#ffffff" stroke="#f59e0b" stroke-width="2" />
+    <rect x="642" y="604" width="224" height="28" rx="9" fill="url(#workerGrad)" />
+    <text x="754" y="622" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">ActionMailer (SMTP)</text>
+    <text x="754" y="652" font-size="11.5" fill="#334155" text-anchor="middle">NotificationMailer</text>
+    <text x="754" y="672" font-size="11" fill="#64748b" text-anchor="middle">issue_assigned · comment_added</text>
+  </g>
+
+  <!-- ==================== ZONE 4: DATA & STORAGE (RIGHT) ==================== -->
+  <rect x="974" y="100" width="310" height="616" rx="14" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.8" />
+  <rect x="994" y="88" width="206" height="24" rx="12" fill="#059669" />
+  <text x="1097" y="104" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">DATA &amp; STORAGE LAYER</text>
+
+  <!-- PostgreSQL -->
+  <g filter="url(#shadow)">
+    <rect x="1000" y="148" width="258" height="148" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+    <rect x="1000" y="148" width="258" height="34" rx="10" fill="url(#pgGrad)" />
+    <text x="1129" y="170" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">PostgreSQL 15</text>
+    <text x="1129" y="206" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Primary Relational Store</text>
+    <text x="1129" y="228" font-size="11.5" fill="#475569" text-anchor="middle">Users · Teams · Projects · Columns</text>
+    <text x="1129" y="248" font-size="11.5" fill="#475569" text-anchor="middle">Issues · Comments · Notifications</text>
+    <text x="1129" y="270" font-size="11" fill="#0369a1" text-anchor="middle">+ Solid Queue &amp; ActiveStorage Meta</text>
+  </g>
+
+  <!-- Redis -->
+  <g filter="url(#shadow)">
+    <rect x="1000" y="346" width="258" height="132" rx="12" fill="#ffffff" stroke="#e11d48" stroke-width="2" />
+    <rect x="1000" y="346" width="258" height="34" rx="10" fill="url(#redisGrad)" />
+    <text x="1129" y="368" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">Redis 7</text>
+    <text x="1129" y="404" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Pub/Sub Message Broker</text>
+    <text x="1129" y="426" font-size="11.5" fill="#475569" text-anchor="middle">Broadcasts live Kanban board JSON</text>
+    <text x="1129" y="446" font-size="11.5" fill="#475569" text-anchor="middle">across ActionCable channels</text>
+  </g>
+
+  <!-- ActiveStorage -->
+  <g filter="url(#shadow)">
+    <rect x="1000" y="528" width="258" height="140" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2" />
+    <rect x="1000" y="528" width="258" height="34" rx="10" fill="url(#storageGrad)" />
+    <text x="1129" y="550" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">ActiveStorage</text>
+    <text x="1129" y="586" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Object / Disk File Store</text>
+    <text x="1129" y="608" font-size="11.5" fill="#475569" text-anchor="middle">Issue attachments (max 10MB)</text>
+    <text x="1129" y="628" font-size="11.5" fill="#475569" text-anchor="middle">Images · PDF · CSV · JSON · ZIP</text>
+    <text x="1129" y="648" font-size="11" fill="#047857" text-anchor="middle">Local Disk (Dev) / S3-ready (Prod)</text>
+  </g>
+
+  <!-- ==================== CONNECTION ARROWS ==================== -->
+  <!-- Clients -> JWT Auth (HTTPS REST) -->
+  <path d="M 256 178 L 384 178" stroke="#2563eb" stroke-width="2.4" fill="none" marker-end="url(#arrowBlue)" />
+  <rect x="282" y="158" width="76" height="18" rx="4" fill="#dbeafe" />
+  <text x="320" y="171" font-size="10.5" font-weight="700" fill="#1d4ed8" text-anchor="middle">HTTPS REST</text>
+
+  <!-- Mobile -> JWT Auth -->
+  <path d="M 256 330 L 312 330 L 312 198 L 384 198" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arrowBlue)" />
+
+  <!-- Swagger -> REST Controllers -->
+  <path d="M 256 503 L 330 503 L 330 318 L 384 318" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" fill="none" marker-end="url(#arrowGreen)" />
+  <rect x="275" y="484" width="60" height="17" rx="4" fill="#d1fae5" />
+  <text x="305" y="496" font-size="10" font-weight="700" fill="#047857" text-anchor="middle">/api-docs</text>
+
+  <!-- Web <-> ActionCable (WebSocket) -->
+  <path d="M 256 220 L 296 220 L 296 465 L 384 465" stroke="#7c3aed" stroke-width="2.4" fill="none" marker-start="url(#arrowPurple)" marker-end="url(#arrowPurple)" />
+  <rect x="266" y="424" width="84" height="18" rx="4" fill="#ede9fe" />
+  <text x="308" y="437" font-size="10.5" font-weight="700" fill="#6d28d9" text-anchor="middle">WSS /cable</text>
+
+  <!-- Auth -> RBAC -->
+  <path d="M 612 178 L 642 178" stroke="#dc2626" stroke-width="2.2" fill="none" marker-end="url(#arrowRose)" />
+
+  <!-- RBAC -> Controllers -->
+  <path d="M 754 220 L 754 254" stroke="#dc2626" stroke-width="2.2" fill="none" marker-end="url(#arrowRose)" />
+
+  <!-- Controllers -> PostgreSQL -->
+  <path d="M 866 290 L 932 290 L 932 222 L 1000 222" stroke="#0284c7" stroke-width="2.4" fill="none" marker-end="url(#arrowTeal)" />
+  <rect x="896" y="238" width="70" height="18" rx="4" fill="#e0f2fe" />
+  <text x="931" y="251" font-size="10.5" font-weight="700" fill="#0369a1" text-anchor="middle">SQL CRUD</text>
+
+  <!-- Controllers -> Redis (Broadcast) -->
+  <path d="M 866 350 L 932 350 L 932 396 L 1000 396" stroke="#e11d48" stroke-width="2.4" fill="none" marker-end="url(#arrowRose)" />
+  <rect x="895" y="362" width="72" height="18" rx="4" fill="#ffe4e6" />
+  <text x="931" y="375" font-size="10.5" font-weight="700" fill="#be123c" text-anchor="middle">Publish</text>
+
+  <!-- Redis -> ActionCable -->
+  <path d="M 1000 448 L 760 448" stroke="#7c3aed" stroke-width="2.4" fill="none" marker-end="url(#arrowPurple)" />
+  <rect x="896" y="454" width="72" height="18" rx="4" fill="#ede9fe" />
+  <text x="932" y="467" font-size="10.5" font-weight="700" fill="#6d28d9" text-anchor="middle">Subscribe</text>
+
+  <!-- Controllers -> ActiveStorage -->
+  <path d="M 866 368 L 916 368 L 916 588 L 1000 588" stroke="#059669" stroke-width="2.2" fill="none" marker-end="url(#arrowGreen)" />
+  <rect x="892" y="544" width="78" height="18" rx="4" fill="#d1fae5" />
+  <text x="931" y="557" font-size="10.5" font-weight="700" fill="#047857" text-anchor="middle">Upload/Purge</text>
+
+  <!-- Controllers -> Solid Queue (Enqueue) routed cleanly in open lane to the right of ActionCable -->
+  <path d="M 812 380 L 812 552 L 498 552 L 498 604" stroke="#d97706" stroke-width="2.2" fill="none" marker-end="url(#arrowAmber)" />
+  <rect x="612" y="542" width="96" height="18" rx="4" fill="#fef3c7" />
+  <text x="660" y="555" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="middle">Enqueue Job</text>
+
+  <!-- Solid Queue -> ActionMailer -->
+  <path d="M 612 650 L 642 650" stroke="#d97706" stroke-width="2.2" fill="none" marker-end="url(#arrowAmber)" />
+
+  <!-- Solid Queue -> PostgreSQL (Write Notification) -->
+  <path d="M 544 694 L 544 748 L 1129 748 L 1129 668" stroke="#0284c7" stroke-width="0" fill="none" />
+  <path d="M 498 694 L 498 738 L 950 738 L 950 264 L 1000 264" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arrowTeal)" />
+  <rect x="650" y="728" width="166" height="18" rx="4" fill="#e0f2fe" />
+  <text x="733" y="741" font-size="10.5" font-weight="700" fill="#0369a1" text-anchor="middle">Persist Notifications (PG)</text>
+
+  <!-- ==================== FOOTER LEGEND ==================== -->
+  <rect x="36" y="762" width="1248" height="34" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" />
+  <circle cx="62" cy="779" r="5" fill="#2563eb" />
+  <text x="74" y="783" font-size="11.5" fill="#334155">HTTPS REST Traffic</text>
+
+  <circle cx="220" cy="779" r="5" fill="#7c3aed" />
+  <text x="232" y="783" font-size="11.5" fill="#334155">Real-Time WebSocket / PubSub</text>
+
+  <circle cx="445" cy="779" r="5" fill="#d97706" />
+  <text x="457" y="783" font-size="11.5" fill="#334155">Async Jobs &amp; Email</text>
+
+  <circle cx="615" cy="779" r="5" fill="#0284c7" />
+  <text x="627" y="783" font-size="11.5" fill="#334155">PostgreSQL Queries</text>
+
+  <circle cx="785" cy="779" r="5" fill="#059669" />
+  <text x="797" y="783" font-size="11.5" fill="#334155">File Storage / OpenAPI</text>
+</svg>
