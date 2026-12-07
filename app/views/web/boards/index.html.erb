@@ -1,0 +1,83 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2><%= current_project ? "#{current_project.name} — Kanban Board" : "Kanban Board" %></h2>
+    <span class="status-pill online">Pure Ruby / ERB</span>
+  </div>
+  <% if current_project %>
+    <div class="topbar-actions">
+      <%= form_with url: root_path, method: :get, local: true, style: "display:flex;gap:6px" do %>
+        <input type="search" name="q" value="<%= @query %>" class="search-input" placeholder="Filter issues..." />
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      <% end %>
+      <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">+ New Issue</a>
+    </div>
+  <% end %>
+</header>
+
+<section class="view-pane">
+  <% if current_team.nil? %>
+    <div class="panel stack" style="max-width:480px;margin:40px auto;text-align:center">
+      <h3>Welcome to BugTrackr!</h3>
+      <p class="muted">Set up your first team, project, and default Kanban columns (To Do, In Progress, Done) in one click.</p>
+      <%= form_with url: web_quick_setup_path, method: :post, local: true do %>
+        <button type="submit" class="btn btn-primary">Quick Setup: Create My First Workspace</button>
+      <% end %>
+    </div>
+  <% elsif current_project.nil? %>
+    <div class="panel stack" style="max-width:480px;margin:40px auto;text-align:center">
+      <h3>No Projects Yet</h3>
+      <p class="muted">Create a project in the left sidebar to start tracking issues.</p>
+    </div>
+  <% else %>
+    <div class="kanban-board">
+      <% @columns.each_with_index do |col, col_idx| %>
+        <% filtered_issues = @query.present? ? col.issues.select { |i| i.title.downcase.include?(@query.downcase) } : col.issues %>
+        <div class="kanban-col">
+          <div class="col-header">
+            <h3><%= col.name %></h3>
+            <span class="col-count"><%= filtered_issues.size %></span>
+          </div>
+
+          <div class="col-cards">
+            <% filtered_issues.each do |issue| %>
+              <div class="issue-card" style="cursor:default">
+                <h4>
+                  <a href="<%= web_issue_path(issue) %>" style="color:inherit;text-decoration:none">
+                    <%= issue.title %>
+                  </a>
+                </h4>
+                <div class="card-meta" style="margin-bottom:8px">
+                  <span>#<%= issue.id %></span>
+                  <% if issue.priority.present? %>
+                    <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+                  <% end %>
+                </div>
+                <div class="pill-row" style="margin-top:4px">
+                  <% if col_idx > 0 %>
+                    <%= form_with url: move_web_issue_path(issue, column_id: @columns[col_idx - 1].id), method: :patch, local: true do %>
+                      <button type="submit" class="btn btn-secondary btn-sm" style="padding:3px 7px;font-size:0.72rem">&larr; <%= @columns[col_idx - 1].name %></button>
+                    <% end %>
+                  <% end %>
+                  <% if col_idx < @columns.size - 1 %>
+                    <%= form_with url: move_web_issue_path(issue, column_id: @columns[col_idx + 1].id), method: :patch, local: true do %>
+                      <button type="submit" class="btn btn-secondary btn-sm" style="padding:3px 7px;font-size:0.72rem"><%= @columns[col_idx + 1].name %> &rarr;</button>
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Add Column Card -->
+      <div class="kanban-col">
+        <div class="col-header"><h3>+ Add Column</h3></div>
+        <%= form_with url: web_columns_path, method: :post, local: true, class: "stack" do %>
+          <input type="text" name="name" placeholder="Column name..." required />
+          <button type="submit" class="btn btn-secondary btn-sm">Add Column</button>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>
