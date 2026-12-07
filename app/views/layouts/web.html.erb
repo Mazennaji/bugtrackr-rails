@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BugTrackr — Ruby on Rails Kanban & Issue Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -11,8 +12,9 @@
     <div class="app-shell">
       <aside class="sidebar">
         <div class="sidebar-header">
-          <div class="brand-badge sm">BT</div>
-          <a href="<%= root_path %>" class="brand-name" style="text-decoration:none;color:inherit">Bug<span>Trackr</span></a>
+          <a href="<%= root_path %>" style="display:block;width:100%">
+            <img src="/logo.svg" alt="BugTrackr" style="width:100%;height:auto;border-radius:10px;display:block" />
+          </a>
         </div>
 
         <div class="sidebar-section">
