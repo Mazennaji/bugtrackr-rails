@@ -1,5 +1,8 @@
 class Api::V1::TeamsController < ApplicationController
-  before_action :set_team, only: [:show, :update, :destroy]
+  include TeamAuthorizable
+
+  before_action :set_team, only: [ :show, :update, :destroy ]
+  before_action :authorize_owner!, only: [ :update, :destroy ]
 
   def index
     teams = current_user.teams
@@ -11,11 +14,14 @@ class Api::V1::TeamsController < ApplicationController
   end
 
   def create
-    team = Team.new(team_params)
-    team.owner = current_user
-    team.save!
+    team = ActiveRecord::Base.transaction do
+      new_team = Team.new(team_params)
+      new_team.owner = current_user
+      new_team.save!
+      TeamMember.create!(team: new_team, user: current_user, role: "owner")
+      new_team
+    end
 
-    TeamMember.create!(team: team, user: current_user, role: "owner")
     render json: team, status: :created
   end
 
@@ -33,6 +39,10 @@ class Api::V1::TeamsController < ApplicationController
 
   def set_team
     @team = current_user.teams.find(params[:id])
+  end
+
+  def authorize_owner!
+    authorize_team_role!("owner")
   end
 
   def team_params

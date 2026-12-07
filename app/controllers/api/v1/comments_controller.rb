@@ -1,6 +1,9 @@
 class Api::V1::CommentsController < ApplicationController
+  include TeamAuthorizable
+
   before_action :set_issue
-  before_action :set_comment, only: [:destroy]
+  before_action :set_comment, only: [ :destroy ]
+  before_action :authorize_create_comment!, only: [ :create ]
 
   def index
     render json: @issue.comments.includes(:user)
@@ -17,7 +20,11 @@ class Api::V1::CommentsController < ApplicationController
   end
 
   def destroy
-    raise ExceptionHandler::AuthenticationError, "Not authorized" unless @comment.user == current_user
+    can_moderate = %w[owner manager].include?(current_team_member(@team)&.role)
+    unless @comment.user == current_user || can_moderate
+      raise ExceptionHandler::ForbiddenError, "Not authorized to delete this comment"
+    end
+
     @comment.destroy
     render json: { message: "Comment deleted" }
   end
@@ -25,13 +32,17 @@ class Api::V1::CommentsController < ApplicationController
   private
 
   def set_issue
-    team = current_user.teams.find(params[:team_id])
-    project = team.projects.find(params[:project_id])
+    @team = current_user.teams.find(params[:team_id])
+    project = @team.projects.find(params[:project_id])
     @issue = project.issues.find(params[:issue_id])
   end
 
   def set_comment
     @comment = @issue.comments.find(params[:id])
+  end
+
+  def authorize_create_comment!
+    authorize_team_role!("owner", "manager", "developer")
   end
 
   def notify_assignee_of_comment(comment)
