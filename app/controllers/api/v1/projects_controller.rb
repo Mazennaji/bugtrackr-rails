@@ -1,6 +1,9 @@
 class Api::V1::ProjectsController < ApplicationController
+  include TeamAuthorizable
+
   before_action :set_team
-  before_action :set_project, only: [:show, :update, :destroy, :board]
+  before_action :set_project, only: [ :show, :update, :destroy, :board ]
+  before_action :authorize_manage_projects!, only: [ :create, :update, :destroy ]
 
   def index
     render json: @team.projects
@@ -38,6 +41,10 @@ class Api::V1::ProjectsController < ApplicationController
 
   def set_project
     @project = @team.projects.find(params[:id])
+  end
+
+  def authorize_manage_projects!
+    authorize_team_role!("owner", "manager")
   end
 
   def project_params
