@@ -190,10 +190,12 @@ $$("[data-view]").forEach((btn) => {
 
 async function refreshCurrentView() {
   if (state.view === "board") await loadBoard();
+  if (state.view === "bookmarks") await loadBookmarks();
   if (state.view === "sprints") await loadSprints();
   if (state.view === "settings") await loadSettings();
   if (state.view === "analytics") await loadAnalytics();
   if (state.view === "notifications") await loadNotifications();
+  if (state.view === "profile") await loadProfile();
   if (state.view === "admin") await loadAdmin();
 }
 
@@ -361,7 +363,7 @@ async function openIssueModal(issueId) {
   form.due_date.value = issue.due_date ? issue.due_date.slice(0, 16) : "";
 
   $("#issue-modal").classList.remove("hidden");
-  await Promise.all([loadIssueComments(), loadIssueWorklogs(), loadIssueExtras(), loadIssueActivity()]);
+  await Promise.all([loadIssueSubtasks(), loadIssueComments(), loadIssueWorklogs(), loadIssueExtras(), loadIssueActivity()]);
 }
 
 $("#edit-issue-form").addEventListener("submit", async (e) => {
@@ -649,5 +651,129 @@ async function loadAdmin() {
 function escapeHtml(str) {
   return String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
 }
+
+// ==================== THEME, SUBTASKS, CLONE, BOOKMARKS, SEARCH, PROFILE ====================
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("bt_theme", theme);
+  const btn = $("#theme-toggle-btn");
+  if (btn) btn.textContent = theme === "light" ? "Dark Theme" : "Light Theme";
+}
+applyTheme(localStorage.getItem("bt_theme") || "dark");
+$("#theme-toggle-btn").addEventListener("click", () => {
+  applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+});
+
+async function loadIssueSubtasks() {
+  const data = await api(`/teams/${state.teamId}/projects/${state.projectId}/issues/${state.activeIssue.id}/subtasks`);
+  $("#subtask-summary").textContent = `Progress: ${data.completed}/${data.total} (${data.percent}%)`;
+  $("#subtasks-list").innerHTML = data.subtasks.length
+    ? data.subtasks.map((s) => `
+      <div class="row-item">
+        <label style="flex-direction:row;align-items:center;gap:8px;color:var(--text);cursor:pointer">
+          <input type="checkbox" ${s.completed ? "checked" : ""} onchange="toggleSubtask(${s.id})" />
+          <span style="${s.completed ? "text-decoration:line-through;opacity:0.6" : ""}">${escapeHtml(s.title)}</span>
+        </label>
+      </div>
+    `).join("")
+    : `<p class="muted">No subtasks yet.</p>`;
+}
+
+window.toggleSubtask = async (id) => {
+  try {
+    await api(`/teams/${state.teamId}/projects/${state.projectId}/issues/${state.activeIssue.id}/subtasks/${id}/toggle`, { method: "PATCH" });
+    await loadIssueSubtasks();
+  } catch (err) { toast(err.message); }
+};
+
+$("#subtask-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api(`/teams/${state.teamId}/projects/${state.projectId}/issues/${state.activeIssue.id}/subtasks`, {
+      method: "POST",
+      body: JSON.stringify({ title: e.target.title.value })
+    });
+    e.target.reset();
+    await loadIssueSubtasks();
+  } catch (err) { toast(err.message); }
+});
+
+$("#clone-issue-btn").addEventListener("click", async () => {
+  try {
+    await api(`/teams/${state.teamId}/projects/${state.projectId}/issues/${state.activeIssue.id}/clone`, { method: "POST" });
+    toast("Issue cloned!");
+    await loadBoard();
+  } catch (err) { toast(err.message); }
+});
+
+$("#toggle-bookmark-btn").addEventListener("click", async () => {
+  try {
+    await api("/bookmarks", { method: "POST", body: JSON.stringify({ issue_id: state.activeIssue.id }) });
+    toast("Issue bookmarked!");
+  } catch (err) { toast(err.message); }
+});
+
+async function loadBookmarks() {
+  const items = await api("/bookmarks");
+  $("#bookmarks-list").innerHTML = items.length
+    ? items.map((b) => `
+      <div class="row-item">
+        <span><strong>#${b.issue_id}</strong> ${escapeHtml(b.title)} <small class="muted">(${escapeHtml(b.project_name)} · ${escapeHtml(b.column)})</small></span>
+        <button class="btn btn-ghost btn-sm" onclick="removeBookmark(${b.issue_id})">Remove</button>
+      </div>
+    `).join("")
+    : `<p class="muted">No bookmarked issues yet.</p>`;
+}
+
+window.removeBookmark = async (issueId) => {
+  await api(`/bookmarks/${issueId}`, { method: "DELETE" });
+  await loadBookmarks();
+};
+
+$("#global-search-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = e.target.q.value;
+  try {
+    const data = await api(`/search?q=${encodeURIComponent(q)}`);
+    const parts = [];
+    if (data.projects.length) {
+      parts.push(`<h4>Projects (${data.projects.length})</h4>` + data.projects.map((p) => `<div class="row-item"><strong>${escapeHtml(p.name)}</strong><small class="muted">${escapeHtml(p.description || "")}</small></div>`).join(""));
+    }
+    if (data.issues.length) {
+      parts.push(`<h4>Issues (${data.issues.length})</h4>` + data.issues.map((i) => `<div class="row-item"><span><strong>#${i.id}</strong> ${escapeHtml(i.title)}</span><small class="muted">${escapeHtml(i.project_name)} · ${escapeHtml(i.column)}</small></div>`).join(""));
+    }
+    if (data.comments.length) {
+      parts.push(`<h4>Comments (${data.comments.length})</h4>` + data.comments.map((c) => `<div class="row-item"><span>${escapeHtml(c.body)}</span><small class="muted">${escapeHtml(c.author)} on #${c.issue_id}</small></div>`).join(""));
+    }
+    $("#global-search-results").innerHTML = parts.length ? parts.join("") : `<p class="muted">No matches found for "${escapeHtml(q)}".</p>`;
+  } catch (err) { toast(err.message); }
+});
+
+async function loadProfile() {
+  const data = await api("/profile");
+  const form = $("#profile-form");
+  form.name.value = data.name || "";
+  form.email.value = data.email || "";
+}
+
+$("#profile-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const updated = await api("/profile", { method: "PATCH", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    saveSession(state.token, { id: updated.id, name: updated.name, email: updated.email });
+    $("#user-name").textContent = updated.name;
+    $("#user-email").textContent = updated.email;
+    toast("Profile updated!");
+  } catch (err) { toast(err.message); }
+});
+
+$("#password-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api("/profile/password", { method: "PATCH", body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    e.target.reset();
+    toast("Password updated!");
+  } catch (err) { toast(err.message); }
+});
 
 initApp();
