@@ -13,15 +13,16 @@
 
 | Feature | Description |
 |---|---|
-| 🔐 JWT Authentication | Stateless token auth with secure refresh rotation |
-| 👥 Team RBAC | Owner, manager, developer, viewer roles via Pundit |
-| ⚡ Real-time Board | Live Kanban updates over ActionCable WebSockets |
+| 🔐 JWT Authentication | Stateless token auth with ban enforcement and refresh |
+| 👥 Team RBAC | Owner, manager, developer, viewer role enforcement via `TeamAuthorizable` |
+| ⚡ Real-time Board | Live Kanban updates over ActionCable WebSockets with team membership authorization |
 | 🗂️ Kanban Columns | Customizable columns per project, drag-to-move issues |
-| 🐞 Issue Tracking | Priority, assignee, due date, and status per issue |
-| 📎 File Attachments | Uploads via ActiveStorage with S3 support |
-| 💬 Comments | Threaded comments on every issue |
-| 🔔 Notifications | Assignment and update alerts via Sidekiq background jobs |
-| 🧭 RESTful API | Clean, versioned JSON API with consistent error handling |
+| 🐞 Issue Tracking | Priority (`low`, `medium`, `high`, `critical`), assignee, due date, and Ransack search/filtering |
+| 📎 File Attachments | ActiveStorage uploads with size (10MB) and content-type validation |
+| 💬 Comments | Comments on issues with assignee email alerts and owner/manager moderation |
+| 🔔 Notifications | In-app notifications and email alerts via ActiveJob / Solid Queue |
+| 🛠️ Admin Dashboard | Platform stats and user management (ban, unban, promote to admin) |
+| 📖 OpenAPI / Swagger | Interactive API docs mounted at `/api-docs` via Rswag |
 
 ---
 
@@ -29,13 +30,14 @@
 
 | Technology | Role | Version |
 |---|---|---|
-| Ruby on Rails (API mode) | Core framework | 7.x |
+| Ruby on Rails (API mode) | Core framework | 8.1 |
 | PostgreSQL | Primary database | 15 |
-| JWT | Stateless authentication | gem |
-| Pundit | Authorization policies | gem |
+| JWT + bcrypt | Stateless authentication | gem |
 | ActiveStorage | File attachment handling | built-in |
-| ActionCable | Real-time WebSocket updates | built-in |
-| Sidekiq + Redis | Background job processing | gem |
+| ActionCable + Redis | Real-time WebSocket updates | built-in |
+| Solid Queue | Background job processing | gem |
+| Ransack | Search and filtering | gem |
+| Rswag | OpenAPI / Swagger documentation | gem |
 
 ---
 
@@ -217,31 +219,31 @@ bugtrackr-rails/
 
 ## 🛡️ Authorization
 
-Roles are enforced per team using [Pundit](https://github.com/varvet/pundit) policies:
+Roles are enforced per team via the `TeamAuthorizable` controller concern:
 
 | Role | Permissions |
 |---|---|
-| `owner` | Full access — manage team, projects, issues, members |
-| `manager` | Manage projects and issues; invite members |
-| `developer` | Create and update issues; add comments and attachments |
-| `viewer` | Read-only access to projects and boards |
+| `owner` | Full access — manage team, projects, columns, issues, comments, attachments, and members |
+| `manager` | Manage projects, columns, issues, moderate comments, and manage non-owner members |
+| `developer` | Create, update, and move issues; add comments and upload/delete attachments |
+| `viewer` | Read-only access to teams, projects, boards, issues, comments, and attachments |
 
 ---
 
 ## 🧪 Running Tests
 
 ```bash
-bundle exec rspec
+bundle exec rspec spec/models spec/requests
 ```
 
 ---
 
 ## 🧭 Future Improvements
 
-- [ ] Search & advanced filtering
-- [ ] Email notifications (Mailgun / SendGrid)
-- [ ] Admin dashboard
-- [ ] Docker + Docker Compose setup
+- [x] Search & advanced filtering (Ransack)
+- [x] Email notifications (ActionMailer)
+- [x] Admin dashboard
+- [x] Docker + Docker Compose setup
 - [ ] Deploy to Fly.io / Render
 - [ ] Issue dependency graph
 - [ ] Mention & @notify system
