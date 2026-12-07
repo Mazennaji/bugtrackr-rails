@@ -337,7 +337,8 @@ $("#new-column-btn").addEventListener("click", async () => {
 
 window.quickSetupWorkspace = async () => {
   try {
-    const team = await api("/teams", { method: "POST", body: JSON.stringify({ name: "My Team" }) });
+    const teamName = state.user?.name ? `${state.user.name}'s Team` : "My Team";
+    const team = await api("/teams", { method: "POST", body: JSON.stringify({ name: teamName }) });
     await api(`/teams/${team.id}/projects`, {
       method: "POST",
       body: JSON.stringify({ name: "Main Project", description: "Default Kanban workspace" })

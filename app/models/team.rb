@@ -13,6 +13,15 @@ class Team < ApplicationRecord
   private
 
   def generate_slug
-    self.slug = name.downcase.gsub(/\s+/, "-").gsub(/[^a-z0-9-]/, "") if name.present?
+    return if name.blank? || slug.present?
+
+    base = name.downcase.gsub(/\s+/, "-").gsub(/[^a-z0-9-]/, "").presence || "team"
+    candidate = base
+    counter = 2
+    while Team.exists?(slug: candidate)
+      candidate = "#{base}-#{counter}"
+      counter += 1
+    end
+    self.slug = candidate
   end
 end
