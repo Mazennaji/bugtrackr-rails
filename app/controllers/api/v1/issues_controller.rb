@@ -20,6 +20,7 @@ class Api::V1::IssuesController < ApplicationController
     validate_assignee_membership!(issue_params[:assignee_id])
 
     issue = column.issues.create!(issue_params.except(:column_id))
+    issue.record_activity!(user: current_user, action: "created", metadata: { column: column.name })
     NotifyAssigneeJob.perform_later(issue.id) if issue.assignee.present?
     broadcast_board(@project)
     render json: issue, status: :created
@@ -35,8 +36,11 @@ class Api::V1::IssuesController < ApplicationController
     validate_assignee_membership!(attrs[:assignee_id])
 
     @issue.update!(attrs)
+    changes = @issue.saved_changes.except("updated_at")
+    @issue.record_activity!(user: current_user, action: "updated", metadata: { changes: changes }) if changes.any?
 
     if @issue.assignee_id != previous_assignee_id && @issue.assignee.present?
+      @issue.record_activity!(user: current_user, action: "assigned", metadata: { assignee_id: @issue.assignee_id })
       NotifyAssigneeJob.perform_later(@issue.id)
     end
 
@@ -45,8 +49,10 @@ class Api::V1::IssuesController < ApplicationController
   end
 
   def move
+    from_column = @issue.column.name
     new_column = @project.columns.find(params[:column_id])
     @issue.update!(column: new_column)
+    @issue.record_activity!(user: current_user, action: "moved", metadata: { from: from_column, to: new_column.name })
     broadcast_board(@project)
     render json: @issue
   end
