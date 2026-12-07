@@ -12,6 +12,7 @@ Rails.application.routes.draw do
       get "profile", to: "profile#show"
       patch "profile", to: "profile#update"
       patch "profile/password", to: "profile#update_password"
+      get "search", to: "search#index"
 
       resources :bookmarks, only: [ :index, :create, :destroy ]
 
