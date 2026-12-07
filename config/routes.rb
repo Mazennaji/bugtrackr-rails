@@ -38,6 +38,7 @@ Rails.application.routes.draw do
           end
           resources :columns, only: [ :index, :create, :update, :destroy ]
           resources :labels, only: [ :index, :create, :update, :destroy ]
+          resources :webhooks, only: [ :index, :create, :update, :destroy ]
           resources :sprints do
             member do
               patch :start
