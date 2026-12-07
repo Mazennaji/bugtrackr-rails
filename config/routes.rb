@@ -38,6 +38,12 @@ Rails.application.routes.draw do
           end
           resources :columns, only: [ :index, :create, :update, :destroy ]
           resources :labels, only: [ :index, :create, :update, :destroy ]
+          resources :sprints do
+            member do
+              patch :start
+              patch :complete
+            end
+          end
           resources :issues do
             member do
               patch :move
