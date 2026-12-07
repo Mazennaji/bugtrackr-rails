@@ -218,9 +218,19 @@ All routes are mounted under `/api/v1`. Interactive OpenAPI docs are available a
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/webhooks` | Configure outgoing HMAC-signed project webhooks |
 | `GET` | `/api/v1/teams/:team_id/projects/:project_id/analytics` | Project metrics (overdue, unassigned, logged time, breakdowns) |
 | `GET` | `/api/v1/teams/:team_id/projects/:project_id/export` | Export all project issues as JSON or CSV (`?export_format=csv`) |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/subtasks` | Manage checklist subtasks (`PATCH .../toggle` to check/uncheck) |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issue_templates` | Reusable project issue templates |
+| `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/comments/:comment_id/reactions` | Emoji reactions (`thumbs_up`, `rocket`, `eyes`, `heart`, `tada`, `thumbs_down`) |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/saved_filters` | Private & shared project filter presets |
+| `POST` | `/api/v1/teams/:team_id/projects/:project_id/issues/:id/clone` | Clone an issue with its labels and reset subtasks |
+| `POST` | `/api/v1/teams/:team_id/projects/:project_id/issues/bulk` | Bulk update column, priority, assignee, or sprint across issues |
+| `GET` / `POST` / `DELETE` | `/api/v1/bookmarks` | Personal bookmarked issues across accessible teams |
+| `GET` / `PATCH` | `/api/v1/profile` & `/api/v1/profile/password` | Manage user profile and change password |
+| `GET` | `/api/v1/search?q=...` | Global cross-project search (projects, issues, comments) |
+| `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/invitations` & `POST /api/v1/invitations/:token/accept` | Token-based team invite links |
 
 ### Built-in Web Frontend UI
-Open **`http://localhost:3000/`** (served from `public/index.html`, `public/styles.css`, `public/app.js`) for a ready-to-use web interface featuring Sign In / Register, Team & Project management, a drag-and-drop real-time Kanban board, Issue detail modal (Comments, Labels, Worklogs, Dependencies, Watchers, Attachments, Activity), Sprints, Webhooks, Analytics, CSV export, Notifications, and Admin Panel.
+Open **`http://localhost:3000/`** (served from `public/index.html`, `public/styles.css`, `public/app.js`) for a ready-to-use web interface featuring Dark/Light theme switching, Sign In / Register, Team & Project management, a drag-and-drop real-time Kanban board, Global Search, Bookmarks, Profile & Password settings, Issue detail modal (Subtasks, Clone, Comments with `@mentions`, Labels, Worklogs, Dependencies, Watchers, Attachments, Activity), Sprints, Webhooks, Analytics, CSV export, Notifications, and Admin Panel.
 
 ### Notifications & Admin
 | Method | Path | Description |

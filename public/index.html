@@ -81,10 +81,13 @@
         <div class="section-head"><span>Workspace</span></div>
         <ul class="nav-list">
           <li><button class="nav-item active" data-view="board">Kanban Board</button></li>
+          <li><button class="nav-item" data-view="search">Global Search</button></li>
+          <li><button class="nav-item" data-view="bookmarks">Bookmarks</button></li>
           <li><button class="nav-item" data-view="sprints">Sprints</button></li>
           <li><button class="nav-item" data-view="settings">Labels &amp; Webhooks</button></li>
           <li><button class="nav-item" data-view="analytics">Analytics</button></li>
           <li><button class="nav-item" data-view="notifications">Notifications <span id="unread-badge" class="badge hidden">0</span></button></li>
+          <li><button class="nav-item" data-view="profile">Profile</button></li>
           <li><button class="nav-item" data-view="admin">Admin Panel</button></li>
         </ul>
       </nav>
@@ -97,7 +100,10 @@
             <small id="user-email">email</small>
           </div>
         </div>
-        <button id="logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+        <div class="pill-row">
+          <button id="theme-toggle-btn" class="btn btn-secondary btn-sm">Light Theme</button>
+          <button id="logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+        </div>
       </div>
     </aside>
 
@@ -118,6 +124,48 @@
       <!-- Board View -->
       <section id="view-board" class="view-pane">
         <div id="kanban-board" class="kanban-board"></div>
+      </section>
+
+      <!-- Global Search View -->
+      <section id="view-search" class="view-pane hidden">
+        <div class="panel stack">
+          <form id="global-search-form" class="inline-form">
+            <input type="search" name="q" placeholder="Search issues, projects, and comments across all teams..." required />
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+          </form>
+          <div id="global-search-results" class="stack"></div>
+        </div>
+      </section>
+
+      <!-- Bookmarks View -->
+      <section id="view-bookmarks" class="view-pane hidden">
+        <div class="panel stack">
+          <h3>Bookmarked Issues</h3>
+          <div id="bookmarks-list" class="stack"></div>
+        </div>
+      </section>
+
+      <!-- Profile View -->
+      <section id="view-profile" class="view-pane hidden">
+        <div class="two-col">
+          <div class="panel">
+            <h3>Account Profile</h3>
+            <form id="profile-form" class="stack" style="margin-top:12px">
+              <label>Name <input type="text" name="name" required /></label>
+              <label>Email <input type="email" name="email" required /></label>
+              <button type="submit" class="btn btn-primary">Update Profile</button>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Change Password</h3>
+            <form id="password-form" class="stack" style="margin-top:12px">
+              <label>Current Password <input type="password" name="current_password" required /></label>
+              <label>New Password <input type="password" name="password" minlength="6" required /></label>
+              <label>Confirm Password <input type="password" name="password_confirmation" minlength="6" required /></label>
+              <button type="submit" class="btn btn-secondary">Update Password</button>
+            </form>
+          </div>
+        </div>
       </section>
 
       <!-- Sprints View -->
@@ -185,6 +233,8 @@
           <h3 id="modal-issue-title">Issue Title</h3>
         </div>
         <div class="modal-header-actions">
+          <button id="toggle-bookmark-btn" class="btn btn-secondary btn-sm">Bookmark</button>
+          <button id="clone-issue-btn" class="btn btn-secondary btn-sm">Clone</button>
           <button id="toggle-watch-btn" class="btn btn-secondary btn-sm">Watch</button>
           <button id="delete-issue-btn" class="btn btn-danger btn-sm">Delete</button>
           <button class="icon-btn" data-close-modal>&times;</button>
@@ -193,6 +243,7 @@
 
       <div class="modal-tabs">
         <button class="tab-btn active" data-issue-tab="details">Details</button>
+        <button class="tab-btn" data-issue-tab="subtasks">Subtasks</button>
         <button class="tab-btn" data-issue-tab="comments">Comments</button>
         <button class="tab-btn" data-issue-tab="worklogs">Worklogs</button>
         <button class="tab-btn" data-issue-tab="extras">Labels · Deps · Files</button>
@@ -215,6 +266,15 @@
             <label>Due Date <input type="datetime-local" name="due_date" /></label>
           </div>
           <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <div id="issue-tab-subtasks" class="modal-body hidden">
+        <p id="subtask-summary" class="muted">Progress: 0%</p>
+        <div id="subtasks-list" class="stack"></div>
+        <form id="subtask-form" class="inline-form">
+          <input type="text" name="title" placeholder="Add a checklist item..." required />
+          <button type="submit" class="btn btn-primary btn-sm">Add</button>
         </form>
       </div>
 
