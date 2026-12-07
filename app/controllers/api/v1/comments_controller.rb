@@ -17,6 +17,7 @@ class Api::V1::CommentsController < ApplicationController
 
     @issue.record_activity!(user: current_user, action: "commented", metadata: { comment_id: comment.id })
     notify_assignee_of_comment(comment)
+    NotifyMentionsJob.perform_later(comment.id)
     render json: comment, status: :created
   end
 
