@@ -3,7 +3,7 @@ class Api::V1::IssuesController < ApplicationController
 
   before_action :set_project
   before_action :set_issue, only: [ :show, :update, :destroy, :move, :clone ]
-  before_action :authorize_write_issues!, only: [ :create, :update, :move, :clone ]
+  before_action :authorize_write_issues!, only: [ :create, :update, :move, :clone, :bulk ]
   before_action :authorize_delete_issues!, only: [ :destroy ]
 
   def index
@@ -74,6 +74,29 @@ class Api::V1::IssuesController < ApplicationController
 
     broadcast_board(@project)
     render json: cloned, status: :created
+  end
+
+  def bulk
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).uniq
+    return render json: { error: "issue_ids must be provided" }, status: :unprocessable_entity if issue_ids.empty?
+
+    updates = params.permit(:column_id, :priority, :assignee_id, :sprint_id).to_h.compact_blank
+    return render json: { error: "No update attributes provided" }, status: :unprocessable_entity if updates.empty?
+
+    @project.columns.find(updates["column_id"]) if updates["column_id"].present?
+    @project.sprints.find(updates["sprint_id"]) if updates["sprint_id"].present?
+    validate_assignee_membership!(updates["assignee_id"])
+
+    issues = @project.issues.where(id: issue_ids)
+    ActiveRecord::Base.transaction do
+      issues.each do |issue|
+        issue.update!(updates)
+        issue.record_activity!(user: current_user, action: "updated", metadata: { bulk: updates })
+      end
+    end
+
+    broadcast_board(@project)
+    render json: { updated_count: issues.size, issue_ids: issues.map(&:id) }
   end
 
   def destroy
