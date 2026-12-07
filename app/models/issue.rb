@@ -14,6 +14,7 @@ class Issue < ApplicationRecord
   has_many :issue_watchers, dependent: :destroy
   has_many :watchers, through: :issue_watchers, source: :user
   has_many :worklogs, dependent: :destroy
+  has_many :subtasks, dependent: :destroy
   has_many_attached :attachments
 
   PRIORITIES = %w[low medium high critical].freeze
