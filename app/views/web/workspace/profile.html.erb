@@ -1,0 +1,26 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Profile &amp; Password</h2></div>
+</header>
+
+<section class="view-pane">
+  <div class="two-col">
+    <div class="panel">
+      <h3>Account Profile</h3>
+      <%= form_with url: web_profile_path, method: :patch, local: true, class: "stack", style: "margin-top:12px" do %>
+        <label>Name <input type="text" name="name" value="<%= current_user.name %>" required /></label>
+        <label>Email <input type="email" name="email" value="<%= current_user.email %>" required /></label>
+        <button type="submit" class="btn btn-primary">Update Profile</button>
+      <% end %>
+    </div>
+
+    <div class="panel">
+      <h3>Change Password</h3>
+      <%= form_with url: web_profile_password_path, method: :patch, local: true, class: "stack", style: "margin-top:12px" do %>
+        <label>Current Password <input type="password" name="current_password" required /></label>
+        <label>New Password <input type="password" name="password" minlength="6" required /></label>
+        <label>Confirm Password <input type="password" name="password_confirmation" minlength="6" required /></label>
+        <button type="submit" class="btn btn-secondary">Update Password</button>
+      <% end %>
+    </div>
+  </div>
+</section>

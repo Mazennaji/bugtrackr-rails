@@ -143,5 +143,7 @@ class Api::V1::IssuesController < ApplicationController
       "board_#{project.id}",
       { board: columns.as_json(include: :issues) }
     )
+  rescue StandardError => e
+    Rails.logger.warn("ActionCable broadcast skipped: #{e.class} - #{e.message}")
   end
 end

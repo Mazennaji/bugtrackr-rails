@@ -1,0 +1,121 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>#<%= @issue.id %> — <%= @issue.title %></h2>
+    <% if @issue.priority.present? %>
+      <span class="prio prio-<%= @issue.priority %>"><%= @issue.priority %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= root_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">&larr; Board</a>
+    <%= form_with url: bookmark_web_issue_path(@issue), method: :post, local: true do %>
+      <button type="submit" class="btn btn-secondary btn-sm"><%= @is_bookmarked ? "Unbookmark" : "Bookmark" %></button>
+    <% end %>
+    <%= form_with url: watch_web_issue_path(@issue), method: :post, local: true do %>
+      <button type="submit" class="btn btn-secondary btn-sm"><%= @is_watching ? "Unwatch" : "Watch" %></button>
+    <% end %>
+    <%= form_with url: clone_web_issue_path(@issue), method: :post, local: true do %>
+      <button type="submit" class="btn btn-secondary btn-sm">Clone</button>
+    <% end %>
+    <%= form_with url: web_issue_path(@issue), method: :delete, local: true do %>
+      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane">
+  <div class="two-col">
+    <!-- Left: Edit + Subtasks + Comments -->
+    <div class="stack">
+      <div class="panel">
+        <h3 style="margin-bottom:12px">Details</h3>
+        <%= form_with url: web_issue_path(@issue), method: :patch, local: true, class: "stack" do %>
+          <label>Title <input type="text" name="title" value="<%= @issue.title %>" required /></label>
+          <label>Description <textarea name="description" rows="4"><%= @issue.description %></textarea></label>
+          <div class="two-col">
+            <label>Priority
+              <select name="priority">
+                <% Issue::PRIORITIES.each do |prio| %>
+                  <option value="<%= prio %>" <%= "selected" if @issue.priority == prio %>><%= prio.capitalize %></option>
+                <% end %>
+              </select>
+            </label>
+            <label>Due Date
+              <input type="datetime-local" name="due_date" value="<%= @issue.due_date&.strftime('%Y-%m-%dT%H:%M') %>" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <h3>Subtasks (<%= @subtasks.count(&:completed) %>/<%= @subtasks.size %>)</h3>
+        <% @subtasks.each do |st| %>
+          <div class="row-item">
+            <span style="<%= 'text-decoration:line-through;opacity:0.6' if st.completed %>"><%= st.title %></span>
+            <%= form_with url: toggle_subtask_web_issue_path(@issue, subtask_id: st.id), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-sm"><%= st.completed ? "Undo" : "Complete" %></button>
+            <% end %>
+          </div>
+        <% end %>
+        <%= form_with url: subtasks_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>
+          <input type="text" name="title" placeholder="Add subtask..." required />
+          <button type="submit" class="btn btn-primary btn-sm">Add</button>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <h3>Comments (<%= @comments.size %>)</h3>
+        <% @comments.each do |c| %>
+          <div class="row-item">
+            <span><strong><%= c.user.name %>:</strong> <%= c.body %></span>
+            <small class="muted"><%= c.created_at.strftime("%b %d %H:%M") %></small>
+          </div>
+        <% end %>
+        <%= form_with url: comments_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>
+          <input type="text" name="body" placeholder="Write a comment... (@name to mention)" required />
+          <button type="submit" class="btn btn-primary btn-sm">Post</button>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Right: Move Column + Worklogs + Activity -->
+    <div class="stack">
+      <div class="panel stack">
+        <h3>Column: <%= @issue.column.name %></h3>
+        <%= form_with url: move_web_issue_path(@issue), method: :patch, local: true, class: "inline-form" do %>
+          <select name="column_id">
+            <% @columns.each do |col| %>
+              <option value="<%= col.id %>" <%= "selected" if col.id == @issue.column_id %>><%= col.name %></option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-secondary btn-sm">Move</button>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <h3>Worklogs (Total: <%= @worklogs.sum(&:minutes) %>m)</h3>
+        <% @worklogs.each do |w| %>
+          <div class="row-item">
+            <span><strong><%= w.minutes %>m</strong> — <%= w.note.presence || "Work" %></span>
+            <small class="muted"><%= w.user.name %></small>
+          </div>
+        <% end %>
+        <%= form_with url: worklogs_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>
+          <input type="number" name="minutes" min="1" placeholder="Mins" required style="max-width:90px" />
+          <input type="text" name="note" placeholder="Work note..." />
+          <button type="submit" class="btn btn-primary btn-sm">Log</button>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <h3>Activity History</h3>
+        <% @activities.each do |a| %>
+          <div class="row-item">
+            <span><strong><%= a.user.name %></strong> <%= a.action %></span>
+            <small class="muted"><%= a.created_at.strftime("%b %d %H:%M") %></small>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>

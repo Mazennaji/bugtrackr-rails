@@ -1,0 +1,20 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Bookmarked Issues</h2></div>
+</header>
+
+<section class="view-pane">
+  <div class="panel stack">
+    <% if @bookmarks.any? %>
+      <% @bookmarks.each do |b| %>
+        <div class="row-item">
+          <a href="<%= web_issue_path(b.issue) %>" style="color:#93c5fd;text-decoration:none">
+            <strong>#<%= b.issue.id %></strong> <%= b.issue.title %>
+          </a>
+          <small class="muted"><%= b.issue.column.project.name %> · <%= b.issue.column.name %></small>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="muted">No bookmarked issues yet. Open any issue and click Bookmark.</p>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Project Sprints</h2></div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <%= form_with url: web_sprints_path, method: :post, local: true, class: "inline-form" do %>
+      <input type="text" name="name" placeholder="Sprint name (e.g. Sprint 1)" required />
+      <input type="text" name="goal" placeholder="Sprint goal..." />
+      <button type="submit" class="btn btn-primary btn-sm">+ Create Sprint</button>
+    <% end %>
+  </div>
+
+  <div class="card-grid">
+    <% @sprints.each do |s| %>
+      <div class="panel stack">
+        <div class="panel-header">
+          <strong><%= s.name %></strong>
+          <span class="prio prio-<%= s.status == 'active' ? 'high' : 'low' %>"><%= s.status %></span>
+        </div>
+        <p class="muted"><%= s.goal.presence || "No goal set" %></p>
+        <p class="muted">Progress: <%= s.progress[:completed_issues] %> / <%= s.progress[:total_issues] %> done</p>
+        <div class="pill-row">
+          <% if s.status == "planned" %>
+            <%= form_with url: web_start_sprint_path(s), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-primary btn-sm">Start</button>
+            <% end %>
+          <% elsif s.status == "active" %>
+            <%= form_with url: web_complete_sprint_path(s), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-sm">Complete</button>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

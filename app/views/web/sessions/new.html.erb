@@ -1,0 +1,35 @@
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-badge">BT</div>
+      <div>
+        <h1>Bug<span>Trackr</span></h1>
+        <p>Pure Ruby on Rails &amp; ERB Issue Tracker</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <a href="<%= web_login_path %>" class="tab-btn active" style="text-decoration:none">Sign In</a>
+      <a href="<%= web_register_path %>" class="tab-btn" style="text-decoration:none">Create Account</a>
+    </div>
+
+    <% if flash[:alert] %>
+      <p style="color:#fca5a5;margin-bottom:12px;font-size:0.88rem"><%= flash[:alert] %></p>
+    <% end %>
+    <% if flash[:notice] %>
+      <p style="color:#6ee7b7;margin-bottom:12px;font-size:0.88rem"><%= flash[:notice] %></p>
+    <% end %>
+
+    <%= form_with url: web_login_path, method: :post, local: true, class: "auth-form" do %>
+      <label>Email
+        <input type="email" name="email" placeholder="you@company.com" required />
+      </label>
+      <label>Password
+        <input type="password" name="password" placeholder="••••••••" required />
+      </label>
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    <% end %>
+
+    <p class="auth-footer">API Docs available at <a href="/api-docs" target="_blank">/api-docs</a></p>
+  </div>
+</div>

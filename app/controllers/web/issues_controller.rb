@@ -1,0 +1,137 @@
+class Web::IssuesController < Web::BaseController
+  before_action :require_project!
+  before_action :set_issue, except: [ :new, :create ]
+
+  def new
+    @columns = current_project.columns
+    @sprints = current_project.sprints.order(created_at: :desc)
+    @issue = Issue.new(priority: "medium")
+  end
+
+  def create
+    column = current_project.columns.find(params[:column_id])
+    issue = column.issues.create!(issue_params)
+    issue.record_activity!(user: current_user, action: "created", metadata: { column: column.name })
+    redirect_to root_path, notice: "Issue ##{issue.id} '#{issue.title}' created!"
+  rescue ActiveRecord::RecordInvalid => e
+    flash.now[:alert] = e.message
+    @columns = current_project.columns
+    @sprints = current_project.sprints.order(created_at: :desc)
+    @issue = Issue.new(issue_params)
+    render :new, status: :unprocessable_entity
+  end
+
+  def show
+    @columns = current_project.columns
+    @comments = @issue.comments.includes(:user).order(created_at: :asc)
+    @subtasks = @issue.subtasks
+    @worklogs = @issue.worklogs.includes(:user).recent
+    @activities = @issue.activities.includes(:user).recent
+    @is_watching = @issue.issue_watchers.exists?(user_id: current_user.id)
+    @is_bookmarked = current_user.bookmarks.exists?(issue_id: @issue.id)
+  end
+
+  def update
+    @issue.update!(issue_params)
+    @issue.record_activity!(user: current_user, action: "updated", metadata: { changes: @issue.saved_changes.except("updated_at") })
+    redirect_to web_issue_path(@issue), notice: "Issue updated."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_issue_path(@issue), alert: e.message
+  end
+
+  def move
+    from_col = @issue.column.name
+    new_col = current_project.columns.find(params[:column_id])
+    @issue.update!(column: new_col)
+    @issue.record_activity!(user: current_user, action: "moved", metadata: { from: from_col, to: new_col.name })
+    redirect_back fallback_location: root_path, notice: "Moved to #{new_col.name}."
+  end
+
+  def clone
+    copy = ActiveRecord::Base.transaction do
+      dup = @issue.column.issues.create!(
+        title: "#{@issue.title} (Copy)",
+        description: @issue.description,
+        priority: @issue.priority,
+        due_date: @issue.due_date,
+        sprint_id: @issue.sprint_id
+      )
+      @issue.labels.each { |l| dup.issue_labels.create!(label: l) }
+      @issue.subtasks.each { |st| dup.subtasks.create!(title: st.title, position: st.position, completed: false) }
+      dup.record_activity!(user: current_user, action: "created", metadata: { cloned_from_id: @issue.id })
+      dup
+    end
+    redirect_to web_issue_path(copy), notice: "Cloned into Issue ##{copy.id}."
+  end
+
+  def destroy
+    @issue.destroy
+    redirect_to root_path, notice: "Issue deleted."
+  end
+
+  def create_comment
+    comment = @issue.comments.create!(body: params[:body], user: current_user)
+    @issue.record_activity!(user: current_user, action: "commented", metadata: { comment_id: comment.id })
+    NotifyMentionsJob.perform_later(comment.id)
+    redirect_to web_issue_path(@issue), notice: "Comment added."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_issue_path(@issue), alert: e.message
+  end
+
+  def create_subtask
+    pos = @issue.subtasks.count + 1
+    @issue.subtasks.create!(title: params[:title], position: pos)
+    redirect_to web_issue_path(@issue), notice: "Subtask added."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_issue_path(@issue), alert: e.message
+  end
+
+  def toggle_subtask
+    subtask = @issue.subtasks.find(params[:subtask_id])
+    subtask.toggle!
+    redirect_to web_issue_path(@issue)
+  end
+
+  def create_worklog
+    @issue.worklogs.create!(user: current_user, minutes: params[:minutes], note: params[:note])
+    redirect_to web_issue_path(@issue), notice: "Time logged."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_issue_path(@issue), alert: e.message
+  end
+
+  def toggle_watch
+    existing = @issue.issue_watchers.find_by(user_id: current_user.id)
+    if existing
+      existing.destroy
+      redirect_to web_issue_path(@issue), notice: "Stopped watching."
+    else
+      @issue.issue_watchers.create!(user: current_user)
+      redirect_to web_issue_path(@issue), notice: "Watching issue."
+    end
+  end
+
+  def toggle_bookmark
+    existing = current_user.bookmarks.find_by(issue_id: @issue.id)
+    if existing
+      existing.destroy
+      redirect_to web_issue_path(@issue), notice: "Bookmark removed."
+    else
+      current_user.bookmarks.create!(issue: @issue)
+      redirect_to web_issue_path(@issue), notice: "Issue bookmarked."
+    end
+  end
+
+  private
+
+  def require_project!
+    redirect_to root_path, alert: "Create a project first." unless current_project
+  end
+
+  def set_issue
+    @issue = current_project.issues.find(params[:id])
+  end
+
+  def issue_params
+    params.permit(:title, :description, :priority, :due_date, :sprint_id)
+  end
+end

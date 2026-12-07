@@ -3,6 +3,45 @@ Rails.application.routes.draw do
   mount Rswag::Api::Engine => "/api-docs"
   mount ActionCable.server => "/cable"
 
+  root to: "web/boards#index"
+
+  scope module: :web, as: :web do
+    get "login", to: "sessions#new"
+    post "login", to: "sessions#create"
+    get "register", to: "sessions#register"
+    post "register", to: "sessions#create_registration"
+    delete "logout", to: "sessions#destroy"
+
+    post "quick_setup", to: "boards#quick_setup"
+    post "teams", to: "boards#create_team"
+    post "projects", to: "boards#create_project"
+    post "columns", to: "boards#create_column"
+
+    resources :issues, only: [ :new, :create, :show, :update, :destroy ] do
+      member do
+        patch :move
+        post :clone
+        post :comments, action: :create_comment
+        post :subtasks, action: :create_subtask
+        patch "subtasks/:subtask_id/toggle", action: :toggle_subtask, as: :toggle_subtask
+        post :worklogs, action: :create_worklog
+        post :watch, action: :toggle_watch
+        post :bookmark, action: :toggle_bookmark
+      end
+    end
+
+    get "search", to: "workspace#search"
+    get "bookmarks", to: "workspace#bookmarks"
+    get "sprints", to: "workspace#sprints"
+    post "sprints", to: "workspace#create_sprint"
+    patch "sprints/:id/start", to: "workspace#start_sprint", as: :start_sprint
+    patch "sprints/:id/complete", to: "workspace#complete_sprint", as: :complete_sprint
+    get "analytics", to: "workspace#analytics"
+    get "profile", to: "workspace#profile"
+    patch "profile", to: "workspace#update_profile"
+    patch "profile/password", to: "workspace#update_password"
+  end
+
   namespace :api do
     namespace :v1 do
       post "auth/register", to: "auth#register"

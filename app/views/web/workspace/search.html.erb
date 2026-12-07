@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Global Search</h2></div>
+</header>
+
+<section class="view-pane">
+  <div class="panel stack">
+    <%= form_with url: web_search_path, method: :get, local: true, class: "inline-form" do %>
+      <input type="search" name="q" value="<%= @query %>" placeholder="Search projects and issues across all your teams..." required />
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    <% end %>
+
+    <% if @query.present? %>
+      <h4>Projects (<%= @found_projects.size %>)</h4>
+      <% @found_projects.each do |p| %>
+        <div class="row-item">
+          <a href="<%= root_path(team_id: p.team_id, project_id: p.id) %>" style="color:#93c5fd;text-decoration:none"><strong><%= p.name %></strong></a>
+          <small class="muted"><%= p.description %></small>
+        </div>
+      <% end %>
+
+      <h4>Issues (<%= @found_issues.size %>)</h4>
+      <% @found_issues.each do |i| %>
+        <div class="row-item">
+          <a href="<%= web_issue_path(i) %>" style="color:#93c5fd;text-decoration:none"><strong>#<%= i.id %></strong> <%= i.title %></a>
+          <small class="muted"><%= i.column.project.name %> · <%= i.column.name %></small>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

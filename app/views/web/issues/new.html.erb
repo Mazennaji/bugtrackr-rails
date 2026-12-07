@@ -1,0 +1,59 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Create New Issue — <%= current_project.name %></h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= root_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">&larr; Back to Board</a>
+  </div>
+</header>
+
+<section class="view-pane">
+  <div class="panel" style="max-width:640px;margin:0 auto">
+    <%= form_with url: web_issues_path, method: :post, local: true, class: "stack" do %>
+      <label>Title
+        <input type="text" name="title" value="<%= @issue.title %>" placeholder="e.g. Fix the login page" required />
+      </label>
+
+      <label>Description
+        <textarea name="description" rows="4" placeholder="Steps to reproduce or acceptance criteria..."><%= @issue.description %></textarea>
+      </label>
+
+      <div class="two-col">
+        <label>Column
+          <select name="column_id" required>
+            <% @columns.each do |col| %>
+              <option value="<%= col.id %>"><%= col.name %></option>
+            <% end %>
+          </select>
+        </label>
+
+        <label>Priority
+          <select name="priority">
+            <% Issue::PRIORITIES.each do |prio| %>
+              <option value="<%= prio %>" <%= "selected" if @issue.priority == prio %>><%= prio.capitalize %></option>
+            <% end %>
+          </select>
+        </label>
+      </div>
+
+      <div class="two-col">
+        <label>Due Date
+          <input type="datetime-local" name="due_date" />
+        </label>
+
+        <% if @sprints.any? %>
+          <label>Sprint (optional)
+            <select name="sprint_id">
+              <option value="">None</option>
+              <% @sprints.each do |sp| %>
+                <option value="<%= sp.id %>"><%= sp.name %> (<%= sp.status %>)</option>
+              <% end %>
+            </select>
+          </label>
+        <% end %>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Create Issue</button>
+    <% end %>
+  </div>
+</section>

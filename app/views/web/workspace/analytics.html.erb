@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Project Analytics</h2></div>
+</header>
+
+<section class="view-pane">
+  <% if current_project %>
+    <div class="stats-grid">
+      <div class="stat-card"><small>Total Issues</small><strong><%= @total_issues %></strong></div>
+      <div class="stat-card"><small>Overdue</small><strong><%= @overdue_issues %></strong></div>
+      <div class="stat-card"><small>Unassigned</small><strong><%= @unassigned_issues %></strong></div>
+      <div class="stat-card"><small>Logged Time</small><strong><%= (@total_minutes / 60.0).round(1) %>h</strong></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel stack">
+        <h3>By Column</h3>
+        <% @by_column.each do |name, count| %>
+          <div class="row-item"><span><%= name %></span><strong><%= count %></strong></div>
+        <% end %>
+      </div>
+      <div class="panel stack">
+        <h3>By Priority</h3>
+        <% @by_priority.each do |prio, count| %>
+          <div class="row-item"><span class="prio prio-<%= prio %>"><%= prio %></span><strong><%= count %></strong></div>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <p class="muted">Select or create a project first.</p>
+  <% end %>
+</section>
