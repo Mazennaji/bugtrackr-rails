@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="rubyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f87171" />
+      <stop offset="100%" stop-color="#fb923c" />
+    </linearGradient>
+  </defs>
+
+  <!-- Main Banner Card -->
+  <rect x="4" y="4" width="632" height="152" rx="20" fill="url(#bgGrad)" stroke="#334155" stroke-width="1.5" />
+
+  <!-- Subtle Kanban Column Motif (Left Icon Badge) -->
+  <g transform="translate(36, 28)">
+    <rect x="0" y="0" width="104" height="104" rx="22" fill="url(#rubyGrad)" />
+
+    <!-- 3 subtle Kanban columns inside the badge -->
+    <rect x="16" y="20" width="20" height="64" rx="5" fill="#ffffff" fill-opacity="0.16" />
+    <rect x="42" y="20" width="20" height="64" rx="5" fill="#ffffff" fill-opacity="0.16" />
+    <rect x="68" y="20" width="20" height="64" rx="5" fill="#ffffff" fill-opacity="0.16" />
+
+    <!-- Stylized Geometric Bug Icon centered over columns -->
+    <g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <!-- Antennae -->
+      <path d="M44 33 L37 23" />
+      <path d="M60 33 L67 23" />
+      <!-- Legs -->
+      <path d="M35 48 L22 44" />
+      <path d="M34 58 L20 58" />
+      <path d="M36 68 L24 75" />
+      <path d="M69 48 L82 44" />
+      <path d="M70 58 L84 58" />
+      <path d="M68 68 L80 75" />
+    </g>
+    <!-- Bug Head -->
+    <path d="M42 40 C42 33 62 33 62 40 Z" fill="#ffffff" />
+    <!-- Bug Body -->
+    <rect x="36" y="42" width="32" height="36" rx="16" fill="#ffffff" />
+    <!-- Center Wing Split + Accent Dot -->
+    <line x1="52" y1="44" x2="52" y2="76" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round" />
+    <circle cx="44" cy="54" r="2.6" fill="#b91c1c" />
+    <circle cx="60" cy="54" r="2.6" fill="#b91c1c" />
+    <circle cx="44" cy="65" r="2.2" fill="#b91c1c" />
+    <circle cx="60" cy="65" r="2.2" fill="#b91c1c" />
+  </g>
+
+  <!-- Wordmark -->
+  <text x="166" y="84" font-size="52" font-weight="800" letter-spacing="-1.2" fill="#f8fafc">Bug<tspan fill="url(#accentGrad)">Trackr</tspan></text>
+
+  <!-- Tagline -->
+  <text x="168" y="116" font-size="16" font-weight="500" fill="#94a3b8">Real-time Kanban &amp; Issue Tracking API built with Ruby on Rails</text>
+
+  <!-- Subtle Rails 8 Pill -->
+  <g transform="translate(506, 36)">
+    <rect x="0" y="0" width="96" height="28" rx="14" fill="#dc2626" fill-opacity="0.18" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1" />
+    <text x="48" y="18" font-size="12" font-weight="700" fill="#fca5a5" text-anchor="middle">RAILS 8.1</text>
+  </g>
+</svg>
