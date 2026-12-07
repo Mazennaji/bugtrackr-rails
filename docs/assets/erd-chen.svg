@@ -80,10 +80,10 @@
 
   <!-- ==================== RELATIONSHIP LINES (100% PLANAR, ZERO CROSSINGS) ==================== -->
   <!-- 1. USER (1) - OWNS - (N) TEAM -->
-  <path d="M 255 215 L 315 215 L 315 178 L 595 178 L 595 215" class="rel-line" />
+  <path d="M 255 220 L 305 220 L 305 178 L 560 178 L 560 220 L 595 220" class="rel-line" />
 
   <!-- 2. USER (M) - MEMBER_OF - (N) TEAM -->
-  <path d="M 255 252 L 315 252 L 315 282 L 595 282 L 595 252" class="rel-line" />
+  <path d="M 255 250 L 305 250 L 305 282 L 560 282 L 560 250 L 595 250" class="rel-line" />
 
   <!-- 3. TEAM (1) - HAS - (N) PROJECT -->
   <path d="M 725 235 L 1055 235" class="rel-line" />
@@ -188,12 +188,12 @@
 
   <!-- ==================== CARDINALITY BADGES ==================== -->
   <!-- OWNS (1 : N) -->
-  <circle cx="332" cy="178" r="12" class="card-bg" /><text x="332" y="178" class="card-text">1</text>
-  <circle cx="565" cy="178" r="12" class="card-bg" /><text x="565" y="178" class="card-text">N</text>
+  <circle cx="335" cy="178" r="12" class="card-bg" /><text x="335" y="178" class="card-text">1</text>
+  <circle cx="526" cy="178" r="12" class="card-bg" /><text x="526" y="178" class="card-text">N</text>
 
   <!-- MEMBER_OF (M : N) -->
   <circle cx="332" cy="282" r="12" class="card-bg" /><text x="332" y="282" class="card-text">M</text>
-  <circle cx="565" cy="282" r="12" class="card-bg" /><text x="565" y="282" class="card-text">N</text>
+  <circle cx="526" cy="282" r="12" class="card-bg" /><text x="526" y="282" class="card-text">N</text>
 
   <!-- HAS (1 : N) -->
   <circle cx="760" cy="235" r="12" class="card-bg" /><text x="760" y="235" class="card-text">1</text>
