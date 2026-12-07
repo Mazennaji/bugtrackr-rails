@@ -8,20 +8,22 @@ class DeliverWebhookJob < ApplicationJob
     return unless webhook
 
     uri = URI.parse(webhook.url)
+    return unless uri.is_a?(URI::HTTP) && uri.host.present?
+
     body = { event: event_name, timestamp: Time.current.iso8601, data: payload }.to_json
-
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = uri.scheme == "https"
-    http.open_timeout = 5
-    http.read_timeout = 10
-
     request = Net::HTTP::Post.new(uri.request_uri)
     request["Content-Type"] = "application/json"
     request["X-BugTrackr-Event"] = event_name
     request["X-BugTrackr-Signature"] = webhook.sign(body)
     request.body = body
 
-    http.request(request)
+    Net::HTTP.start(
+      uri.hostname,
+      uri.port,
+      use_ssl: uri.scheme == "https",
+      open_timeout: 5,
+      read_timeout: 10
+    ) { |http| http.request(request) }
   rescue StandardError => e
     Rails.logger.error("Webhook delivery failed for ##{webhook_id}: #{e.class} - #{e.message}")
   end

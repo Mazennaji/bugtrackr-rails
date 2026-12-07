@@ -155,6 +155,13 @@ File uploads on `Issue` (`has_many_attached :attachments`, max 10MB, validated M
 | `status` | `string` | `planned`, `active`, `completed` (default `planned`) |
 | `starts_at` / `ends_at` | `datetime` | Validated `ends_at > starts_at` |
 
+### `issue_watchers`, `worklogs` & `webhooks`
+| Table | Key Columns | Constraints / Notes |
+|---|---|---|
+| `issue_watchers` | `issue_id`, `user_id` | Unique `[issue_id, user_id]` — issue subscription tracking |
+| `worklogs` | `issue_id`, `user_id`, `minutes`, `note`, `logged_at` | Positive integer minutes for issue time tracking |
+| `webhooks` | `project_id`, `url`, `secret`, `events[]`, `active` | Signed with HMAC-SHA256 (`X-BugTrackr-Signature`) |
+
 ---
 
 ## Role-Based Permissions
@@ -206,6 +213,14 @@ All routes are mounted under `/api/v1`. Interactive OpenAPI docs are available a
 | `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/dependencies` | List, link, or unlink blocking issues (cycle-checked) |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/sprints` | Manage project sprints and inspect progress |
 | `PATCH` | `/api/v1/teams/:team_id/projects/:project_id/sprints/:id/start` \| `complete` | Transition a sprint to `active` or `completed` |
+| `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/watchers` | Watch, unwatch, or list subscribers on an issue |
+| `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/worklogs` | Log time (`minutes`, `note`) and view total hours |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/webhooks` | Configure outgoing HMAC-signed project webhooks |
+| `GET` | `/api/v1/teams/:team_id/projects/:project_id/analytics` | Project metrics (overdue, unassigned, logged time, breakdowns) |
+| `GET` | `/api/v1/teams/:team_id/projects/:project_id/export` | Export all project issues as JSON or CSV (`?export_format=csv`) |
+
+### Built-in Web Frontend UI
+Open **`http://localhost:3000/`** (served from `public/index.html`, `public/styles.css`, `public/app.js`) for a ready-to-use web interface featuring Sign In / Register, Team & Project management, a drag-and-drop real-time Kanban board, Issue detail modal (Comments, Labels, Worklogs, Dependencies, Watchers, Attachments, Activity), Sprints, Webhooks, Analytics, CSV export, Notifications, and Admin Panel.
 
 ### Notifications & Admin
 | Method | Path | Description |
