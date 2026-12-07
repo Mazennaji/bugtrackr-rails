@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13px; fill: #64748b; }
+      .entity { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2.2; rx: 4; }
+      .entity-text { font-size: 13px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; dominant-baseline: central; }
+      .rel { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+      .rel-text { font-size: 11px; font-weight: 700; fill: #92400e; text-anchor: middle; dominant-baseline: central; }
+      .attr { fill: #f8fafc; stroke: #64748b; stroke-width: 1.4; }
+      .attr-pk { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.6; }
+      .attr-text { font-size: 11px; fill: #334155; text-anchor: middle; dominant-baseline: central; }
+      .attr-pk-text { font-size: 11px; font-weight: 700; fill: #991b1b; text-anchor: middle; dominant-baseline: central; text-decoration: underline; }
+      .line { stroke: #475569; stroke-width: 1.6; fill: none; }
+      .attr-line { stroke: #94a3b8; stroke-width: 1.2; fill: none; }
+      .card { font-size: 12px; font-weight: 700; fill: #dc2626; text-anchor: middle; }
+      .legend-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .legend-text { font-size: 12px; fill: #334155; dominant-baseline: central; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="8" y="8" width="1264" height="844" rx="12" class="bg" />
+
+  <!-- Header -->
+  <text x="36" y="42" class="title">BugTrackr — Entity Relationship Diagram (Chen Notation)</text>
+  <text x="36" y="62" class="subtitle">Entities (rectangles), relationships with cardinalities (diamonds), and key attributes (ovals, underlined = primary key)</text>
+
+  <!-- ==================== LINES (RELATIONSHIPS) ==================== -->
+  <!-- USER - OWNS - TEAM -->
+  <line x1="230" y1="215" x2="365" y2="155" class="line" />
+  <line x1="455" y1="155" x2="545" y2="155" class="line" />
+
+  <!-- USER - MEMBER_OF - TEAM -->
+  <line x1="230" y1="235" x2="365" y2="255" class="line" />
+  <line x1="455" y1="255" x2="545" y2="195" class="line" />
+
+  <!-- TEAM - HAS - PROJECT -->
+  <line x1="665" y1="175" x2="775" y2="175" class="line" />
+  <line x1="865" y1="175" x2="965" y2="175" class="line" />
+
+  <!-- PROJECT - CONTAINS - COLUMN -->
+  <line x1="1025" y1="205" x2="1025" y2="285" class="line" />
+  <line x1="1025" y1="355" x2="1025" y2="415" class="line" />
+
+  <!-- COLUMN - HOLDS - ISSUE -->
+  <line x1="965" y1="445" x2="865" y2="445" class="line" />
+  <line x1="775" y1="445" x2="665" y2="445" class="line" />
+
+  <!-- USER - ASSIGNED_TO - ISSUE -->
+  <line x1="230" y1="260" x2="380" y2="445" class="line" />
+  <line x1="470" y1="445" x2="545" y2="445" class="line" />
+
+  <!-- USER - WRITES - COMMENT -->
+  <line x1="170" y1="270" x2="170" y2="465" class="line" />
+  <line x1="170" y1="535" x2="170" y2="625" class="line" />
+
+  <!-- ISSUE - HAS_COMMENT - COMMENT -->
+  <line x1="560" y1="475" x2="425" y2="655" class="line" />
+  <line x1="335" y1="655" x2="230" y2="655" class="line" />
+
+  <!-- USER - RECEIVES - NOTIFICATION -->
+  <line x1="210" y1="270" x2="495" y2="570" class="line" />
+  <line x1="585" y1="570" x2="685" y2="655" class="line" />
+
+  <!-- ISSUE - TRIGGERS - NOTIFICATION -->
+  <line x1="635" y1="475" x2="745" y2="545" class="line" />
+  <line x1="745" y1="615" x2="745" y2="635" class="line" />
+
+  <!-- ISSUE - HAS_FILE - ATTACHMENT -->
+  <line x1="665" y1="465" x2="865" y2="575" class="line" />
+  <line x1="955" y1="575" x2="1005" y2="655" class="line" />
+
+  <!-- ==================== ATTRIBUTE LINES ==================== -->
+  <!-- USER attrs -->
+  <line x1="130" y1="210" x2="80" y2="145" class="attr-line" />
+  <line x1="160" y1="210" x2="155" y2="120" class="attr-line" />
+  <line x1="190" y1="210" x2="235" y2="130" class="attr-line" />
+  <line x1="110" y1="240" x2="68" y2="235" class="attr-line" />
+  <line x1="115" y1="265" x2="75" y2="305" class="attr-line" />
+
+  <!-- MEMBER_OF role attr -->
+  <line x1="410" y1="290" x2="410" y2="328" class="attr-line" />
+
+  <!-- TEAM attrs -->
+  <line x1="585" y1="145" x2="555" y2="100" class="attr-line" />
+  <line x1="620" y1="145" x2="635" y2="95" class="attr-line" />
+  <line x1="650" y1="145" x2="705" y2="105" class="attr-line" />
+
+  <!-- PROJECT attrs -->
+  <line x1="1005" y1="145" x2="965" y2="100" class="attr-line" />
+  <line x1="1040" y1="145" x2="1055" y2="95" class="attr-line" />
+  <line x1="1085" y1="165" x2="1165" y2="145" class="attr-line" />
+
+  <!-- COLUMN attrs -->
+  <line x1="1085" y1="430" x2="1165" y2="390" class="attr-line" />
+  <line x1="1085" y1="450" x2="1175" y2="450" class="attr-line" />
+  <line x1="1085" y1="465" x2="1165" y2="505" class="attr-line" />
+
+  <!-- ISSUE attrs -->
+  <line x1="580" y1="415" x2="540" y2="355" class="attr-line" />
+  <line x1="605" y1="415" x2="615" y2="345" class="attr-line" />
+  <line x1="630" y1="415" x2="695" y2="355" class="attr-line" />
+  <line x1="650" y1="415" x2="755" y2="385" class="attr-line" />
+
+  <!-- COMMENT attrs -->
+  <line x1="125" y1="685" x2="80" y2="735" class="attr-line" />
+  <line x1="185" y1="685" x2="185" y2="745" class="attr-line" />
+  <line x1="220" y1="685" x2="275" y2="735" class="attr-line" />
+
+  <!-- NOTIFICATION attrs -->
+  <line x1="715" y1="695" x2="660" y2="745" class="attr-line" />
+  <line x1="755" y1="695" x2="755" y2="750" class="attr-line" />
+  <line x1="795" y1="695" x2="855" y2="745" class="attr-line" />
+
+  <!-- ATTACHMENT attrs -->
+  <line x1="1035" y1="695" x2="985" y2="745" class="attr-line" />
+  <line x1="1075" y1="695" x2="1085" y2="750" class="attr-line" />
+  <line x1="1115" y1="695" x2="1185" y2="740" class="attr-line" />
+
+  <!-- ==================== ENTITIES (RECTANGLES) ==================== -->
+  <!-- USER -->
+  <rect x="110" y="210" width="120" height="60" class="entity" />
+  <text x="170" y="240" class="entity-text">USER</text>
+
+  <!-- TEAM -->
+  <rect x="545" y="145" width="120" height="60" class="entity" />
+  <text x="605" y="175" class="entity-text">TEAM</text>
+
+  <!-- PROJECT -->
+  <rect x="965" y="145" width="120" height="60" class="entity" />
+  <text x="1025" y="175" class="entity-text">PROJECT</text>
+
+  <!-- COLUMN -->
+  <rect x="965" y="415" width="120" height="60" class="entity" />
+  <text x="1025" y="445" class="entity-text">COLUMN</text>
+
+  <!-- ISSUE -->
+  <rect x="545" y="415" width="120" height="60" class="entity" />
+  <text x="605" y="445" class="entity-text">ISSUE</text>
+
+  <!-- COMMENT -->
+  <rect x="110" y="625" width="120" height="60" class="entity" />
+  <text x="170" y="655" class="entity-text">COMMENT</text>
+
+  <!-- NOTIFICATION -->
+  <rect x="685" y="635" width="130" height="60" class="entity" />
+  <text x="750" y="665" class="entity-text">NOTIFICATION</text>
+
+  <!-- ATTACHMENT -->
+  <rect x="1005" y="635" width="130" height="60" class="entity" />
+  <text x="1070" y="665" class="entity-text">ATTACHMENT</text>
+
+  <!-- ==================== RELATIONSHIPS (DIAMONDS) ==================== -->
+  <!-- OWNS -->
+  <polygon points="410,125 460,155 410,185 360,155" class="rel" />
+  <text x="410" y="155" class="rel-text">OWNS</text>
+  <text x="275" y="182" class="card">1</text>
+  <text x="515" y="148" class="card">N</text>
+
+  <!-- MEMBER_OF -->
+  <polygon points="410,225 465,255 410,285 355,255" class="rel" />
+  <text x="410" y="255" class="rel-text">MEMBER_OF</text>
+  <text x="275" y="236" class="card">M</text>
+  <text x="515" y="205" class="card">N</text>
+
+  <!-- HAS -->
+  <polygon points="820,145 865,175 820,205 775,175" class="rel" />
+  <text x="820" y="175" class="rel-text">HAS</text>
+  <text x="700" y="168" class="card">1</text>
+  <text x="935" y="168" class="card">N</text>
+
+  <!-- CONTAINS -->
+  <polygon points="1025,285 1080,320 1025,355 970,320" class="rel" />
+  <text x="1025" y="320" class="rel-text">CONTAINS</text>
+  <text x="1040" y="245" class="card">1</text>
+  <text x="1040" y="395" class="card">N</text>
+
+  <!-- HOLDS -->
+  <polygon points="820,415 865,445 820,475 775,445" class="rel" />
+  <text x="820" y="445" class="rel-text">HOLDS</text>
+  <text x="935" y="438" class="card">1</text>
+  <text x="700" y="438" class="card">N</text>
+
+  <!-- ASSIGNED_TO -->
+  <polygon points="425,415 480,445 425,475 370,445" class="rel" />
+  <text x="425" y="445" class="rel-text">ASSIGNED_TO</text>
+  <text x="270" y="330" class="card">1</text>
+  <text x="518" y="438" class="card">N</text>
+
+  <!-- WRITES -->
+  <polygon points="170,465 220,500 170,535 120,500" class="rel" />
+  <text x="170" y="500" class="rel-text">WRITES</text>
+  <text x="184" y="320" class="card">1</text>
+  <text x="184" y="598" class="card">N</text>
+
+  <!-- HAS_COMMENT -->
+  <polygon points="380,625 435,655 380,685 325,655" class="rel" />
+  <text x="380" y="655" class="rel-text">HAS_COMMENT</text>
+  <text x="530" y="510" class="card">1</text>
+  <text x="260" y="648" class="card">N</text>
+
+  <!-- RECEIVES -->
+  <polygon points="540,540 590,570 540,600 490,570" class="rel" />
+  <text x="540" y="570" class="rel-text">RECEIVES</text>
+  <text x="315" y="380" class="card">1</text>
+  <text x="650" y="622" class="card">N</text>
+
+  <!-- TRIGGERS -->
+  <polygon points="745,545 800,580 745,615 690,580" class="rel" />
+  <text x="745" y="580" class="rel-text">TRIGGERS</text>
+  <text x="685" y="502" class="card">1</text>
+  <text x="760" y="628" class="card">N</text>
+
+  <!-- HAS_FILE -->
+  <polygon points="910,545 960,575 910,605 860,575" class="rel" />
+  <text x="910" y="575" class="rel-text">HAS_FILE</text>
+  <text x="740" y="500" class="card">1</text>
+  <text x="990" y="628" class="card">N</text>
+
+  <!-- ==================== ATTRIBUTES (OVALS) ==================== -->
+  <!-- USER attributes -->
+  <ellipse cx="75" cy="140" rx="34" ry="16" class="attr-pk" />
+  <text x="75" y="140" class="attr-pk-text">id</text>
+
+  <ellipse cx="155" cy="115" rx="40" ry="16" class="attr" />
+  <text x="155" y="115" class="attr-text">email</text>
+
+  <ellipse cx="238" cy="125" rx="38" ry="16" class="attr" />
+  <text x="238" y="125" class="attr-text">name</text>
+
+  <ellipse cx="58" cy="235" rx="36" ry="16" class="attr" />
+  <text x="58" y="235" class="attr-text">admin</text>
+
+  <ellipse cx="68" cy="310" rx="38" ry="16" class="attr" />
+  <text x="68" y="310" class="attr-text">banned</text>
+
+  <!-- MEMBER_OF role attribute -->
+  <ellipse cx="410" cy="340" rx="38" ry="16" class="attr" />
+  <text x="410" y="340" class="attr-text">role</text>
+
+  <!-- TEAM attributes -->
+  <ellipse cx="545" cy="95" rx="30" ry="16" class="attr-pk" />
+  <text x="545" y="95" class="attr-pk-text">id</text>
+
+  <ellipse cx="635" cy="92" rx="38" ry="16" class="attr" />
+  <text x="635" y="92" class="attr-text">name</text>
+
+  <ellipse cx="715" cy="102" rx="36" ry="16" class="attr" />
+  <text x="715" y="102" class="attr-text">slug</text>
+
+  <!-- PROJECT attributes -->
+  <ellipse cx="955" cy="95" rx="30" ry="16" class="attr-pk" />
+  <text x="955" y="95" class="attr-pk-text">id</text>
+
+  <ellipse cx="1055" cy="92" rx="38" ry="16" class="attr" />
+  <text x="1055" y="92" class="attr-text">name</text>
+
+  <ellipse cx="1182" cy="142" rx="52" ry="16" class="attr" />
+  <text x="1182" y="142" class="attr-text">description</text>
+
+  <!-- COLUMN attributes -->
+  <ellipse cx="1182" cy="388" rx="30" ry="16" class="attr-pk" />
+  <text x="1182" y="388" class="attr-pk-text">id</text>
+
+  <ellipse cx="1192" cy="450" rx="38" ry="16" class="attr" />
+  <text x="1192" y="450" class="attr-text">name</text>
+
+  <ellipse cx="1182" cy="508" rx="44" ry="16" class="attr" />
+  <text x="1182" y="508" class="attr-text">position</text>
+
+  <!-- ISSUE attributes -->
+  <ellipse cx="535" cy="350" rx="30" ry="16" class="attr-pk" />
+  <text x="535" y="350" class="attr-pk-text">id</text>
+
+  <ellipse cx="615" cy="340" rx="36" ry="16" class="attr" />
+  <text x="615" y="340" class="attr-text">title</text>
+
+  <ellipse cx="700" cy="350" rx="40" ry="16" class="attr" />
+  <text x="700" y="350" class="attr-text">priority</text>
+
+  <ellipse cx="775" cy="385" rx="44" ry="16" class="attr" />
+  <text x="775" y="385" class="attr-text">due_date</text>
+
+  <!-- COMMENT attributes -->
+  <ellipse cx="74" cy="742" rx="30" ry="16" class="attr-pk" />
+  <text x="74" y="742" class="attr-pk-text">id</text>
+
+  <ellipse cx="185" cy="752" rx="36" ry="16" class="attr" />
+  <text x="185" y="752" class="attr-text">body</text>
+
+  <ellipse cx="290" cy="742" rx="48" ry="16" class="attr" />
+  <text x="290" y="742" class="attr-text">created_at</text>
+
+  <!-- NOTIFICATION attributes -->
+  <ellipse cx="652" cy="752" rx="30" ry="16" class="attr-pk" />
+  <text x="652" y="752" class="attr-pk-text">id</text>
+
+  <ellipse cx="755" cy="756" rx="42" ry="16" class="attr" />
+  <text x="755" y="756" class="attr-text">read_at</text>
+
+  <ellipse cx="868" cy="752" rx="50" ry="16" class="attr" />
+  <text x="868" y="752" class="attr-text">notifiable</text>
+
+  <!-- ATTACHMENT attributes -->
+  <ellipse cx="978" cy="752" rx="30" ry="16" class="attr-pk" />
+  <text x="978" y="752" class="attr-pk-text">id</text>
+
+  <ellipse cx="1085" cy="756" rx="46" ry="16" class="attr" />
+  <text x="1085" y="756" class="attr-text">filename</text>
+
+  <ellipse cx="1195" cy="746" rx="52" ry="16" class="attr" />
+  <text x="1195" y="746" class="attr-text">byte_size</text>
+
+  <!-- ==================== LEGEND ==================== -->
+  <rect x="36" y="792" width="1208" height="44" class="legend-box" />
+
+  <rect x="60" y="803" width="36" height="22" class="entity" />
+  <text x="106" y="814" class="legend-text">Entity</text>
+
+  <polygon points="210,801 232,814 210,827 188,814" class="rel" />
+  <text x="242" y="814" class="legend-text">Relationship</text>
+
+  <ellipse cx="385" cy="814" rx="26" ry="12" class="attr" />
+  <text x="422" y="814" class="legend-text">Attribute</text>
+
+  <ellipse cx="535" cy="814" rx="26" ry="12" class="attr-pk" />
+  <text x="535" y="814" class="attr-pk-text">id</text>
+  <text x="572" y="814" class="legend-text">Primary Key</text>
+
+  <text x="720" y="814" class="card">1 : N / M : N</text>
+  <text x="770" y="814" class="legend-text">Cardinality Ratio</text>
+</svg>
