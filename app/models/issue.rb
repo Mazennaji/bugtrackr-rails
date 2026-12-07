@@ -3,6 +3,8 @@ class Issue < ApplicationRecord
   belongs_to :assignee, class_name: "User", foreign_key: "assignee_id", optional: true
   has_many :comments, dependent: :destroy
   has_many :notifications, as: :notifiable, dependent: :destroy
+  has_many :issue_labels, dependent: :destroy
+  has_many :labels, through: :issue_labels
   has_many_attached :attachments
 
   PRIORITIES = %w[low medium high critical].freeze
@@ -30,7 +32,7 @@ class Issue < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    %w[column assignee comments]
+    %w[column assignee comments labels]
   end
 
   private
