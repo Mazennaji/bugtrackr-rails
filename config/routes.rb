@@ -9,6 +9,10 @@ Rails.application.routes.draw do
       post "auth/login",    to: "auth#login"
       post "auth/refresh",  to: "auth#refresh"
 
+      get "profile", to: "profile#show"
+      patch "profile", to: "profile#update"
+      patch "profile/password", to: "profile#update_password"
+
       resources :bookmarks, only: [ :index, :create, :destroy ]
 
       resources :notifications, only: [ :index ] do
