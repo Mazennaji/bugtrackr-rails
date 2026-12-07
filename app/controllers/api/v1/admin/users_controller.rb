@@ -1,5 +1,5 @@
 class Api::V1::Admin::UsersController < Api::V1::Admin::BaseController
-  before_action :set_user, only: [:show, :ban, :unban, :destroy, :make_admin]
+  before_action :set_user, only: [ :show, :ban, :unban, :destroy, :make_admin ]
 
   def index
     users = User.all.order(created_at: :desc)
@@ -46,7 +46,8 @@ class Api::V1::Admin::UsersController < Api::V1::Admin::BaseController
       name:       user.name,
       email:      user.email,
       admin:      user.admin,
-      created_at: user.created_at,
+      banned:     user.banned,
+      created_at: user.created_at
     }
   end
 end
