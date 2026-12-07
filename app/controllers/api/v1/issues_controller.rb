@@ -1,6 +1,10 @@
 class Api::V1::IssuesController < ApplicationController
+  include TeamAuthorizable
+
   before_action :set_project
-  before_action :set_issue, only: [:show, :update, :destroy, :move]
+  before_action :set_issue, only: [ :show, :update, :destroy, :move ]
+  before_action :authorize_write_issues!, only: [ :create, :update, :move ]
+  before_action :authorize_delete_issues!, only: [ :destroy ]
 
   def index
     issues = @project.issues.ransack(params[:q]).result
@@ -12,24 +16,27 @@ class Api::V1::IssuesController < ApplicationController
   end
 
   def create
-    column = @project.columns.find(params[:column_id])
-    issue = column.issues.create!(issue_params)
+    column = @project.columns.find(issue_params[:column_id] || params[:column_id])
+    validate_assignee_membership!(issue_params[:assignee_id])
+
+    issue = column.issues.create!(issue_params.except(:column_id))
+    NotifyAssigneeJob.perform_later(issue.id) if issue.assignee.present?
     broadcast_board(@project)
     render json: issue, status: :created
   end
 
   def update
     previous_assignee_id = @issue.assignee_id
-    Rails.logger.info "=== PREVIOUS ASSIGNEE: #{previous_assignee_id}"
-    Rails.logger.info "=== ISSUE PARAMS: #{issue_params.inspect}"
-  
-    @issue.update!(issue_params)
-  
-    Rails.logger.info "=== NEW ASSIGNEE: #{@issue.assignee_id}"
-    Rails.logger.info "=== CHANGED?: #{@issue.assignee_id != previous_assignee_id}"
+    attrs = issue_params
+
+    if attrs[:column_id].present?
+      @project.columns.find(attrs[:column_id])
+    end
+    validate_assignee_membership!(attrs[:assignee_id])
+
+    @issue.update!(attrs)
 
     if @issue.assignee_id != previous_assignee_id && @issue.assignee.present?
-      Rails.logger.info "=== FIRING JOB"
       NotifyAssigneeJob.perform_later(@issue.id)
     end
 
@@ -53,12 +60,27 @@ class Api::V1::IssuesController < ApplicationController
   private
 
   def set_project
-    team = current_user.teams.find(params[:team_id])
-    @project = team.projects.find(params[:project_id])
+    @team = current_user.teams.find(params[:team_id])
+    @project = @team.projects.find(params[:project_id])
   end
 
   def set_issue
     @issue = @project.issues.find(params[:id])
+  end
+
+  def authorize_write_issues!
+    authorize_team_role!("owner", "manager", "developer")
+  end
+
+  def authorize_delete_issues!
+    authorize_team_role!("owner", "manager")
+  end
+
+  def validate_assignee_membership!(assignee_id)
+    return if assignee_id.blank?
+    return if @team.team_members.exists?(user_id: assignee_id)
+
+    raise ExceptionHandler::ForbiddenError, "Assignee must be a member of the team"
   end
 
   def issue_params
