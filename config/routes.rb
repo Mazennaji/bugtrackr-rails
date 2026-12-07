@@ -58,6 +58,7 @@ Rails.application.routes.draw do
                 delete :destroy
               end
             end
+            resources :worklogs, only: [ :index, :create, :destroy ]
           end
         end
       end
