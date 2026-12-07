@@ -54,6 +54,7 @@ Rails.application.routes.draw do
           resources :issues do
             member do
               patch :move
+              post :clone
             end
             resources :comments, only: [ :index, :create, :destroy ] do
               resources :reactions, controller: "comment_reactions", only: [ :index, :create, :destroy ]
