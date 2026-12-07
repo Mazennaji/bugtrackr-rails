@@ -129,6 +129,32 @@ File uploads on `Issue` (`has_many_attached :attachments`, max 10MB, validated M
 - `active_storage_attachments` — polymorphic join (`record_type`, `record_id`, `name`, `blob_id`) with a unique composite index
 - `active_storage_variant_records` — stores transformed image variants (`blob_id`, `variation_digest`)
 
+### `labels` & `issue_labels`
+| Table | Key Columns | Constraints / Notes |
+|---|---|---|
+| `labels` | `project_id`, `name`, `color` | Unique `[project_id, name]`; hex color validated (`#RRGGBB`) |
+| `issue_labels` | `issue_id`, `label_id` | Unique `[issue_id, label_id]`; enforces same-project scope |
+
+### `activities`
+| Column | Type | Constraints / Notes |
+|---|---|---|
+| `issue_id` / `user_id` | `bigint` | `NOT NULL`, FKs to `issues` and `users` |
+| `action` | `string` | `NOT NULL` (`created`, `updated`, `moved`, `assigned`, `commented`, `labeled`, `unlabeled`) |
+| `metadata` | `jsonb` | `NOT NULL`, default `{}` — stores diff/context payload |
+
+### `issue_dependencies`
+| Column | Type | Constraints / Notes |
+|---|---|---|
+| `issue_id` / `blocker_id` | `bigint` | `NOT NULL`, FKs to `issues`; unique pair, no self-blocking, BFS cycle detection |
+
+### `sprints`
+| Column | Type | Constraints / Notes |
+|---|---|---|
+| `project_id` | `bigint` | `NOT NULL`, FK → `projects.id` (referenced by nullable `issues.sprint_id`) |
+| `name` / `goal` | `string` / `text` | Sprint title and optional goal |
+| `status` | `string` | `planned`, `active`, `completed` (default `planned`) |
+| `starts_at` / `ends_at` | `datetime` | Validated `ends_at > starts_at` |
+
 ---
 
 ## Role-Based Permissions
@@ -166,14 +192,20 @@ All routes are mounted under `/api/v1`. Interactive OpenAPI docs are available a
 | `GET` | `/api/v1/teams/:team_id/projects/:id/board` | Fetch columns and their issues for a Kanban board |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/columns` | Manage board columns |
 
-### Issues, Comments & Attachments
+### Issues, Comments, Attachments, Labels, Activity, Dependencies & Sprints
 | Method | Path | Description |
 |---|---|---|
 | `GET` / `POST` | `/api/v1/teams/:team_id/projects/:project_id/issues` | Search/filter issues (`q[...]`) or create an issue |
 | `GET` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:id` | View, update, or delete an issue |
 | `PATCH` | `/api/v1/teams/:team_id/projects/:project_id/issues/:id/move` | Move an issue to another column |
-| `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/comments` | List, add, or delete comments |
+| `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/comments` | List, add (with `@mention` alerts), or delete comments |
 | `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/attachments` | List, upload, or delete file attachments |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/labels` | Manage project color-coded labels |
+| `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/labels` | List, apply, or remove labels on an issue |
+| `GET` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/activities` | Fetch chronological issue audit history |
+| `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/dependencies` | List, link, or unlink blocking issues (cycle-checked) |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/sprints` | Manage project sprints and inspect progress |
+| `PATCH` | `/api/v1/teams/:team_id/projects/:project_id/sprints/:id/start` \| `complete` | Transition a sprint to `active` or `completed` |
 
 ### Notifications & Admin
 | Method | Path | Description |
