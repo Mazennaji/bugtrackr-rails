@@ -2,8 +2,8 @@ class Api::V1::IssuesController < ApplicationController
   include TeamAuthorizable
 
   before_action :set_project
-  before_action :set_issue, only: [ :show, :update, :destroy, :move ]
-  before_action :authorize_write_issues!, only: [ :create, :update, :move ]
+  before_action :set_issue, only: [ :show, :update, :destroy, :move, :clone ]
+  before_action :authorize_write_issues!, only: [ :create, :update, :move, :clone ]
   before_action :authorize_delete_issues!, only: [ :destroy ]
 
   def index
@@ -55,6 +55,25 @@ class Api::V1::IssuesController < ApplicationController
     @issue.record_activity!(user: current_user, action: "moved", metadata: { from: from_column, to: new_column.name })
     broadcast_board(@project)
     render json: @issue
+  end
+
+  def clone
+    cloned = ActiveRecord::Base.transaction do
+      copy = @issue.column.issues.create!(
+        title: "#{@issue.title} (Copy)",
+        description: @issue.description,
+        priority: @issue.priority,
+        due_date: @issue.due_date,
+        sprint_id: @issue.sprint_id
+      )
+      @issue.labels.each { |label| copy.issue_labels.create!(label: label) }
+      @issue.subtasks.each { |st| copy.subtasks.create!(title: st.title, position: st.position, completed: false) }
+      copy.record_activity!(user: current_user, action: "created", metadata: { cloned_from_id: @issue.id })
+      copy
+    end
+
+    broadcast_board(@project)
+    render json: cloned, status: :created
   end
 
   def destroy
