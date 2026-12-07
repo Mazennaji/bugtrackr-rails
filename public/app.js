@@ -112,7 +112,10 @@ async function loadTeams() {
   } else {
     state.teamId = null;
     state.projects = [];
+    state.projectId = null;
+    state.board = [];
     renderProjects();
+    renderBoard();
   }
 }
 
@@ -239,8 +242,34 @@ function renderBoard() {
   const query = ($("#search-input").value || "").toLowerCase();
   const el = $("#kanban-board");
 
+  if (!state.teamId) {
+    el.innerHTML = `
+      <div class="panel stack" style="max-width:480px;margin:40px auto;text-align:center">
+        <h3>Welcome to BugTrackr!</h3>
+        <p class="muted">You don't have a team or project yet. Set up your first workspace with 3 default Kanban columns in one click.</p>
+        <div class="pill-row" style="justify-content:center">
+          <button class="btn btn-primary" onclick="quickSetupWorkspace()">Quick Setup: Create My First Workspace</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (!state.projectId) {
+    el.innerHTML = `
+      <div class="panel stack" style="max-width:480px;margin:40px auto;text-align:center">
+        <h3>No Projects Yet</h3>
+        <p class="muted">Create your first project to unlock your Kanban board (To Do, In Progress, Done).</p>
+        <div class="pill-row" style="justify-content:center">
+          <button class="btn btn-primary" onclick="document.getElementById('new-project-btn').click()">+ Create Project</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
   if (!state.board.length) {
-    el.innerHTML = `<p class="muted">No columns yet. Click "+ Column" to create Backlog, In Progress, or Done.</p>`;
+    el.innerHTML = `<p class="muted">No columns yet. Click "+ Column" to create To Do, In Progress, or Done.</p>`;
     return;
   }
 
@@ -306,17 +335,53 @@ $("#new-column-btn").addEventListener("click", async () => {
   } catch (err) { toast(err.message); }
 });
 
-$("#new-issue-btn").addEventListener("click", async () => {
-  if (!state.board.length) return toast("Create a column first");
-  const title = prompt("Issue title:");
-  if (!title) return;
-  const priority = prompt("Priority (low, medium, high, critical):", "medium") || "medium";
+window.quickSetupWorkspace = async () => {
+  try {
+    const team = await api("/teams", { method: "POST", body: JSON.stringify({ name: "My Team" }) });
+    await api(`/teams/${team.id}/projects`, {
+      method: "POST",
+      body: JSON.stringify({ name: "Main Project", description: "Default Kanban workspace" })
+    });
+    toast("Workspace created with To Do, In Progress, and Done columns!");
+    await loadTeams();
+  } catch (err) { toast(err.message); }
+};
+
+$$("[data-close-create-modal]").forEach((el) => {
+  el.addEventListener("click", () => $("#create-issue-modal").classList.add("hidden"));
+});
+
+$("#new-issue-btn").addEventListener("click", () => {
+  if (!state.teamId || !state.projectId) {
+    return toast("Click 'Quick Setup' or create a team & project first");
+  }
+  if (!state.board.length) {
+    return toast("Create a column first using '+ Column'");
+  }
+  const colSelect = $("#create-issue-column");
+  colSelect.innerHTML = state.board.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+  $("#create-issue-form").reset();
+  $("#create-issue-modal").classList.remove("hidden");
+});
+
+$("#create-issue-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const raw = Object.fromEntries(new FormData(e.target));
+  const payload = {
+    title: raw.title,
+    description: raw.description,
+    priority: raw.priority,
+    column_id: Number(raw.column_id)
+  };
+  if (raw.due_date) payload.due_date = raw.due_date;
+
   try {
     await api(`/teams/${state.teamId}/projects/${state.projectId}/issues`, {
       method: "POST",
-      body: JSON.stringify({ title, priority, column_id: state.board[0].id })
+      body: JSON.stringify(payload)
     });
-    toast("Issue created");
+    $("#create-issue-modal").classList.add("hidden");
+    toast("Issue created!");
     await loadBoard();
   } catch (err) { toast(err.message); }
 });
