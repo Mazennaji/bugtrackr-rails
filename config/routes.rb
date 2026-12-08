@@ -59,6 +59,10 @@ Rails.application.routes.draw do
     delete "settings/project", to: "views#destroy_project", as: :destroy_project
     patch "settings/team", to: "views#update_team_settings", as: :update_team_settings
     get "export_json", to: "views#export_json", as: :export_json
+    get "my_tasks", to: "views#my_tasks"
+    get "status_report", to: "views#status_report"
+    get "help", to: "views#help"
+    get "changelog", to: "views#changelog"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
