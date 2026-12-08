@@ -92,6 +92,10 @@ Rails.application.routes.draw do
     patch "stale/:id/bump", to: "insights#bump_issue", as: :bump_issue
     get "files", to: "insights#files"
     get "label_insights", to: "insights#label_insights"
+    get "digest", to: "insights#digest"
+    get "digest/download", to: "insights#download_digest", as: :digest_download
+    get "import", to: "insights#import"
+    post "import", to: "insights#run_import"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
