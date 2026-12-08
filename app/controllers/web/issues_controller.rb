@@ -23,13 +23,14 @@ class Web::IssuesController < Web::BaseController
 
   def show
     @columns = current_project.columns
-    @comments = @issue.comments.includes(:user).order(created_at: :asc)
+    @comments = @issue.comments.includes(:user, :reactions).order(created_at: :asc)
     @subtasks = @issue.subtasks
     @worklogs = @issue.worklogs.includes(:user).recent
     @activities = @issue.activities.includes(:user).recent
     @is_watching = @issue.issue_watchers.exists?(user_id: current_user.id)
     @is_bookmarked = current_user.bookmarks.exists?(issue_id: @issue.id)
     @available_labels = current_project.labels.where.not(id: @issue.label_ids).order(:name)
+    @project_issues = current_project.issues.where.not(id: @issue.id).order(:id)
   end
 
   def update
@@ -151,6 +152,32 @@ class Web::IssuesController < Web::BaseController
     attachment = @issue.attachments.find(params[:attachment_id])
     attachment.purge
     redirect_to web_issue_path(@issue), notice: "Attachment deleted."
+  end
+
+  def add_dependency
+    blocker = current_project.issues.find(params[:blocker_id])
+    @issue.issue_dependencies.create!(blocker: blocker)
+    redirect_to web_issue_path(@issue), notice: "Added blocker ##{blocker.id}."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_issue_path(@issue), alert: e.message
+  end
+
+  def remove_dependency
+    @issue.issue_dependencies.find_by!(blocker_id: params[:blocker_id]).destroy
+    redirect_to web_issue_path(@issue), notice: "Blocker removed."
+  end
+
+  def toggle_reaction
+    comment = @issue.comments.find(params[:comment_id])
+    existing = comment.reactions.find_by(user: current_user, emoji: params[:emoji])
+    if existing
+      existing.destroy
+    else
+      comment.reactions.create!(user: current_user, emoji: params[:emoji])
+    end
+    redirect_to web_issue_path(@issue)
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_issue_path(@issue), alert: e.message
   end
 
   private
