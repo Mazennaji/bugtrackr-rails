@@ -1,0 +1,289 @@
+<div class="landing-page">
+  <!-- Animated Ambient Background Orbs -->
+  <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+  <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+
+  <!-- Sticky Glassmorphic Navbar -->
+  <header class="landing-nav">
+    <div class="landing-container landing-nav-inner">
+      <a href="<%= web_home_path %>" class="brand-logo" aria-label="BugTrackr Home">
+        <img src="/favicon.svg" alt="BugTrackr" width="40" height="40" class="brand-logo-icon" />
+      </a>
+
+      <nav class="landing-links">
+        <a href="#features">Features</a>
+        <a href="#workflow">Workflow</a>
+        <a href="/api-docs" target="_blank">API Docs</a>
+      </nav>
+
+      <div class="landing-nav-actions">
+        <%= form_with url: web_toggle_theme_path, method: :post, local: true do %>
+          <button type="submit" class="btn btn-ghost btn-sm"><%= session[:theme] == "light" ? "Dark" : "Light" %></button>
+        <% end %>
+        <% if current_user %>
+          <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Open Workspace &rarr;</a>
+        <% else %>
+          <a href="<%= web_login_path %>" class="btn btn-secondary btn-sm">Sign In</a>
+          <a href="<%= web_register_path %>" class="btn btn-primary btn-sm">Get Started</a>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="landing-hero">
+    <div class="landing-container">
+      <div class="hero-copy">
+        <div class="hero-badge anim-fade-up">
+          <span class="pulse-dot"></span>
+          Ruby on Rails 8.1 · Zero-JS Pure ERB · Built for Speed
+        </div>
+
+        <h1 class="hero-title anim-fade-up anim-delay-1">
+          Ship faster.<br />
+          <span class="hero-gradient-text">Track every bug with clarity.</span>
+        </h1>
+
+        <p class="hero-subtitle anim-fade-up anim-delay-2">
+          A lightning-fast Kanban board, sprint planner, due-date calendar, time tracker, and REST API — all crafted in pure Ruby on Rails with zero bloated frontend JavaScript.
+        </p>
+
+        <div class="hero-ctas anim-fade-up anim-delay-3">
+          <% if current_user %>
+            <a href="<%= web_board_path %>" class="btn btn-primary btn-lg">Go to My Board &rarr;</a>
+            <a href="<%= web_dashboard_path %>" class="btn btn-secondary btn-lg">My Dashboard</a>
+          <% else %>
+            <a href="<%= web_register_path %>" class="btn btn-primary btn-lg">Start Tracking Free &rarr;</a>
+            <a href="<%= web_login_path %>" class="btn btn-secondary btn-lg">Sign In</a>
+          <% end %>
+        </div>
+
+        <div class="hero-metrics anim-fade-up anim-delay-4">
+          <div class="hero-metric">
+            <strong><%= @stats[:teams] %>+</strong>
+            <span>Active Teams</span>
+          </div>
+          <div class="hero-metric-divider"></div>
+          <div class="hero-metric">
+            <strong><%= @stats[:projects] %>+</strong>
+            <span>Projects</span>
+          </div>
+          <div class="hero-metric-divider"></div>
+          <div class="hero-metric">
+            <strong><%= @stats[:issues] %>+</strong>
+            <span>Issues Tracked</span>
+          </div>
+          <div class="hero-metric-divider"></div>
+          <div class="hero-metric">
+            <strong>0 KB</strong>
+            <span>Client JavaScript</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Live Kanban Board Preview -->
+      <div class="hero-preview anim-fade-up anim-delay-3">
+        <div class="preview-chrome">
+          <div class="preview-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="preview-url">bugtrackr / kanban-board</div>
+          <span class="status-pill online">Live</span>
+        </div>
+
+        <div class="preview-board">
+          <div class="preview-col">
+            <div class="preview-col-head">
+              <span>To Do</span>
+              <span class="col-count">2</span>
+            </div>
+            <div class="preview-card anim-float-slow">
+              <div class="preview-card-title">Add OAuth2 PKCE refresh flow</div>
+              <div class="preview-card-meta">
+                <span class="prio prio-high">High</span>
+                <span class="color-pill" style="background:#3b82f6;font-size:0.65rem;padding:2px 7px">Auth</span>
+              </div>
+            </div>
+            <div class="preview-card">
+              <div class="preview-card-title">Export sprint burndown CSV</div>
+              <div class="preview-card-meta">
+                <span class="prio prio-medium">Medium</span>
+                <span class="muted">✓ 1/3</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-col preview-col-active">
+            <div class="preview-col-head">
+              <span>In Progress</span>
+              <span class="col-count">2</span>
+            </div>
+            <div class="preview-card preview-card-highlight anim-float-med">
+              <div class="preview-card-title">Fix webhook HMAC retry queue</div>
+              <div class="preview-shimmer-bar"><div></div></div>
+              <div class="preview-card-meta">
+                <span class="prio prio-critical">Critical</span>
+                <span class="color-pill" style="background:#ef4444;font-size:0.65rem;padding:2px 7px">Backend</span>
+              </div>
+            </div>
+            <div class="preview-card">
+              <div class="preview-card-title">Polish Light &amp; Dark theme tokens</div>
+              <div class="preview-card-meta">
+                <span class="prio prio-low">Low</span>
+                <span class="muted">✓ 3/4</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-col">
+            <div class="preview-col-head">
+              <span>Done</span>
+              <span class="col-count">2</span>
+            </div>
+            <div class="preview-card anim-float-slow-rev">
+              <div class="preview-card-title">Pure Ruby RFC-4180 CSV builder</div>
+              <div class="preview-card-meta">
+                <span class="prio prio-low">Shipped</span>
+                <span class="color-pill" style="background:#10b981;font-size:0.65rem;padding:2px 7px">Ruby 4</span>
+              </div>
+            </div>
+            <div class="preview-card">
+              <div class="preview-card-title">Cycle-safe issue dependencies</div>
+              <div class="preview-card-meta">
+                <span class="prio prio-medium">Shipped</span>
+                <span class="muted">✓ 4/4</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Animated Capability Marquee -->
+  <section class="marquee-wrap" aria-label="Platform capabilities">
+    <div class="marquee-track">
+      <% capabilities = [
+        "Kanban Boards", "Sortable List View", "Due-Date Calendar", "Sprint Roadmaps",
+        "Bulk Issue Actions", "Time Reports & CSV", "Issue Templates", "Color Labels",
+        "Blocking Dependencies", "Subtask Checklists", "Emoji Reactions", "Activity Audit Log",
+        "Outgoing Webhooks", "Team RBAC", "JSON Backups", "Light & Dark Themes"
+      ] %>
+      <% 2.times do %>
+        <% capabilities.each do |cap| %>
+          <span class="marquee-pill"><%= cap %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- Bento Feature Grid -->
+  <section id="features" class="landing-section">
+    <div class="landing-container">
+      <div class="section-intro">
+        <span class="section-eyebrow">Everything You Need</span>
+        <h2>Built for engineering teams that move fast</h2>
+        <p class="muted">Every workflow from backlog triage to sprint delivery, time reporting, and webhooks — ready out of the box.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card">
+          <div class="bento-icon" style="background:rgba(239,68,68,0.14);color:var(--primary)">&#9638;</div>
+          <h3>Kanban, List &amp; Calendar Views</h3>
+          <p class="muted">Visualize work on a multi-column Kanban board with inline quick-add, switch to a sortable table with bulk actions, or plan deadlines on the monthly calendar.</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-icon" style="background:rgba(59,130,246,0.15);color:#3b82f6">&#9889;</div>
+          <h3>Sprints &amp; Progress Tracking</h3>
+          <p class="muted">Plan iterations with clear goals, assign backlog issues in one click, and watch real-time completion progress bars as tasks move to Done.</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-icon" style="background:rgba(16,185,129,0.15);color:#10b981">&#9201;</div>
+          <h3>Time Reports &amp; CSV/JSON Exports</h3>
+          <p class="muted">Log work directly on issues, view hours broken down by team member and task, and download RFC-4180 CSV timesheets or full JSON project backups.</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b">&#9733;</div>
+          <h3>Templates, Labels &amp; Saved Views</h3>
+          <p class="muted">Standardize bug reports with reusable issue templates, tag cards with custom color labels, and save shared filter presets for your whole team.</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-icon" style="background:rgba(168,85,247,0.15);color:#a855f7">&#128279;</div>
+          <h3>Dependencies, Subtasks &amp; Mentions</h3>
+          <p class="muted">Track blocking dependencies with automatic cycle detection, break work into subtask checklists, and collaborate with @mentions, file attachments, and emoji reactions.</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-icon" style="background:rgba(236,72,153,0.15);color:#ec4899">&#128274;</div>
+          <h3>Team RBAC, Webhooks &amp; OpenAPI</h3>
+          <p class="muted">Role-based team access (Owner, Admin, Member, Viewer), HMAC-SHA256 signed outgoing webhooks, full activity audit logs, and interactive Swagger API docs.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Step Animated Workflow -->
+  <section id="workflow" class="landing-section landing-section-alt">
+    <div class="landing-container">
+      <div class="section-intro">
+        <span class="section-eyebrow">How It Works</span>
+        <h2>From zero to organized in 30 seconds</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Create Your Workspace</h3>
+          <p class="muted">Sign up and click Quick Setup to spin up your team, first project, and To Do / In Progress / Done columns automatically.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Capture &amp; Prioritize</h3>
+          <p class="muted">Quick-add issues inline, apply templates and labels, link blockers, and group work into focused sprints.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Ship &amp; Measure</h3>
+          <p class="muted">Track progress on your Dashboard, Calendar, Analytics, and Time Reports — with webhooks notifying your external tools.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA Banner -->
+  <section class="landing-section">
+    <div class="landing-container">
+      <div class="cta-banner">
+        <h2>Ready to build with zero friction?</h2>
+        <p class="muted">Jump straight into your workspace — fast, clean, and 100% pure Ruby on Rails.</p>
+        <div class="hero-ctas" style="margin-top:20px">
+          <% if current_user %>
+            <a href="<%= web_board_path %>" class="btn btn-primary btn-lg">Open My Board &rarr;</a>
+          <% else %>
+            <a href="<%= web_register_path %>" class="btn btn-primary btn-lg">Create Free Account &rarr;</a>
+            <a href="<%= web_login_path %>" class="btn btn-secondary btn-lg">Sign In</a>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <div class="landing-container landing-footer-inner">
+      <a href="<%= web_home_path %>" class="brand-logo" aria-label="BugTrackr Home">
+        <img src="/favicon.svg" alt="BugTrackr" width="32" height="32" class="brand-logo-icon" />
+      </a>
+      <p class="muted">Built with Ruby on Rails 8.1 · Pure ERB · Zero JavaScript</p>
+      <div class="landing-links">
+        <a href="<%= web_login_path %>">Sign In</a>
+        <a href="<%= web_register_path %>">Register</a>
+        <a href="/api-docs" target="_blank">API Docs</a>
+      </div>
+    </div>
+  </footer>
+</div>
