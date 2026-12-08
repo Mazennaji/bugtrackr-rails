@@ -102,6 +102,16 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p
 }
 .sidebar-header { display: flex; align-items: center; gap: 10px; }
 .brand-name { font-weight: 800; font-size: 1.15rem; }
+.brand-logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--text);
+}
+.brand-logo-icon { width: 36px; height: 36px; display: block; flex-shrink: 0; }
+.brand-logo-text { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.brand-logo-text span { color: var(--primary); }
+.brand-logo-lg { justify-content: center; width: 100%; }
+.brand-logo-lg .brand-logo-icon { width: 42px; height: 42px; }
+.brand-logo-lg .brand-logo-text { font-size: 1.65rem; }
 .sidebar-section { display: flex; flex-direction: column; gap: 8px; }
 .section-head {
   display: flex; justify-content: space-between; align-items: center;
