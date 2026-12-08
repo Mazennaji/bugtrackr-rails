@@ -1,0 +1,41 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Label Analytics</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @label_stats.size %> labels</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_labels_path %>" class="btn btn-secondary btn-sm">Manage Labels</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane">
+  <% if current_project %>
+    <% if @label_stats.any? %>
+      <div class="card-grid">
+        <% @label_stats.each do |st| %>
+          <div class="panel stack">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span class="color-pill" style="background:<%= st[:label].color %>"><%= st[:label].name %></span>
+              <strong><%= st[:total] %> issues</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:<%= st[:pct] %>%;background:<%= st[:label].color %>"></div>
+            </div>
+            <div class="card-meta">
+              <span>Open: <strong><%= st[:open] %></strong> · Done: <strong><%= st[:done] %></strong></span>
+              <span style="<%= 'color:var(--primary);font-weight:700' if st[:overdue].positive? %>">Overdue: <%= st[:overdue] %></span>
+            </div>
+            <a href="<%= web_board_path(label_id: st[:label].id) %>" class="btn btn-secondary btn-xs btn-full">Filter Board &rarr;</a>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="panel"><p class="muted">No labels created yet. Add labels to categorize issues and see analytics here.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
