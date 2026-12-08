@@ -801,6 +801,14 @@ input:focus, textarea:focus, select:focus {
 [data-theme="light"] .http-patch { background: #fffbeb; color: #b45309; }
 [data-theme="light"] .http-delete { background: #fef2f2; color: #b91c1c; }
 
+/* Print Styles for Status Report */
+@media print {
+  .sidebar, .no-print { display: none !important; }
+  .app-shell { display: block; }
+  body { background: #ffffff; color: #0f172a; }
+  .panel, .stat-card { box-shadow: none; break-inside: avoid; }
+}
+
 /* Responsive */
 @media (max-width: 820px) {
   .app-shell { grid-template-columns: 1fr; }
