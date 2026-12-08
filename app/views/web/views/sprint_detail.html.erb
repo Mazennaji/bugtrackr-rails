@@ -1,0 +1,78 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2><%= @sprint.name %></h2>
+    <span class="prio prio-<%= @sprint.status == 'active' ? 'high' : 'low' %>"><%= @sprint.status %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_sprints_path %>" class="btn btn-secondary btn-sm">← All Sprints</a>
+    <% if @sprint.status == "planned" %>
+      <%= form_with url: web_start_sprint_path(@sprint), method: :patch, local: true do %>
+        <button type="submit" class="btn btn-primary btn-sm">Start Sprint</button>
+      <% end %>
+    <% elsif @sprint.status == "active" %>
+      <%= form_with url: web_complete_sprint_path(@sprint), method: :patch, local: true do %>
+        <button type="submit" class="btn btn-primary btn-sm">Complete Sprint</button>
+      <% end %>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% pct = @progress[:total_issues].positive? ? ((@progress[:completed_issues].to_f / @progress[:total_issues]) * 100).round : 0 %>
+  <div class="panel">
+    <div class="panel-header" style="margin-bottom:8px">
+      <div>
+        <h3>Sprint Progress</h3>
+        <p class="muted"><%= @sprint.goal.presence || "No sprint goal specified." %></p>
+      </div>
+      <strong><%= pct %>% (<%= @progress[:completed_issues] %> / <%= @progress[:total_issues] %> done)</strong>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width:<%= pct %>%"></div>
+    </div>
+  </div>
+
+  <% if @backlog_issues.any? %>
+    <div class="panel">
+      <%= form_with url: web_assign_sprint_issue_path(@sprint), method: :post, local: true, class: "inline-form", style: "margin-top:0" do %>
+        <select name="issue_id" required style="flex:1">
+          <option value="">Add backlog issue to this sprint...</option>
+          <% @backlog_issues.each do |bi| %>
+            <option value="<%= bi.id %>">#<%= bi.id %> <%= bi.title %> (<%= bi.column.name %>)</option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">+ Add to Sprint</button>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="kanban-board">
+    <% @columns.each do |col| %>
+      <% col_issues = @issues_by_column[col.id] || [] %>
+      <div class="kanban-col">
+        <div class="col-header">
+          <h3><%= col.name %></h3>
+          <span class="col-count"><%= col_issues.size %></span>
+        </div>
+        <div class="col-cards">
+          <% col_issues.each do |issue| %>
+            <div class="issue-card">
+              <a href="<%= web_issue_path(issue) %>" style="text-decoration:none;display:block;margin-bottom:8px">
+                <h4>#<%= issue.id %> <%= issue.title %></h4>
+              </a>
+              <div class="card-meta">
+                <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+                <%= form_with url: web_remove_sprint_issue_path(@sprint, issue_id: issue.id), method: :delete, local: true do %>
+                  <button type="submit" class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:0.74rem">Remove</button>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          <% if col_issues.empty? %>
+            <p class="muted" style="font-size:0.8rem">No issues in this column.</p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>
