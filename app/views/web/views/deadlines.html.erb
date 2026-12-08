@@ -1,0 +1,61 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Deadline Radar</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_calendar_path %>" class="btn btn-secondary btn-sm">Calendar View</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <% buckets = [
+      { title: "Overdue", items: @overdue, accent: "var(--primary)" },
+      { title: "Due Today", items: @today, accent: "#f59e0b" },
+      { title: "Due This Week", items: @this_week, accent: "#3b82f6" },
+      { title: "Upcoming Later", items: @later, accent: "#10b981" }
+    ] %>
+
+    <% buckets.each do |bucket| %>
+      <div class="panel">
+        <div class="panel-header">
+          <h3 style="color:<%= bucket[:accent] %>"><%= bucket[:title] %></h3>
+          <span class="col-count"><%= bucket[:items].size %></span>
+        </div>
+        <div class="stack">
+          <% bucket[:items].each do |issue| %>
+            <div class="row-item" style="flex-wrap:wrap;border-left:3px solid <%= bucket[:accent] %>">
+              <div style="flex:1;min-width:220px">
+                <a href="<%= web_issue_path(issue) %>" style="font-weight:700;text-decoration:none">#<%= issue.id %> <%= issue.title %></a>
+                <div class="muted">
+                  <%= issue.column.name %> · Due <%= issue.due_date.strftime("%b %d, %Y") %>
+                  <% if issue.assignee %>
+                    · <%= issue.assignee.name %>
+                  <% end %>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+                <%= form_with url: web_snooze_issue_path(issue, days: 3), method: :patch, local: true do %>
+                  <button type="submit" class="btn btn-secondary btn-xs">+3d</button>
+                <% end %>
+                <%= form_with url: web_snooze_issue_path(issue, days: 7), method: :patch, local: true do %>
+                  <button type="submit" class="btn btn-secondary btn-xs">+7d</button>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+          <% if bucket[:items].empty? %>
+            <p class="muted">No issues in this deadline window.</p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
