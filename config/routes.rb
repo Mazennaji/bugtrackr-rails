@@ -73,6 +73,9 @@ Rails.application.routes.draw do
     patch "matrix/:id/priority", to: "views#set_priority", as: :matrix_priority
     get "mentions", to: "views#mentions"
     get "directory", to: "views#directory"
+    get "velocity", to: "views#velocity"
+    get "watchlist", to: "views#watchlist"
+    delete "watchlist/:id", to: "views#unwatch_item", as: :unwatch_item
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
