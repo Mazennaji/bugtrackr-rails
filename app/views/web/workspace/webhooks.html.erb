@@ -1,0 +1,44 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Outgoing Webhooks</h2></div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel">
+      <%= form_with url: web_webhooks_path, method: :post, local: true, class: "stack" do %>
+        <label>Endpoint URL (HTTPS)
+          <input type="url" name="url" placeholder="https://hooks.example.com/bugtrackr" required />
+        </label>
+        <div class="pill-row">
+          <% Webhook::SUPPORTED_EVENTS.each do |ev| %>
+            <label style="flex-direction:row;align-items:center;gap:5px;font-size:0.82rem;color:var(--text)">
+              <input type="checkbox" name="events[]" value="<%= ev %>" <%= "checked" if ev == "issue.created" || ev == "issue.moved" %> />
+              <%= ev %>
+            </label>
+          <% end %>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start">+ Add Webhook</button>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <% if @webhooks.any? %>
+        <% @webhooks.each do |h| %>
+          <div class="row-item">
+            <div>
+              <strong><%= h.url %></strong>
+              <small class="muted"> · <%= h.events.join(", ") %></small>
+            </div>
+            <%= form_with url: web_destroy_webhook_path(h), method: :delete, local: true do %>
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No webhooks configured yet.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="muted">Select or create a project first.</p>
+  <% end %>
+</section>
