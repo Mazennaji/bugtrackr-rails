@@ -5,109 +5,151 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BugTrackr | Ruby on Rails Kanban &amp; Issue Tracker</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css?v=7" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
 </head>
 <body>
   <% if current_user %>
+    <% insights_actions = %w[activity analytics time_reports status_report search bookmarks] %>
+    <% config_actions = %w[labels templates webhooks team settings admin] %>
+    <% resource_actions = %w[help changelog] %>
+
     <div class="app-shell">
       <aside class="sidebar">
-        <div class="sidebar-header">
-          <a href="<%= root_path %>" class="brand-logo" aria-label="BugTrackr Home">
-            <img src="/favicon.svg" alt="BugTrackr" width="44" height="44" class="brand-logo-icon" />
+        <!-- Header: Icon Logo + Compact Team/Project Switcher -->
+        <div class="sidebar-top">
+          <a href="<%= web_board_path %>" class="brand-logo" aria-label="BugTrackr Board">
+            <img src="/favicon.svg" alt="BugTrackr" width="36" height="36" class="brand-logo-icon sidebar-logo-sm" />
           </a>
-        </div>
 
-        <div class="sidebar-section">
-          <div class="section-head"><span>Teams</span></div>
-          <% if @teams.any? %>
-            <ul class="nav-list">
-              <% @teams.each do |team| %>
-                <li>
-                  <a href="<%= root_path(team_id: team.id) %>" class="nav-item <%= 'active' if team.id == current_team&.id %>" style="text-decoration:none">
-                    <%= team.name %>
-                  </a>
-                </li>
+          <details class="workspace-switcher">
+            <summary class="switcher-trigger" title="Switch team or project">
+              <div class="switcher-labels">
+                <strong><%= truncate(current_project&.name || "No Project", length: 18) %></strong>
+                <small><%= truncate(current_team&.name || "Create Team", length: 20) %></small>
+              </div>
+              <span class="switcher-caret">&#9662;</span>
+            </summary>
+            <div class="switcher-menu">
+              <div class="section-head"><span>Teams</span></div>
+              <% if @teams.any? %>
+                <ul class="nav-list compact-list">
+                  <% @teams.each do |team| %>
+                    <li>
+                      <a href="<%= web_board_path(team_id: team.id) %>" class="nav-item nav-compact <%= 'active' if team.id == current_team&.id %>">
+                        <%= team.name %>
+                      </a>
+                    </li>
+                  <% end %>
+                </ul>
               <% end %>
-            </ul>
-          <% end %>
-          <%= form_with url: web_teams_path, method: :post, local: true, class: "inline-form", style: "margin-top:4px" do %>
-            <input type="text" name="name" placeholder="New team..." required style="padding:6px 8px;font-size:0.8rem" />
-            <button type="submit" class="icon-btn" title="Create Team">+</button>
-          <% end %>
-        </div>
-
-        <% if current_team %>
-          <div class="sidebar-section">
-            <div class="section-head"><span>Projects</span></div>
-            <ul class="nav-list">
-              <% @projects.each do |project| %>
-                <li>
-                  <a href="<%= root_path(team_id: current_team.id, project_id: project.id) %>" class="nav-item <%= 'active' if project.id == current_project&.id %>" style="text-decoration:none">
-                    <%= project.name %>
-                  </a>
-                </li>
+              <%= form_with url: web_teams_path, method: :post, local: true, class: "inline-form", style: "margin-top:4px" do %>
+                <input type="text" name="name" placeholder="New team..." required style="padding:5px 8px;font-size:0.78rem" />
+                <button type="submit" class="icon-btn" style="width:26px;height:26px" title="Create Team">+</button>
               <% end %>
-            </ul>
-            <%= form_with url: web_projects_path, method: :post, local: true, class: "inline-form", style: "margin-top:4px" do %>
-              <input type="text" name="name" placeholder="New project..." required style="padding:6px 8px;font-size:0.8rem" />
-              <button type="submit" class="icon-btn" title="Create Project">+</button>
-            <% end %>
-          </div>
-        <% end %>
 
-        <nav class="sidebar-section">
-          <div class="section-head"><span>Workspace</span></div>
-          <ul class="nav-list">
-            <li><a href="<%= web_dashboard_path %>" class="nav-item <%= 'active' if action_name == 'dashboard' %>" style="text-decoration:none">Dashboard</a></li>
-            <li><a href="<%= web_my_tasks_path %>" class="nav-item <%= 'active' if action_name == 'my_tasks' %>" style="text-decoration:none">My Tasks</a></li>
-            <li><a href="<%= root_path %>" class="nav-item <%= 'active' if controller_name == 'boards' %>" style="text-decoration:none">Kanban Board</a></li>
-            <li><a href="<%= web_issues_list_path %>" class="nav-item <%= 'active' if action_name == 'issues_list' %>" style="text-decoration:none">List View</a></li>
-            <li><a href="<%= web_calendar_path %>" class="nav-item <%= 'active' if action_name == 'calendar' %>" style="text-decoration:none">Calendar</a></li>
-            <li><a href="<%= web_activity_path %>" class="nav-item <%= 'active' if action_name == 'activity' %>" style="text-decoration:none">Activity Feed</a></li>
-            <li><a href="<%= web_search_path %>" class="nav-item <%= 'active' if action_name == 'search' %>" style="text-decoration:none">Global Search</a></li>
-            <li><a href="<%= web_bookmarks_path %>" class="nav-item <%= 'active' if action_name == 'bookmarks' %>" style="text-decoration:none">Bookmarks</a></li>
-            <li><a href="<%= web_sprints_path %>" class="nav-item <%= 'active' if action_name == 'sprints' %>" style="text-decoration:none">Sprints</a></li>
-            <li><a href="<%= web_labels_path %>" class="nav-item <%= 'active' if action_name == 'labels' %>" style="text-decoration:none">Labels</a></li>
-            <li><a href="<%= web_templates_path %>" class="nav-item <%= 'active' if action_name == 'templates' %>" style="text-decoration:none">Templates</a></li>
-            <li><a href="<%= web_webhooks_path %>" class="nav-item <%= 'active' if action_name == 'webhooks' %>" style="text-decoration:none">Webhooks</a></li>
-            <li><a href="<%= web_team_path %>" class="nav-item <%= 'active' if action_name == 'team' %>" style="text-decoration:none">Team &amp; Invites</a></li>
-            <li>
-              <a href="<%= web_notifications_path %>" class="nav-item <%= 'active' if action_name == 'notifications' %>" style="text-decoration:none">
-                <span>Notifications</span>
-                <% if @unread_count.to_i > 0 %>
-                  <span class="badge"><%= @unread_count %></span>
+              <% if current_team %>
+                <div class="section-head" style="margin-top:10px"><span>Projects</span></div>
+                <ul class="nav-list compact-list">
+                  <% @projects.each do |project| %>
+                    <li>
+                      <a href="<%= web_board_path(team_id: current_team.id, project_id: project.id) %>" class="nav-item nav-compact <%= 'active' if project.id == current_project&.id %>">
+                        <%= project.name %>
+                      </a>
+                    </li>
+                  <% end %>
+                </ul>
+                <%= form_with url: web_projects_path, method: :post, local: true, class: "inline-form", style: "margin-top:4px" do %>
+                  <input type="text" name="name" placeholder="New project..." required style="padding:5px 8px;font-size:0.78rem" />
+                  <button type="submit" class="icon-btn" style="width:26px;height:26px" title="Create Project">+</button>
                 <% end %>
-              </a>
-            </li>
-            <li><a href="<%= web_analytics_path %>" class="nav-item <%= 'active' if action_name == 'analytics' %>" style="text-decoration:none">Analytics</a></li>
-            <li><a href="<%= web_time_reports_path %>" class="nav-item <%= 'active' if action_name == 'time_reports' %>" style="text-decoration:none">Time Reports</a></li>
-            <li><a href="<%= web_status_report_path %>" class="nav-item <%= 'active' if action_name == 'status_report' %>" style="text-decoration:none">Status Report</a></li>
-            <li><a href="<%= web_settings_path %>" class="nav-item <%= 'active' if action_name == 'settings' %>" style="text-decoration:none">Settings</a></li>
-            <li><a href="<%= web_profile_path %>" class="nav-item <%= 'active' if action_name == 'profile' %>" style="text-decoration:none">Profile</a></li>
-            <% if current_user.admin? %>
-              <li><a href="<%= web_admin_path %>" class="nav-item <%= 'active' if action_name == 'admin' %>" style="text-decoration:none">Admin Panel</a></li>
-            <% end %>
-            <li><a href="<%= web_help_path %>" class="nav-item <%= 'active' if action_name == 'help' %>" style="text-decoration:none">Help &amp; FAQ</a></li>
-            <li><a href="<%= web_changelog_path %>" class="nav-item <%= 'active' if action_name == 'changelog' %>" style="text-decoration:none">Changelog</a></li>
-            <li><a href="<%= web_home_path %>" class="nav-item" style="text-decoration:none">Homepage</a></li>
-            <li><a href="<%= web_docs_path %>" class="nav-item" style="text-decoration:none">API Docs</a></li>
-          </ul>
+              <% end %>
+            </div>
+          </details>
+        </div>
+
+        <!-- Core Navigation (Fits Without Scrolling) -->
+        <nav class="sidebar-nav-scroll">
+          <div class="sidebar-group">
+            <div class="section-head"><span>Core</span></div>
+            <ul class="nav-list compact-list">
+              <li><a href="<%= web_dashboard_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'dashboard' %>">Dashboard</a></li>
+              <li><a href="<%= web_my_tasks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'my_tasks' %>">My Tasks</a></li>
+              <li><a href="<%= web_board_path %>" class="nav-item nav-compact <%= 'active' if controller_name == 'boards' %>">Kanban Board</a></li>
+              <li><a href="<%= web_issues_list_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'issues_list' %>">List View</a></li>
+              <li><a href="<%= web_calendar_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'calendar' %>">Calendar</a></li>
+              <li><a href="<%= web_sprints_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sprints' || action_name == 'sprint_detail' %>">Sprints</a></li>
+              <li>
+                <a href="<%= web_notifications_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'notifications' %>">
+                  <span>Notifications</span>
+                  <% if @unread_count.to_i > 0 %>
+                    <span class="badge"><%= @unread_count %></span>
+                  <% end %>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <details class="sidebar-accordion" <%= "open" if insights_actions.include?(action_name) %>>
+            <summary class="accordion-head">
+              <span>Insights &amp; Views</span>
+              <span class="accordion-caret">&#9662;</span>
+            </summary>
+            <ul class="nav-list compact-list">
+              <li><a href="<%= web_activity_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'activity' %>">Activity Feed</a></li>
+              <li><a href="<%= web_analytics_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'analytics' %>">Analytics</a></li>
+              <li><a href="<%= web_time_reports_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'time_reports' %>">Time Reports</a></li>
+              <li><a href="<%= web_status_report_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'status_report' %>">Status Report</a></li>
+              <li><a href="<%= web_search_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'search' %>">Global Search</a></li>
+              <li><a href="<%= web_bookmarks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'bookmarks' %>">Bookmarks</a></li>
+            </ul>
+          </details>
+
+          <details class="sidebar-accordion" <%= "open" if config_actions.include?(action_name) %>>
+            <summary class="accordion-head">
+              <span>Manage</span>
+              <span class="accordion-caret">&#9662;</span>
+            </summary>
+            <ul class="nav-list compact-list">
+              <li><a href="<%= web_labels_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'labels' %>">Labels</a></li>
+              <li><a href="<%= web_templates_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'templates' %>">Templates</a></li>
+              <li><a href="<%= web_webhooks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'webhooks' %>">Webhooks</a></li>
+              <li><a href="<%= web_team_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'team' %>">Team &amp; Invites</a></li>
+              <li><a href="<%= web_settings_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'settings' %>">Settings</a></li>
+              <% if current_user.admin? %>
+                <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
+              <% end %>
+            </ul>
+          </details>
+
+          <details class="sidebar-accordion" <%= "open" if resource_actions.include?(action_name) %>>
+            <summary class="accordion-head">
+              <span>Resources</span>
+              <span class="accordion-caret">&#9662;</span>
+            </summary>
+            <ul class="nav-list compact-list">
+              <li><a href="<%= web_docs_path %>" class="nav-item nav-compact">API Docs</a></li>
+              <li><a href="<%= web_help_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'help' %>">Help &amp; FAQ</a></li>
+              <li><a href="<%= web_changelog_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'changelog' %>">Changelog</a></li>
+              <li><a href="<%= web_home_path %>" class="nav-item nav-compact">Homepage</a></li>
+            </ul>
+          </details>
         </nav>
 
-        <div class="sidebar-footer">
-          <div class="user-chip">
-            <div class="avatar"><%= current_user.name.to_s[0]&.upcase || "U" %></div>
+        <!-- Pinned Compact Footer -->
+        <div class="sidebar-footer sidebar-footer-compact">
+          <a href="<%= web_profile_path %>" class="user-chip" style="text-decoration:none" title="Open Profile">
+            <div class="avatar avatar-sm"><%= current_user.name.to_s[0]&.upcase || "U" %></div>
             <div class="user-meta">
               <strong><%= current_user.name %></strong>
               <small><%= current_user.email %></small>
             </div>
-          </div>
-          <div class="pill-row">
+          </a>
+          <div class="footer-actions">
             <%= form_with url: web_toggle_theme_path, method: :post, local: true do %>
-              <button type="submit" class="btn btn-secondary btn-sm"><%= session[:theme] == "light" ? "Dark Theme" : "Light Theme" %></button>
+              <button type="submit" class="btn btn-secondary btn-xs"><%= session[:theme] == "light" ? "Dark" : "Light" %></button>
             <% end %>
             <%= form_with url: web_logout_path, method: :delete, local: true do %>
-              <button type="submit" class="btn btn-ghost btn-sm">Sign Out</button>
+              <button type="submit" class="btn btn-ghost btn-xs">Sign Out</button>
             <% end %>
           </div>
         </div>
