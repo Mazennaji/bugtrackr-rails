@@ -79,6 +79,8 @@
               </a>
             </li>
             <li><a href="<%= web_analytics_path %>" class="nav-item <%= 'active' if action_name == 'analytics' %>" style="text-decoration:none">Analytics</a></li>
+            <li><a href="<%= web_time_reports_path %>" class="nav-item <%= 'active' if action_name == 'time_reports' %>" style="text-decoration:none">Time Reports</a></li>
+            <li><a href="<%= web_settings_path %>" class="nav-item <%= 'active' if action_name == 'settings' %>" style="text-decoration:none">Settings</a></li>
             <li><a href="<%= web_profile_path %>" class="nav-item <%= 'active' if action_name == 'profile' %>" style="text-decoration:none">Profile</a></li>
             <% if current_user.admin? %>
               <li><a href="<%= web_admin_path %>" class="nav-item <%= 'active' if action_name == 'admin' %>" style="text-decoration:none">Admin Panel</a></li>
