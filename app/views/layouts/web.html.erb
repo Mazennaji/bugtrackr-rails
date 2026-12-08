@@ -58,7 +58,9 @@
         <nav class="sidebar-section">
           <div class="section-head"><span>Workspace</span></div>
           <ul class="nav-list">
+            <li><a href="<%= web_dashboard_path %>" class="nav-item <%= 'active' if action_name == 'dashboard' %>" style="text-decoration:none">Dashboard</a></li>
             <li><a href="<%= root_path %>" class="nav-item <%= 'active' if controller_name == 'boards' %>" style="text-decoration:none">Kanban Board</a></li>
+            <li><a href="<%= web_activity_path %>" class="nav-item <%= 'active' if action_name == 'activity' %>" style="text-decoration:none">Activity Feed</a></li>
             <li><a href="<%= web_search_path %>" class="nav-item <%= 'active' if action_name == 'search' %>" style="text-decoration:none">Global Search</a></li>
             <li><a href="<%= web_bookmarks_path %>" class="nav-item <%= 'active' if action_name == 'bookmarks' %>" style="text-decoration:none">Bookmarks</a></li>
             <li><a href="<%= web_sprints_path %>" class="nav-item <%= 'active' if action_name == 'sprints' %>" style="text-decoration:none">Sprints</a></li>

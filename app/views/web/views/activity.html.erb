@@ -1,0 +1,53 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project Activity Feed</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= root_path %>" class="btn btn-secondary btn-sm">Back to Board</a>
+  </div>
+</header>
+
+<section class="view-pane">
+  <% if current_project %>
+    <div class="pill-row" style="margin-top:0;margin-bottom:16px">
+      <a href="<%= web_activity_path %>" class="btn btn-sm <%= @action_filter.blank? ? 'btn-primary' : 'btn-secondary' %>">All</a>
+      <% Activity::ACTIONS.each do |act_name| %>
+        <a href="<%= web_activity_path(action_type: act_name) %>" class="btn btn-sm <%= @action_filter == act_name ? 'btn-primary' : 'btn-secondary' %>"><%= act_name.capitalize %></a>
+      <% end %>
+    </div>
+
+    <div class="panel">
+      <div class="stack">
+        <% @activities.each do |act| %>
+          <div class="row-item">
+            <div>
+              <strong><%= act.user.name %></strong>
+              <span class="prio prio-low" style="margin:0 4px"><%= act.action %></span>
+              <a href="<%= web_issue_path(act.issue) %>" style="color:var(--link-accent);font-weight:600">#<%= act.issue.id %> <%= act.issue.title %></a>
+              <% if act.metadata.present? %>
+                <div class="muted" style="margin-top:2px">
+                  <% if act.metadata["from"] && act.metadata["to"] %>
+                    Moved from <strong><%= act.metadata["from"] %></strong> to <strong><%= act.metadata["to"] %></strong>
+                  <% elsif act.metadata["column"] %>
+                    Created in <strong><%= act.metadata["column"] %></strong>
+                  <% elsif act.metadata["cloned_from_id"] %>
+                    Cloned from Issue #<%= act.metadata["cloned_from_id"] %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+            <span class="muted"><%= act.created_at.strftime("%b %d, %Y %H:%M") %></span>
+          </div>
+        <% end %>
+        <% if @activities.empty? %>
+          <p class="muted">No activity records match this filter.</p>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first to view its activity feed.</p></div>
+  <% end %>
+</section>

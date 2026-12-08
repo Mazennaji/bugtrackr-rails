@@ -1,0 +1,146 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>My Dashboard</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= root_path %>" class="btn btn-secondary btn-sm">Kanban Board</a>
+    <% if current_project %>
+      <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm">+ New Issue</a>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <small>Project Issues</small>
+      <strong><%= @total_issues %></strong>
+    </div>
+    <div class="stat-card">
+      <small>Overdue</small>
+      <strong style="color:var(--primary)"><%= @overdue_issues.size %></strong>
+    </div>
+    <div class="stat-card">
+      <small>Watched by You</small>
+      <strong><%= @watched_issues.size %></strong>
+    </div>
+    <div class="stat-card">
+      <small>Hours Logged (7d)</small>
+      <strong><%= (@weekly_minutes / 60.0).round(1) %>h</strong>
+    </div>
+  </div>
+
+  <% if @active_sprint %>
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-header" style="margin-bottom:6px">
+        <h3>Active Sprint: <%= @active_sprint.name %></h3>
+        <span class="status-pill online">ACTIVE</span>
+      </div>
+      <p class="muted"><%= @active_sprint.goal.presence || "No sprint goal set." %>
+        <% if @active_sprint.start_date || @active_sprint.end_date %>
+          · <%= @active_sprint.start_date || "?" %> → <%= @active_sprint.end_date || "?" %>
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+
+  <div class="two-col" style="margin-bottom:16px">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Overdue &amp; Due Soon</h3>
+        <span class="col-count"><%= @overdue_issues.size + @due_soon_issues.size %></span>
+      </div>
+      <div class="stack">
+        <% @overdue_issues.each do |issue| %>
+          <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none;border-left:3px solid var(--primary)">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <div class="muted"><%= issue.column.name %> · Overdue <%= issue.due_date.strftime("%b %d") %></div>
+            </div>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </a>
+        <% end %>
+        <% @due_soon_issues.each do |issue| %>
+          <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <div class="muted"><%= issue.column.name %> · Due <%= issue.due_date.strftime("%b %d") %></div>
+            </div>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </a>
+        <% end %>
+        <% if @overdue_issues.empty? && @due_soon_issues.empty? %>
+          <p class="muted">No overdue or upcoming deadlines in the next 7 days.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Watched Issues</h3>
+        <span class="col-count"><%= @watched_issues.size %></span>
+      </div>
+      <div class="stack">
+        <% @watched_issues.each do |issue| %>
+          <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <div class="muted"><%= issue.column.name %></div>
+            </div>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </a>
+        <% end %>
+        <% if @watched_issues.empty? %>
+          <p class="muted">You aren't watching any issues yet.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Recent Activity</h3>
+        <a href="<%= web_activity_path %>" class="btn btn-ghost btn-sm">View All</a>
+      </div>
+      <div class="stack">
+        <% @recent_activities.each do |act| %>
+          <div class="row-item">
+            <div>
+              <strong><%= act.user.name %></strong> <%= act.action %>
+              <a href="<%= web_issue_path(act.issue) %>" style="color:var(--link-accent);font-weight:600">#<%= act.issue.id %> <%= act.issue.title %></a>
+            </div>
+            <span class="muted"><%= act.created_at.strftime("%b %d, %H:%M") %></span>
+          </div>
+        <% end %>
+        <% if @recent_activities.empty? %>
+          <p class="muted">No recent activity in this project.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Bookmarked Issues</h3>
+        <a href="<%= web_bookmarks_path %>" class="btn btn-ghost btn-sm">View All</a>
+      </div>
+      <div class="stack">
+        <% @bookmarked_issues.each do |issue| %>
+          <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <div class="muted"><%= issue.column.name %></div>
+            </div>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </a>
+        <% end %>
+        <% if @bookmarked_issues.empty? %>
+          <p class="muted">No bookmarked issues yet.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
