@@ -87,6 +87,9 @@ Rails.application.routes.draw do
     patch "blockers/:id/resolve", to: "insights#resolve_blocker", as: :resolve_blocker
     get "leaderboard", to: "insights#leaderboard"
     get "health", to: "insights#health"
+    get "roadmap", to: "insights#roadmap"
+    get "stale", to: "insights#stale"
+    patch "stale/:id/bump", to: "insights#bump_issue", as: :bump_issue
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
