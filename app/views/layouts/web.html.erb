@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BugTrackr — Ruby on Rails Kanban & Issue Tracker</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
 </head>
 <body>
   <% if current_user %>
@@ -13,8 +13,7 @@
       <aside class="sidebar">
         <div class="sidebar-header">
           <a href="<%= root_path %>" class="brand-logo" aria-label="BugTrackr Home">
-            <img src="/favicon.svg" alt="BugTrackr" class="brand-logo-icon" />
-            <span class="brand-logo-text">Bug<span>Trackr</span></span>
+            <img src="/favicon.svg" alt="BugTrackr" width="44" height="44" class="brand-logo-icon" />
           </a>
         </div>
 
@@ -105,14 +104,10 @@
 
       <main class="main-content">
         <% if flash[:notice] %>
-          <div style="background:rgba(16,185,129,0.18);color:#6ee7b7;padding:10px 24px;border-bottom:1px solid rgba(16,185,129,0.35);font-size:0.9rem">
-            <%= flash[:notice] %>
-          </div>
+          <div class="flash-banner flash-notice"><%= flash[:notice] %></div>
         <% end %>
         <% if flash[:alert] %>
-          <div style="background:rgba(239,68,68,0.18);color:#fca5a5;padding:10px 24px;border-bottom:1px solid rgba(239,68,68,0.35);font-size:0.9rem">
-            <%= flash[:alert] %>
-          </div>
+          <div class="flash-banner flash-alert"><%= flash[:alert] %></div>
         <% end %>
 
         <%= yield %>
