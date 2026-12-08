@@ -153,6 +153,102 @@ class Web::ViewsController < Web::BaseController
     redirect_to web_sprint_detail_path(sprint), notice: "Removed Issue ##{issue.id} from #{sprint.name}."
   end
 
+  def time_reports
+    return unless current_project
+
+    @worklogs = Worklog.joins(issue: :column)
+                       .where(columns: { project_id: current_project.id })
+                       .includes(:user, issue: :column)
+                       .recent
+    @total_minutes = @worklogs.sum(:minutes)
+    @by_user = @worklogs.group_by(&:user).transform_values { |logs| logs.sum(&:minutes) }.sort_by { |_, mins| -mins }
+    @by_issue = @worklogs.group_by(&:issue).transform_values { |logs| logs.sum(&:minutes) }.sort_by { |_, mins| -mins }
+  end
+
+  def export_timesheet_csv
+    return redirect_to web_time_reports_path, alert: "Select a project first." unless current_project
+
+    worklogs = Worklog.joins(issue: :column)
+                      .where(columns: { project_id: current_project.id })
+                      .includes(:user, :issue)
+                      .recent
+    rows = worklogs.map do |w|
+      [ w.logged_at&.iso8601, w.user.name, "##{w.issue_id}", w.issue.title, w.minutes, (w.minutes / 60.0).round(2), w.note ]
+    end
+    csv_data = CsvBuilder.generate(
+      headers: [ "Logged At", "User", "Issue ID", "Issue Title", "Minutes", "Hours", "Note" ],
+      rows: rows
+    )
+    send_data csv_data,
+              filename: "#{current_project.name.parameterize}-timesheet-#{Date.current}.csv",
+              type: "text/csv; charset=utf-8"
+  end
+
+  def settings
+    @team_member = current_team&.team_members&.find_by(user_id: current_user.id)
+  end
+
+  def update_project_settings
+    return redirect_to web_settings_path, alert: "Select a project first." unless current_project
+
+    current_project.update!(name: params[:name], description: params[:description])
+    redirect_to web_settings_path, notice: "Project '#{current_project.name}' updated."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_settings_path, alert: e.message
+  end
+
+  def destroy_project
+    return redirect_to web_settings_path, alert: "Select a project first." unless current_project
+
+    name = current_project.name
+    current_project.destroy
+    session[:project_id] = nil
+    redirect_to root_path, notice: "Project '#{name}' deleted."
+  end
+
+  def update_team_settings
+    return redirect_to web_settings_path, alert: "Select a team first." unless current_team
+
+    membership = current_team.team_members.find_by(user_id: current_user.id)
+    unless membership&.role.in?(%w[owner admin])
+      return redirect_to web_settings_path, alert: "Only team owners or admins can rename the team."
+    end
+
+    current_team.update!(name: params[:name])
+    redirect_to web_settings_path, notice: "Team renamed to '#{current_team.name}'."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_settings_path, alert: e.message
+  end
+
+  def export_json
+    return redirect_to web_settings_path, alert: "Select a project first." unless current_project
+
+    payload = {
+      exported_at: Time.current.iso8601,
+      team: current_team.name,
+      project: { id: current_project.id, name: current_project.name, description: current_project.description },
+      labels: current_project.labels.map { |l| { name: l.name, color: l.color } },
+      sprints: current_project.sprints.map { |s| { name: s.name, goal: s.goal, status: s.status } },
+      columns: current_project.columns.order(:position).includes(issues: [ :labels, :subtasks ]).map do |col|
+        {
+          name: col.name,
+          position: col.position,
+          issues: col.issues.map do |i|
+            {
+              id: i.id, title: i.title, description: i.description,
+              priority: i.priority, due_date: i.due_date&.iso8601,
+              labels: i.labels.map(&:name),
+              subtasks: i.subtasks.map { |st| { title: st.title, completed: st.completed } }
+            }
+          end
+        }
+      end
+    }
+    send_data JSON.pretty_generate(payload),
+              filename: "#{current_project.name.parameterize}-backup-#{Date.current}.json",
+              type: "application/json; charset=utf-8"
+  end
+
   private
 
   def parse_month_param(raw)
