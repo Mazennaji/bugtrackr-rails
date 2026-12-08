@@ -128,6 +128,29 @@ class Web::InsightsController < Web::BaseController
     redirect_to web_stale_path(days: params[:days]), notice: "Bumped Issue ##{issue.id} as active."
   end
 
+  def files
+    return unless current_project
+
+    issues_with_files = current_project.issues.includes(:column, attachments_attachments: :blob).order(created_at: :desc)
+    @file_entries = issues_with_files.flat_map do |issue|
+      issue.attachments.map { |att| { issue: issue, attachment: att } }
+    end
+  end
+
+  def label_insights
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    @label_stats = current_project.labels.includes(:issues).order(:name).map do |lbl|
+      total = lbl.issues.size
+      done = done_col_id ? lbl.issues.count { |i| i.column_id == done_col_id } : 0
+      overdue = lbl.issues.count { |i| i.due_date.present? && i.due_date < Time.current && i.column_id != done_col_id }
+      pct = total.positive? ? ((done.to_f / total) * 100).round : 0
+      { label: lbl, total: total, done: done, open: total - done, overdue: overdue, pct: pct }
+    end.sort_by { |s| -s[:total] }
+  end
+
   private
 
   def build_standup_markdown(yesterday, in_progress, deps)
