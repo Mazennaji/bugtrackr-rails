@@ -49,6 +49,13 @@ Rails.application.routes.draw do
     get "sprints/:id", to: "views#sprint_detail", as: :sprint_detail
     post "sprints/:id/issues", to: "views#assign_sprint_issue", as: :assign_sprint_issue
     delete "sprints/:id/issues/:issue_id", to: "views#remove_sprint_issue", as: :remove_sprint_issue
+    get "time_reports", to: "views#time_reports"
+    get "time_reports/export_csv", to: "views#export_timesheet_csv", as: :export_timesheet_csv
+    get "settings", to: "views#settings"
+    patch "settings/project", to: "views#update_project_settings", as: :update_project_settings
+    delete "settings/project", to: "views#destroy_project", as: :destroy_project
+    patch "settings/team", to: "views#update_team_settings", as: :update_team_settings
+    get "export_json", to: "views#export_json", as: :export_json
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
