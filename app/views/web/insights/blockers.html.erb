@@ -1,0 +1,46 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Blockers &amp; Dependencies</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @dependencies.size %> links</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_standup_path %>" class="btn btn-secondary btn-sm">Daily Standup</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel">
+      <div class="stack">
+        <% @dependencies.each do |dep| %>
+          <div class="row-item" style="flex-wrap:wrap;border-left:3px solid var(--primary)">
+            <div style="flex:1;min-width:240px">
+              <div>
+                <a href="<%= web_issue_path(dep.issue) %>" style="font-weight:700;text-decoration:none">#<%= dep.issue_id %> <%= dep.issue.title %></a>
+                <span class="col-count" style="margin-left:6px"><%= dep.issue.column.name %></span>
+              </div>
+              <div class="muted" style="margin-top:4px">
+                Waiting on
+                <a href="<%= web_issue_path(dep.blocker) %>" style="color:var(--link-accent);font-weight:600">#<%= dep.blocker_id %> <%= dep.blocker.title %></a>
+                (<%= dep.blocker.column.name %>)
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <%= form_with url: web_resolve_blocker_path(dep), method: :patch, local: true do %>
+                <button type="submit" class="btn btn-primary btn-sm">Resolve Blocker</button>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        <% if @dependencies.empty? %>
+          <p class="muted">No blocking dependencies in this project. Open any issue to link blockers.</p>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
