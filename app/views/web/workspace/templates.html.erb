@@ -1,0 +1,48 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Issue Templates</h2></div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel">
+      <%= form_with url: web_templates_path, method: :post, local: true, class: "stack" do %>
+        <div class="two-col">
+          <label>Template Name <input type="text" name="name" placeholder="e.g. Bug Report" required /></label>
+          <label>Title Prefix <input type="text" name="title_prefix" placeholder="e.g. [BUG] " /></label>
+        </div>
+        <div class="two-col">
+          <label>Default Priority
+            <select name="default_priority">
+              <% Issue::PRIORITIES.each do |prio| %>
+                <option value="<%= prio %>" <%= "selected" if prio == "medium" %>><%= prio.capitalize %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>Description Template <textarea name="description_template" rows="2" placeholder="## Steps to Reproduce"></textarea></label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start">+ Create Template</button>
+      <% end %>
+    </div>
+
+    <div class="card-grid">
+      <% @templates.each do |tpl| %>
+        <div class="panel stack">
+          <div class="panel-header">
+            <strong><%= tpl.name %></strong>
+            <span class="prio prio-<%= tpl.default_priority || 'medium' %>"><%= tpl.default_priority || "medium" %></span>
+          </div>
+          <small class="muted">Prefix: <%= tpl.title_prefix.presence || "None" %></small>
+          <p class="muted" style="white-space:pre-wrap"><%= tpl.description_template.presence || "No description template" %></p>
+          <div class="pill-row">
+            <a href="<%= new_web_issue_path(template_id: tpl.id) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Use Template</a>
+            <%= form_with url: web_destroy_template_path(tpl), method: :delete, local: true do %>
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="muted">Select or create a project first.</p>
+  <% end %>
+</section>
