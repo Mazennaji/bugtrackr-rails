@@ -41,6 +41,78 @@ class Web::WorkspaceController < Web::BaseController
     redirect_to web_labels_path, notice: "Label deleted."
   end
 
+  def notifications
+    @notifications = current_user.notifications.recent
+  end
+
+  def mark_notification_read
+    notification = current_user.notifications.find(params[:id])
+    notification.mark_as_read!
+    redirect_to web_notifications_path, notice: "Marked as read."
+  end
+
+  def mark_all_notifications_read
+    current_user.notifications.unread.update_all(read_at: Time.current)
+    redirect_to web_notifications_path, notice: "All notifications marked as read."
+  end
+
+  def team
+    @members = current_team ? current_team.team_members.includes(:user).order(:created_at) : []
+    @invitations = current_team ? current_team.team_invitations.pending.order(created_at: :desc) : []
+  end
+
+  def invite_member
+    return redirect_to web_team_path, alert: "Create a team first." unless current_team
+
+    user = User.find_by(email: params[:email].to_s.downcase.strip)
+    return redirect_to web_team_path, alert: "No user found with that email. Use Invite Token below instead." unless user
+
+    current_team.team_members.create!(user: user, role: params[:role].presence || "developer")
+    redirect_to web_team_path, notice: "Added #{user.name} to #{current_team.name}."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_team_path, alert: e.message
+  end
+
+  def update_member_role
+    member = current_team.team_members.find(params[:id])
+    member.update!(role: params[:role])
+    redirect_to web_team_path, notice: "Updated role for #{member.user.name}."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_team_path, alert: e.message
+  end
+
+  def remove_member
+    member = current_team.team_members.find(params[:id])
+    return redirect_to web_team_path, alert: "Cannot remove the team owner." if member.user_id == current_team.owner_id
+
+    member.destroy
+    redirect_to web_team_path, notice: "Member removed."
+  end
+
+  def create_invitation
+    return redirect_to web_team_path, alert: "Create a team first." unless current_team
+
+    inv = current_team.team_invitations.create!(
+      invited_by: current_user,
+      email: params[:email],
+      role: params[:role].presence || "developer"
+    )
+    redirect_to web_team_path, notice: "Invitation created! Token: #{inv.token}"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_team_path, alert: e.message
+  end
+
+  def accept_invitation
+    inv = TeamInvitation.find_by(token: params[:token].to_s.strip)
+    return redirect_to web_team_path, alert: "Invalid invitation token." unless inv
+
+    inv.accept!(current_user)
+    session[:team_id] = inv.team_id
+    redirect_to root_path, notice: "Joined team '#{inv.team.name}'!"
+  rescue ExceptionHandler::ForbiddenError => e
+    redirect_to web_team_path, alert: e.message
+  end
+
   def create_sprint
     return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
 

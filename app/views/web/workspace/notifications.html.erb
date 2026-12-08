@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Notifications</h2></div>
+  <div class="topbar-actions">
+    <%= form_with url: web_mark_all_notifications_read_path, method: :patch, local: true do %>
+      <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane">
+  <div class="panel stack">
+    <% if @notifications.any? %>
+      <% @notifications.each do |n| %>
+        <div class="row-item">
+          <span>
+            <strong><%= n.notifiable_type %> #<%= n.notifiable_id %></strong>
+            <small class="muted"> · <%= n.created_at.strftime("%b %d %H:%M") %></small>
+          </span>
+          <% if n.read_at.nil? %>
+            <%= form_with url: web_mark_notification_read_path(n), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-primary btn-sm">Mark Read</button>
+            <% end %>
+          <% else %>
+            <small class="muted">Read</small>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="muted">You're all caught up! No notifications yet.</p>
+    <% end %>
+  </div>
+</section>
