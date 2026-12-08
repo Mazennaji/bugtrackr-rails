@@ -113,6 +113,49 @@ class Web::WorkspaceController < Web::BaseController
     redirect_to web_team_path, alert: e.message
   end
 
+  def templates
+    @templates = current_project ? current_project.issue_templates.order(:name) : []
+  end
+
+  def create_template
+    return redirect_to web_templates_path, alert: "Select a project first." unless current_project
+
+    current_project.issue_templates.create!(
+      name: params[:name],
+      title_prefix: params[:title_prefix],
+      description_template: params[:description_template],
+      default_priority: params[:default_priority].presence || "medium"
+    )
+    redirect_to web_templates_path, notice: "Template created."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_templates_path, alert: e.message
+  end
+
+  def destroy_template
+    current_project.issue_templates.find(params[:id]).destroy
+    redirect_to web_templates_path, notice: "Template deleted."
+  end
+
+  def create_saved_filter
+    return redirect_to root_path, alert: "Select a project first." unless current_project
+
+    current_project.saved_filters.create!(
+      user: current_user,
+      name: params[:name],
+      query_params: { q: params[:q], priority: params[:priority], label_id: params[:label_id] }.compact_blank,
+      shared: params[:shared] == "1"
+    )
+    redirect_to root_path(q: params[:q], priority: params[:priority], label_id: params[:label_id]), notice: "Filter saved."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to root_path, alert: e.message
+  end
+
+  def destroy_saved_filter
+    filter = current_project.saved_filters.find(params[:id])
+    filter.destroy
+    redirect_to root_path, notice: "Saved filter deleted."
+  end
+
   def create_sprint
     return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
 
