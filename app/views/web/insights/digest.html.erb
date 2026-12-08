@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Weekly Executive Digest</h2>
+    <% if current_project %>
+      <span class="status-pill online">Last 7 Days</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_digest_download_path %>" class="btn btn-primary btn-sm">Download Markdown (.md)</a>
+    <% end %>
+    <a href="<%= web_board_path %>" class="btn btn-secondary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="stats-grid">
+      <div class="stat-card"><small>Created (7d)</small><strong><%= @created_issues.size %></strong></div>
+      <div class="stat-card"><small>Completed (7d)</small><strong><%= @completed_issues.size %></strong></div>
+      <div class="stat-card"><small>Comments (7d)</small><strong><%= @comments_count %></strong></div>
+      <div class="stat-card"><small>Hours Logged (7d)</small><strong><%= (@weekly_minutes / 60.0).round(1) %>h</strong></div>
+    </div>
+
+    <div class="panel stack">
+      <div class="panel-header" style="margin-bottom:4px">
+        <h3>Weekly Summary Markdown</h3>
+        <a href="<%= web_digest_download_path %>" class="btn btn-secondary btn-sm">Download .md</a>
+      </div>
+      <pre class="code-block"><code><%= @markdown %></code></pre>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
