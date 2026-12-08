@@ -262,6 +262,12 @@ class Web::WorkspaceController < Web::BaseController
   end
 
   def profile
+    @memberships = current_user.team_members.includes(:team).order(:role)
+    @assigned_count = Issue.where(assignee_id: current_user.id).count
+    @comments_count = current_user.comments.count
+    @bookmarks_count = current_user.bookmarks.count
+    @logged_minutes = Worklog.where(user_id: current_user.id).sum(:minutes)
+    @recent_activities = Activity.where(user_id: current_user.id).includes(:issue).recent.limit(8)
   end
 
   def update_profile
@@ -269,6 +275,36 @@ class Web::WorkspaceController < Web::BaseController
     redirect_to web_profile_path, notice: "Profile updated."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to web_profile_path, alert: e.message
+  end
+
+  def upload_avatar
+    return redirect_to web_profile_path, alert: "Please choose an image file." if params[:avatar].blank?
+
+    current_user.avatar.attach(params[:avatar])
+    if current_user.valid?
+      redirect_to web_profile_path, notice: "Profile photo updated!"
+    else
+      current_user.avatar.purge
+      redirect_to web_profile_path, alert: current_user.errors.full_messages.to_sentence
+    end
+  end
+
+  def remove_avatar
+    current_user.avatar.purge if current_user.avatar.attached?
+    redirect_to web_profile_path, notice: "Profile photo removed."
+  end
+
+  def export_my_data
+    payload = {
+      exported_at: Time.current.iso8601,
+      profile: { id: current_user.id, name: current_user.name, email: current_user.email, admin: current_user.admin?, created_at: current_user.created_at.iso8601 },
+      teams: current_user.team_members.includes(:team).map { |tm| { name: tm.team.name, role: tm.role } },
+      assigned_issues: Issue.where(assignee_id: current_user.id).includes(:column).map { |i| { id: i.id, title: i.title, priority: i.priority, column: i.column.name } },
+      worklogs: Worklog.where(user_id: current_user.id).recent.map { |w| { issue_id: w.issue_id, minutes: w.minutes, note: w.note, logged_at: w.logged_at&.iso8601 } }
+    }
+    send_data JSON.pretty_generate(payload),
+              filename: "bugtrackr-my-data-#{Date.current}.json",
+              type: "application/json; charset=utf-8"
   end
 
   def update_password
