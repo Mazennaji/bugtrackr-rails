@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Admin Panel</h2></div>
+</header>
+
+<section class="view-pane stack">
+  <div class="stats-grid">
+    <div class="stat-card"><small>Users</small><strong><%= @stats[:users] %></strong></div>
+    <div class="stat-card"><small>Teams</small><strong><%= @stats[:teams] %></strong></div>
+    <div class="stat-card"><small>Projects</small><strong><%= @stats[:projects] %></strong></div>
+    <div class="stat-card"><small>Issues</small><strong><%= @stats[:issues] %></strong></div>
+  </div>
+
+  <div class="panel stack">
+    <h3>All Users</h3>
+    <% @users.each do |u| %>
+      <div class="row-item">
+        <div>
+          <strong><%= u.name %></strong> (<%= u.email %>)
+          <% if u.admin? %><span class="prio prio-low">Admin</span><% end %>
+          <% if u.banned? %><span class="prio prio-critical">Banned</span><% end %>
+        </div>
+        <div style="display:flex;gap:6px">
+          <% unless u.admin? %>
+            <%= form_with url: web_admin_make_admin_path(u), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-sm">Make Admin</button>
+            <% end %>
+          <% end %>
+          <% if u.id != current_user.id %>
+            <%= form_with url: web_admin_toggle_ban_path(u), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-danger btn-sm"><%= u.banned? ? "Unban" : "Ban" %></button>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>
