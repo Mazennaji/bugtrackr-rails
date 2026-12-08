@@ -1,4 +1,6 @@
 class Web::WorkspaceController < Web::BaseController
+  skip_before_action :require_login!, :load_sidebar_context, only: [ :toggle_theme ]
+
   def search
     @query = params[:q].to_s.strip
     if @query.present?
