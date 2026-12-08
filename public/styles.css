@@ -47,6 +47,10 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
 body {
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
@@ -307,10 +311,24 @@ input:focus, textarea:focus, select:focus {
 .status-pill.online { background: var(--notice-bg); color: var(--notice-text); }
 .status-pill.offline { background: var(--surface-2); color: var(--muted); }
 
-.view-pane { padding: 24px; flex: 1; overflow: auto; }
+.view-pane {
+  padding: 24px;
+  flex: 1;
+  overflow: auto;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  animation: pageEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 
 /* Kanban Board */
-.kanban-board { display: flex; gap: 16px; align-items: flex-start; overflow-x: auto; padding-bottom: 16px; }
+.kanban-board {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  scroll-behavior: smooth;
+}
 .kanban-col {
   min-width: 296px;
   max-width: 316px;
@@ -682,9 +700,39 @@ input:focus, textarea:focus, select:focus {
   100% { transform: translateX(-50%); }
 }
 
+/* Smooth Page & Component Animations Across All Views */
+.auth-card { animation: pageEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.flash-banner { animation: slideDown 0.3s ease-out both; }
+.kanban-col { animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.kanban-col:nth-child(2) { animation-delay: 0.05s; }
+.kanban-col:nth-child(3) { animation-delay: 0.1s; }
+.kanban-col:nth-child(4) { animation-delay: 0.15s; }
+.stat-card { animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stat-card:nth-child(2) { animation-delay: 0.05s; }
+.stat-card:nth-child(3) { animation-delay: 0.1s; }
+.stat-card:nth-child(4) { animation-delay: 0.15s; }
+.panel { animation: fadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.row-item { transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
+.row-item:hover { transform: translateX(3px); border-color: var(--primary); }
+.cal-cell { transition: border-color 0.15s ease, transform 0.15s ease; }
+.cal-cell:hover { border-color: var(--primary); }
+.nav-item { transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease; }
+.nav-item:hover { transform: translateX(2px); }
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html, .view-pane, .kanban-board { scroll-behavior: auto !important; }
   .hero-orb, .pulse-dot, .anim-fade-up, .anim-float-slow,
-  .anim-float-med, .anim-float-slow-rev, .preview-shimmer-bar div, .marquee-track {
+  .anim-float-med, .anim-float-slow-rev, .preview-shimmer-bar div, .marquee-track,
+  .view-pane, .auth-card, .flash-banner, .kanban-col, .stat-card, .panel {
     animation: none !important;
   }
 }

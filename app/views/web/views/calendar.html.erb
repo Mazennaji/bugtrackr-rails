@@ -1,6 +1,6 @@
 <header class="topbar">
   <div class="topbar-left">
-    <h2>Due-Date Calendar — <%= @month_start.strftime("%B %Y") %></h2>
+    <h2>Due-Date Calendar: <%= @month_start.strftime("%B %Y") %></h2>
     <% if current_project %>
       <span class="status-pill online"><%= current_project.name %></span>
     <% end %>
