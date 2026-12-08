@@ -1,0 +1,66 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project Health Score</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_status_report_path %>" class="btn btn-secondary btn-sm">Status Report</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel stack" style="border-left:4px solid <%= @grade[:color] %>">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+        <div>
+          <span class="section-eyebrow" style="color:<%= @grade[:color] %>"><%= @grade[:label] %></span>
+          <h2 style="font-size:2.4rem;line-height:1"><%= @score %> <span class="muted" style="font-size:1rem">/ 100</span></h2>
+        </div>
+        <div class="muted">Evaluated across <%= @total %> total issues (<%= @open_count %> open)</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:<%= @score %>%;background:<%= @grade[:color] %>"></div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Overdue Open</small>
+        <strong style="color:var(--primary)"><%= @overdue %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Critical Open</small>
+        <strong style="color:#f97316"><%= @critical_open %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Blocked Issues</small>
+        <strong style="color:#f59e0b"><%= @blocked %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Unassigned Open</small>
+        <strong><%= @unassigned %></strong>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Recommended Actions</h3>
+      <a href="<%= web_deadlines_path %>" class="row-item" style="text-decoration:none">
+        <div><strong>Review Overdue Deadlines</strong><div class="muted"><%= @overdue %> overdue issues need rescheduling or completion</div></div>
+        <span class="btn btn-secondary btn-xs">Open Radar &rarr;</span>
+      </a>
+      <a href="<%= web_triage_path %>" class="row-item" style="text-decoration:none">
+        <div><strong>Triage Unassigned Queue</strong><div class="muted"><%= @unassigned %> open issues have no owner yet</div></div>
+        <span class="btn btn-secondary btn-xs">Open Triage &rarr;</span>
+      </a>
+      <a href="<%= web_blockers_path %>" class="row-item" style="text-decoration:none">
+        <div><strong>Clear Active Blockers</strong><div class="muted"><%= @blocked %> issues are waiting on dependencies</div></div>
+        <span class="btn btn-secondary btn-xs">Open Blockers &rarr;</span>
+      </a>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
