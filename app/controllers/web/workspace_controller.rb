@@ -1,5 +1,3 @@
-require "csv"
-
 class Web::WorkspaceController < Web::BaseController
   def search
     @query = params[:q].to_s.strip
@@ -162,16 +160,15 @@ class Web::WorkspaceController < Web::BaseController
     return redirect_to root_path, alert: "Select a project first." unless current_project
 
     issues = current_project.issues.includes(:column, :assignee, :sprint, :labels, :worklogs)
-    csv_data = CSV.generate(headers: true) do |csv|
-      csv << %w[id title column priority assignee sprint labels due_date logged_minutes created_at]
-      issues.each do |i|
-        csv << [
-          i.id, i.title, i.column.name, i.priority, i.assignee&.email,
-          i.sprint&.name, i.labels.map(&:name).join("|"), i.due_date&.iso8601,
-          i.worklogs.sum(&:minutes), i.created_at.iso8601
-        ]
-      end
+    headers = %w[id title column priority assignee sprint labels due_date logged_minutes created_at]
+    rows = issues.map do |i|
+      [
+        i.id, i.title, i.column.name, i.priority, i.assignee&.email,
+        i.sprint&.name, i.labels.map(&:name).join("|"), i.due_date&.iso8601,
+        i.worklogs.sum(&:minutes), i.created_at.iso8601
+      ]
     end
+    csv_data = CsvBuilder.generate(headers: headers, rows: rows)
 
     send_data csv_data, filename: "project-#{current_project.id}-issues.csv", type: "text/csv; charset=utf-8"
   end
