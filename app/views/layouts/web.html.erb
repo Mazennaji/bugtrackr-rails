@@ -9,7 +9,7 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[triage workload deadlines activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -67,6 +67,12 @@
           </details>
         </div>
 
+        <!-- Quick Jump by Issue #ID -->
+        <%= form_with url: web_jump_path, method: :get, local: true, class: "inline-form", style: "margin-top:0;gap:6px" do %>
+          <input type="text" name="id" placeholder="Jump to #ID..." style="padding:5px 8px;font-size:0.78rem" />
+          <button type="submit" class="icon-btn" style="width:28px;height:28px;font-size:0.75rem" title="Jump to issue">&rarr;</button>
+        <% end %>
+
         <!-- Core Navigation (Fits Without Scrolling) -->
         <nav class="sidebar-nav-scroll">
           <div class="sidebar-group">
@@ -95,6 +101,9 @@
               <span class="accordion-caret">&#9662;</span>
             </summary>
             <ul class="nav-list compact-list">
+              <li><a href="<%= web_triage_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'triage' %>">Triage Queue</a></li>
+              <li><a href="<%= web_workload_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'workload' %>">Team Workload</a></li>
+              <li><a href="<%= web_deadlines_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'deadlines' %>">Deadline Radar</a></li>
               <li><a href="<%= web_activity_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'activity' %>">Activity Feed</a></li>
               <li><a href="<%= web_analytics_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'analytics' %>">Analytics</a></li>
               <li><a href="<%= web_time_reports_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'time_reports' %>">Time Reports</a></li>
