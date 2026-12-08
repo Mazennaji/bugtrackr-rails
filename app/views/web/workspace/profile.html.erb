@@ -1,26 +1,149 @@
 <header class="topbar">
-  <div class="topbar-left"><h2>Profile &amp; Password</h2></div>
+  <div class="topbar-left">
+    <h2>My Profile</h2>
+    <span class="status-pill online"><%= current_user.admin? ? "Admin" : "Member" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_profile_export_path %>" class="btn btn-secondary btn-sm">Download My Data (JSON)</a>
+    <a href="<%= web_my_tasks_path %>" class="btn btn-primary btn-sm">My Tasks</a>
+  </div>
 </header>
 
-<section class="view-pane">
+<section class="view-pane stack">
+  <!-- Profile Hero Banner & Avatar Upload -->
+  <div class="panel profile-hero">
+    <div class="profile-hero-left">
+      <div class="avatar avatar-xl">
+        <% if current_user.avatar.attached? %>
+          <%= image_tag current_user.avatar, alt: current_user.name, class: "avatar-img" %>
+        <% else %>
+          <%= current_user.name.to_s[0]&.upcase || "U" %>
+        <% end %>
+      </div>
+      <div>
+        <h2 style="font-size:1.45rem;margin-bottom:4px"><%= current_user.name %></h2>
+        <p class="muted"><%= current_user.email %> · Member since <%= current_user.created_at.strftime("%b %Y") %></p>
+        <div class="pill-row" style="margin-top:10px">
+          <%= form_with url: web_profile_avatar_path, method: :post, local: true, multipart: true, style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" do %>
+            <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif" required style="padding:5px 8px;font-size:0.78rem;max-width:230px" />
+            <button type="submit" class="btn btn-primary btn-sm">Upload Photo</button>
+          <% end %>
+          <% if current_user.avatar.attached? %>
+            <%= form_with url: web_profile_avatar_path, method: :delete, local: true do %>
+              <button type="submit" class="btn btn-danger btn-sm">Remove Photo</button>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personal Activity Metrics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <small>Teams</small>
+      <strong><%= @memberships.size %></strong>
+    </div>
+    <div class="stat-card">
+      <small>Assigned Issues</small>
+      <strong><%= @assigned_count %></strong>
+    </div>
+    <div class="stat-card">
+      <small>Comments Posted</small>
+      <strong><%= @comments_count %></strong>
+    </div>
+    <div class="stat-card">
+      <small>Total Hours Logged</small>
+      <strong><%= (@logged_minutes / 60.0).round(1) %>h</strong>
+    </div>
+    <div class="stat-card">
+      <small>Bookmarks</small>
+      <strong><%= @bookmarks_count %></strong>
+    </div>
+  </div>
+
+  <!-- Account Details & Security -->
   <div class="two-col">
     <div class="panel">
-      <h3>Account Profile</h3>
+      <h3>Account Details</h3>
       <%= form_with url: web_profile_path, method: :patch, local: true, class: "stack", style: "margin-top:12px" do %>
-        <label>Name <input type="text" name="name" value="<%= current_user.name %>" required /></label>
-        <label>Email <input type="email" name="email" value="<%= current_user.email %>" required /></label>
-        <button type="submit" class="btn btn-primary">Update Profile</button>
+        <label>Full Name
+          <input type="text" name="name" value="<%= current_user.name %>" required />
+        </label>
+        <label>Email Address
+          <input type="email" name="email" value="<%= current_user.email %>" required />
+        </label>
+        <button type="submit" class="btn btn-primary">Save Profile</button>
       <% end %>
+
+      <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div>
+          <strong style="font-size:0.88rem">Appearance</strong>
+          <div class="muted">Current theme: <%= (session[:theme] || "dark").capitalize %></div>
+        </div>
+        <%= form_with url: web_toggle_theme_path, method: :post, local: true do %>
+          <button type="submit" class="btn btn-secondary btn-sm">Switch to <%= session[:theme] == "light" ? "Dark" : "Light" %></button>
+        <% end %>
+      </div>
     </div>
 
     <div class="panel">
       <h3>Change Password</h3>
+      <p class="muted" style="margin-top:4px">Use at least 6 characters to keep your account secure.</p>
       <%= form_with url: web_profile_password_path, method: :patch, local: true, class: "stack", style: "margin-top:12px" do %>
-        <label>Current Password <input type="password" name="current_password" required /></label>
-        <label>New Password <input type="password" name="password" minlength="6" required /></label>
-        <label>Confirm Password <input type="password" name="password_confirmation" minlength="6" required /></label>
+        <label>Current Password
+          <input type="password" name="current_password" required />
+        </label>
+        <label>New Password
+          <input type="password" name="password" minlength="6" required />
+        </label>
+        <label>Confirm New Password
+          <input type="password" name="password_confirmation" minlength="6" required />
+        </label>
         <button type="submit" class="btn btn-secondary">Update Password</button>
       <% end %>
+    </div>
+  </div>
+
+  <!-- Teams & Recent Activity -->
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Your Teams</h3>
+        <span class="col-count"><%= @memberships.size %></span>
+      </div>
+      <div class="stack">
+        <% @memberships.each do |tm| %>
+          <a href="<%= web_board_path(team_id: tm.team_id) %>" class="row-item" style="text-decoration:none">
+            <strong><%= tm.team.name %></strong>
+            <span class="prio prio-low"><%= tm.role %></span>
+          </a>
+        <% end %>
+        <% if @memberships.empty? %>
+          <p class="muted">You are not in any teams yet.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Your Recent Activity</h3>
+        <span class="col-count"><%= @recent_activities.size %></span>
+      </div>
+      <div class="stack">
+        <% @recent_activities.each do |act| %>
+          <div class="row-item">
+            <div>
+              <span class="prio prio-low" style="margin-right:6px"><%= act.action %></span>
+              <a href="<%= web_issue_path(act.issue) %>" style="font-weight:600;color:var(--link-accent)">#<%= act.issue.id %> <%= act.issue.title %></a>
+            </div>
+            <span class="muted"><%= act.created_at.strftime("%b %d") %></span>
+          </div>
+        <% end %>
+        <% if @recent_activities.empty? %>
+          <p class="muted">No recent activity yet.</p>
+        <% end %>
+      </div>
     </div>
   </div>
 </section>
