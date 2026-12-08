@@ -15,12 +15,13 @@
     <% @sprints.each do |s| %>
       <div class="panel stack">
         <div class="panel-header">
-          <strong><%= s.name %></strong>
+          <a href="<%= web_sprint_detail_path(s) %>" style="font-weight:700;text-decoration:none;color:var(--text)"><%= s.name %></a>
           <span class="prio prio-<%= s.status == 'active' ? 'high' : 'low' %>"><%= s.status %></span>
         </div>
         <p class="muted"><%= s.goal.presence || "No goal set" %></p>
         <p class="muted">Progress: <%= s.progress[:completed_issues] %> / <%= s.progress[:total_issues] %> done</p>
         <div class="pill-row">
+          <a href="<%= web_sprint_detail_path(s) %>" class="btn btn-secondary btn-sm">Open Sprint</a>
           <% if s.status == "planned" %>
             <%= form_with url: web_start_sprint_path(s), method: :patch, local: true do %>
               <button type="submit" class="btn btn-primary btn-sm">Start</button>
