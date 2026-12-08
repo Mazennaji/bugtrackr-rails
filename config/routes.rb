@@ -7,6 +7,7 @@ Rails.application.routes.draw do
 
   scope module: :web, as: :web do
     get "home", to: "home#index"
+    get "status", to: "home#status"
     get "docs", to: "docs#index"
     get "board", to: "boards#index"
     get "login", to: "sessions#new"
@@ -76,6 +77,10 @@ Rails.application.routes.draw do
     get "velocity", to: "views#velocity"
     get "watchlist", to: "views#watchlist"
     delete "watchlist/:id", to: "views#unwatch_item", as: :unwatch_item
+    get "focus", to: "views#focus"
+    post "focus/:id/pomodoro", to: "views#log_pomodoro", as: :focus_pomodoro
+    get "release_notes", to: "views#release_notes"
+    get "release_notes/download", to: "views#download_release_notes", as: :release_notes_download
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
