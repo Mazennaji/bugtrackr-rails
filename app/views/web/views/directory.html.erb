@@ -1,0 +1,45 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Team Directory</h2>
+    <% if current_team %>
+      <span class="status-pill online"><%= current_team.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_team_path %>" class="btn btn-secondary btn-sm">Manage Invites</a>
+    <a href="<%= web_workload_path %>" class="btn btn-primary btn-sm">Team Workload</a>
+  </div>
+</header>
+
+<section class="view-pane">
+  <% if current_team %>
+    <div class="card-grid">
+      <% @memberships.each do |tm| %>
+        <% user = tm.user %>
+        <% assigned = @issue_counts[user.id].to_i %>
+        <% mins = @worklog_minutes[user.id].to_i %>
+        <div class="panel stack">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="avatar" style="width:48px;height:48px;font-size:1.1rem">
+              <% if user.avatar.attached? %>
+                <%= image_tag user.avatar, alt: user.name, class: "avatar-img" %>
+              <% else %>
+                <%= user.name.to_s[0]&.upcase || "U" %>
+              <% end %>
+            </div>
+            <div style="min-width:0;flex:1">
+              <strong style="display:block;font-size:1rem"><%= user.name %></strong>
+              <span class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis"><%= user.email %></span>
+            </div>
+          </div>
+          <div class="card-meta" style="padding-top:8px;border-top:1px solid var(--border)">
+            <span class="prio prio-low"><%= tm.role %></span>
+            <span><strong><%= assigned %></strong> issues · <strong><%= (mins / 60.0).round(1) %>h</strong></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a team first.</p></div>
+  <% end %>
+</section>
