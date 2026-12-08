@@ -5,8 +5,22 @@
   </div>
   <% if current_project %>
     <div class="topbar-actions">
-      <%= form_with url: root_path, method: :get, local: true, style: "display:flex;gap:6px" do %>
+      <%= form_with url: root_path, method: :get, local: true, style: "display:flex;gap:6px;flex-wrap:wrap" do %>
         <input type="search" name="q" value="<%= @query %>" class="search-input" placeholder="Filter issues..." />
+        <select name="priority" style="padding:6px 8px;font-size:0.82rem">
+          <option value="">All Priorities</option>
+          <% Issue::PRIORITIES.each do |p| %>
+            <option value="<%= p %>" <%= "selected" if @priority_filter == p %>><%= p.capitalize %></option>
+          <% end %>
+        </select>
+        <% if @labels.any? %>
+          <select name="label_id" style="padding:6px 8px;font-size:0.82rem">
+            <option value="">All Labels</option>
+            <% @labels.each do |l| %>
+              <option value="<%= l.id %>" <%= "selected" if @label_filter == l.id.to_s %>><%= l.name %></option>
+            <% end %>
+          </select>
+        <% end %>
         <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
       <% end %>
       <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">+ New Issue</a>
@@ -29,9 +43,41 @@
       <p class="muted">Create a project in the left sidebar to start tracking issues.</p>
     </div>
   <% else %>
+    <% if @saved_filters.any? || @query.present? || @priority_filter.present? || @label_filter.present? %>
+      <div class="panel" style="margin-bottom:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div class="pill-row" style="margin-top:0;align-items:center">
+          <small class="muted">Saved Views:</small>
+          <a href="<%= root_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">All</a>
+          <% @saved_filters.each do |sf| %>
+            <div style="display:inline-flex;align-items:center;gap:2px">
+              <a href="<%= root_path(q: sf.query_params['q'], priority: sf.query_params['priority'], label_id: sf.query_params['label_id']) %>" class="btn btn-secondary btn-sm" style="text-decoration:none"><%= sf.name %></a>
+              <%= form_with url: web_destroy_saved_filter_path(sf), method: :delete, local: true do %>
+                <button type="submit" class="icon-btn" style="width:20px;height:20px;font-size:0.7rem" title="Delete filter">&times;</button>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+        <% if @query.present? || @priority_filter.present? || @label_filter.present? %>
+          <%= form_with url: web_saved_filters_path, method: :post, local: true, style: "display:flex;gap:6px;align-items:center" do %>
+            <input type="hidden" name="q" value="<%= @query %>" />
+            <input type="hidden" name="priority" value="<%= @priority_filter %>" />
+            <input type="hidden" name="label_id" value="<%= @label_filter %>" />
+            <input type="text" name="name" placeholder="Save filter name..." required style="padding:5px 8px;font-size:0.8rem" />
+            <label style="flex-direction:row;align-items:center;gap:4px;font-size:0.78rem"><input type="checkbox" name="shared" value="1" /> Shared</label>
+            <button type="submit" class="btn btn-primary btn-sm">Save View</button>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
     <div class="kanban-board">
       <% @columns.each_with_index do |col, col_idx| %>
-        <% filtered_issues = @query.present? ? col.issues.select { |i| i.title.downcase.include?(@query.downcase) } : col.issues %>
+        <% filtered_issues = col.issues.select do |i|
+             matches_q = @query.blank? || i.title.downcase.include?(@query.downcase)
+             matches_p = @priority_filter.blank? || i.priority == @priority_filter
+             matches_l = @label_filter.blank? || i.labels.any? { |l| l.id.to_s == @label_filter }
+             matches_q && matches_p && matches_l
+           end %>
         <div class="kanban-col">
           <div class="col-header">
             <h3><%= col.name %></h3>
