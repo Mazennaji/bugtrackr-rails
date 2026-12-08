@@ -105,4 +105,61 @@ class Web::ViewsController < Web::BaseController
       redirect_to web_issues_list_path, alert: "Choose a valid bulk action."
     end
   end
+
+  def calendar
+    @month_start = parse_month_param(params[:month])
+    @month_end = @month_start.end_of_month
+    @prev_month = (@month_start - 1.month).strftime("%Y-%m")
+    @next_month = (@month_start + 1.month).strftime("%Y-%m")
+    @calendar_start = @month_start.beginning_of_week(:sunday)
+    @calendar_end = @month_end.end_of_week(:sunday)
+
+    if current_project
+      scheduled = current_project.issues.includes(:column).where(due_date: @calendar_start.beginning_of_day..@calendar_end.end_of_day).order(:due_date)
+      @issues_by_date = scheduled.group_by { |i| i.due_date.to_date }
+      @unscheduled_issues = current_project.issues.includes(:column).where(due_date: nil).order(created_at: :desc).limit(15)
+    else
+      @issues_by_date = {}
+      @unscheduled_issues = []
+    end
+  end
+
+  def sprint_detail
+    return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
+
+    @sprint = current_project.sprints.find(params[:id])
+    @progress = @sprint.progress
+    @columns = current_project.columns.order(:position)
+    @sprint_issues = @sprint.issues.includes(:column, :labels).order(priority: :desc, created_at: :desc)
+    @issues_by_column = @sprint_issues.group_by(&:column_id)
+    @backlog_issues = current_project.issues.where(sprint_id: nil).includes(:column).order(created_at: :desc)
+  end
+
+  def assign_sprint_issue
+    return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
+
+    sprint = current_project.sprints.find(params[:id])
+    issue = current_project.issues.find(params[:issue_id])
+    issue.update!(sprint: sprint)
+    redirect_to web_sprint_detail_path(sprint), notice: "Added Issue ##{issue.id} to #{sprint.name}."
+  end
+
+  def remove_sprint_issue
+    return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
+
+    sprint = current_project.sprints.find(params[:id])
+    issue = sprint.issues.find(params[:issue_id])
+    issue.update!(sprint: nil)
+    redirect_to web_sprint_detail_path(sprint), notice: "Removed Issue ##{issue.id} from #{sprint.name}."
+  end
+
+  private
+
+  def parse_month_param(raw)
+    return Date.current.beginning_of_month if raw.blank?
+
+    Date.strptime("#{raw}-01", "%Y-%m-%d").beginning_of_month
+  rescue ArgumentError
+    Date.current.beginning_of_month
+  end
 end

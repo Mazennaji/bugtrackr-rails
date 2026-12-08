@@ -1,0 +1,66 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Due-Date Calendar — <%= @month_start.strftime("%B %Y") %></h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_calendar_path(month: @prev_month) %>" class="btn btn-secondary btn-sm">← Prev</a>
+    <a href="<%= web_calendar_path %>" class="btn btn-secondary btn-sm">Today</a>
+    <a href="<%= web_calendar_path(month: @next_month) %>" class="btn btn-secondary btn-sm">Next →</a>
+    <% if current_project %>
+      <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm">+ New Issue</a>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel" style="padding:14px">
+      <div class="calendar-grid calendar-header">
+        <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
+          <div class="cal-dow"><%= day_name %></div>
+        <% end %>
+      </div>
+      <div class="calendar-grid">
+        <% (@calendar_start..@calendar_end).each do |day| %>
+          <% day_issues = @issues_by_date[day] || [] %>
+          <div class="cal-cell <%= 'cal-other-month' if day.month != @month_start.month %> <%= 'cal-today' if day == Date.current %>">
+            <div class="cal-date-num"><%= day.day %></div>
+            <div class="cal-events">
+              <% day_issues.each do |issue| %>
+                <a href="<%= web_issue_path(issue) %>" class="cal-event prio-<%= issue.priority %>" title="#<%= issue.id %> <%= issue.title %>">
+                  #<%= issue.id %> <%= truncate(issue.title, length: 22) %>
+                </a>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Unscheduled Backlog (No Due Date)</h3>
+        <span class="col-count"><%= @unscheduled_issues.size %></span>
+      </div>
+      <div class="stack">
+        <% @unscheduled_issues.each do |issue| %>
+          <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <span class="muted" style="margin-left:8px"><%= issue.column.name %></span>
+            </div>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </a>
+        <% end %>
+        <% if @unscheduled_issues.empty? %>
+          <p class="muted">All issues have due dates scheduled!</p>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
