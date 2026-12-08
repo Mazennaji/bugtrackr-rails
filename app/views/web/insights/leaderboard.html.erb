@@ -1,0 +1,64 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Contributor Leaderboard</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_directory_path %>" class="btn btn-secondary btn-sm">Member Directory</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && current_team %>
+    <div class="panel" style="padding:0;overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Contributor</th>
+            <th>Completed</th>
+            <th>Comments</th>
+            <th>Hours Logged</th>
+            <th>Activity</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @rankings.each_with_index do |r, idx| %>
+            <tr>
+              <td>
+                <% medal = idx == 0 ? "#1 Gold" : (idx == 1 ? "#2 Silver" : (idx == 2 ? "#3 Bronze" : "##{idx + 1}")) %>
+                <span class="prio prio-<%= idx == 0 ? 'critical' : (idx == 1 ? 'high' : (idx == 2 ? 'medium' : 'low')) %>"><%= medal %></span>
+              </td>
+              <td>
+                <div class="user-chip">
+                  <div class="avatar avatar-sm">
+                    <% if r[:user].avatar.attached? %>
+                      <%= image_tag r[:user].avatar, alt: r[:user].name, class: "avatar-img" %>
+                    <% else %>
+                      <%= r[:user].name.to_s[0]&.upcase || "U" %>
+                    <% end %>
+                  </div>
+                  <div class="user-meta">
+                    <strong><%= r[:user].name %></strong>
+                    <small><%= r[:role].capitalize %></small>
+                  </div>
+                </div>
+              </td>
+              <td><strong><%= r[:completed] %></strong></td>
+              <td><%= r[:comments] %></td>
+              <td><%= (r[:minutes] / 60.0).round(1) %>h</td>
+              <td><%= r[:activities] %></td>
+              <td><strong style="color:var(--primary)"><%= r[:score] %> pts</strong></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a team and project first.</p></div>
+  <% end %>
+</section>
