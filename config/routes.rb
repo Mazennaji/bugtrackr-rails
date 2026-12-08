@@ -104,6 +104,9 @@ Rails.application.routes.draw do
     get "profile", to: "workspace#profile"
     patch "profile", to: "workspace#update_profile"
     patch "profile/password", to: "workspace#update_password"
+    post "profile/avatar", to: "workspace#upload_avatar", as: :profile_avatar
+    delete "profile/avatar", to: "workspace#remove_avatar"
+    get "profile/export", to: "workspace#export_my_data", as: :profile_export
   end
 
   namespace :api do
