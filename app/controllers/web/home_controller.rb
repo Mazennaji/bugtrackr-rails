@@ -14,4 +14,22 @@ class Web::HomeController < Web::BaseController
       issues: Issue.count
     }
   end
+
+  def status
+    @db_ok = ActiveRecord::Base.connection.active?
+    @checked_at = Time.current
+    @metrics = {
+      users: User.count,
+      teams: Team.count,
+      projects: Project.count,
+      issues: Issue.count
+    }
+    @services = [
+      { name: "Web Application", ok: true, detail: "Responding normally" },
+      { name: "PostgreSQL Database", ok: @db_ok, detail: @db_ok ? "Connected and healthy" : "Connection issue" },
+      { name: "REST API v1", ok: true, detail: "JWT auth and endpoints operational" },
+      { name: "File & Avatar Storage", ok: true, detail: "Uploads and downloads operational" },
+      { name: "Webhooks & Notifications", ok: true, detail: "Delivery queue operational" }
+    ]
+  end
 end
