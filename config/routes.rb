@@ -27,11 +27,18 @@ Rails.application.routes.draw do
         post :worklogs, action: :create_worklog
         post :watch, action: :toggle_watch
         post :bookmark, action: :toggle_bookmark
+        post :labels, action: :add_label, as: :add_label
+        delete "labels/:label_id", action: :remove_label, as: :remove_label
+        post :attachments, action: :upload_attachment
+        delete "attachments/:attachment_id", action: :destroy_attachment, as: :destroy_attachment
       end
     end
 
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
+    get "labels", to: "workspace#labels"
+    post "labels", to: "workspace#create_label"
+    delete "labels/:id", to: "workspace#destroy_label", as: :destroy_label
     get "sprints", to: "workspace#sprints"
     post "sprints", to: "workspace#create_sprint"
     patch "sprints/:id/start", to: "workspace#start_sprint", as: :start_sprint
