@@ -21,6 +21,20 @@
             <% end %>
           </select>
         <% end %>
+        <% if @sprints.any? %>
+          <select name="sprint_id" style="padding:6px 8px;font-size:0.82rem">
+            <option value="">All Sprints</option>
+            <% @sprints.each do |sp| %>
+              <option value="<%= sp.id %>" <%= "selected" if @sprint_filter == sp.id.to_s %>><%= sp.name %></option>
+            <% end %>
+          </select>
+        <% end %>
+        <select name="sort" style="padding:6px 8px;font-size:0.82rem">
+          <option value="">Sort: Default</option>
+          <option value="priority" <%= "selected" if @sort_by == "priority" %>>Priority (High → Low)</option>
+          <option value="due_date" <%= "selected" if @sort_by == "due_date" %>>Due Date (Soonest)</option>
+          <option value="newest" <%= "selected" if @sort_by == "newest" %>>Newest First</option>
+        </select>
         <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
       <% end %>
       <a href="<%= web_export_csv_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Export CSV</a>
@@ -77,12 +91,48 @@
              matches_q = @query.blank? || i.title.downcase.include?(@query.downcase)
              matches_p = @priority_filter.blank? || i.priority == @priority_filter
              matches_l = @label_filter.blank? || i.labels.any? { |l| l.id.to_s == @label_filter }
-             matches_q && matches_p && matches_l
+             matches_s = @sprint_filter.blank? || i.sprint_id.to_s == @sprint_filter
+             matches_q && matches_p && matches_l && matches_s
+           end
+           prio_rank = { "critical" => 0, "high" => 1, "medium" => 2, "low" => 3 }
+           filtered_issues = case @sort_by
+           when "priority" then filtered_issues.sort_by { |i| prio_rank.fetch(i.priority.to_s, 9) }
+           when "due_date" then filtered_issues.sort_by { |i| i.due_date || Time.zone.parse("2099-12-31") }
+           when "newest" then filtered_issues.sort_by { |i| -i.id }
+           else filtered_issues
            end %>
         <div class="kanban-col">
           <div class="col-header">
             <h3><%= col.name %></h3>
-            <span class="col-count"><%= filtered_issues.size %></span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="col-count"><%= filtered_issues.size %></span>
+              <details style="position:relative">
+                <summary class="icon-btn" style="list-style:none;display:grid;place-items:center;font-size:0.85rem" title="Manage column">⋮</summary>
+                <div class="panel stack" style="position:absolute;right:0;top:34px;width:210px;z-index:20;padding:12px;box-shadow:var(--shadow-md)">
+                  <%= form_with url: web_update_column_path(col), method: :patch, local: true, class: "stack", style: "gap:6px" do %>
+                    <input type="text" name="name" value="<%= col.name %>" required style="padding:5px 8px;font-size:0.8rem" />
+                    <button type="submit" class="btn btn-secondary btn-sm">Rename Column</button>
+                  <% end %>
+                  <div style="display:flex;gap:6px">
+                    <% if col_idx > 0 %>
+                      <%= form_with url: web_reorder_column_path(col, direction: "left"), method: :patch, local: true, style: "flex:1" do %>
+                        <button type="submit" class="btn btn-secondary btn-sm btn-full">&larr; Left</button>
+                      <% end %>
+                    <% end %>
+                    <% if col_idx < @columns.size - 1 %>
+                      <%= form_with url: web_reorder_column_path(col, direction: "right"), method: :patch, local: true, style: "flex:1" do %>
+                        <button type="submit" class="btn btn-secondary btn-sm btn-full">Right &rarr;</button>
+                      <% end %>
+                    <% end %>
+                  </div>
+                  <% if @columns.size > 1 %>
+                    <%= form_with url: web_destroy_column_path(col), method: :delete, local: true do %>
+                      <button type="submit" class="btn btn-danger btn-sm btn-full">Delete Column</button>
+                    <% end %>
+                  <% end %>
+                </div>
+              </details>
+            </div>
           </div>
 
           <div class="col-cards">
@@ -99,6 +149,20 @@
                     <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
                   <% end %>
                 </div>
+                <% if issue.subtasks.any? || issue.due_date.present? %>
+                  <div class="card-meta" style="margin-bottom:6px">
+                    <span>
+                      <% if issue.subtasks.any? %>
+                        &#10003; <%= issue.subtasks.count(&:completed?) %>/<%= issue.subtasks.size %>
+                      <% end %>
+                    </span>
+                    <% if issue.due_date.present? %>
+                      <span style="<%= 'color:var(--primary);font-weight:700' if issue.due_date < Time.current %>">
+                        Due <%= issue.due_date.strftime("%b %d") %>
+                      </span>
+                    <% end %>
+                  </div>
+                <% end %>
                 <% if issue.labels.any? %>
                   <div class="pill-row" style="margin-bottom:6px">
                     <% issue.labels.each do |lbl| %>
@@ -121,6 +185,11 @@
               </div>
             <% end %>
           </div>
+
+          <%= form_with url: web_quick_create_issue_path(col), method: :post, local: true, class: "inline-form", style: "margin-top:6px" do %>
+            <input type="text" name="title" placeholder="+ Quick add issue..." required style="padding:6px 8px;font-size:0.8rem" />
+            <button type="submit" class="icon-btn" title="Quick add to <%= col.name %>">+</button>
+          <% end %>
         </div>
       <% end %>
 
