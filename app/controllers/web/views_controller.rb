@@ -249,6 +249,49 @@ class Web::ViewsController < Web::BaseController
               type: "application/json; charset=utf-8"
   end
 
+  def my_tasks
+    @tab = params[:tab].to_s.presence || "all"
+    accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
+    base = Issue.joins(:column)
+                .where(columns: { project_id: accessible_project_ids })
+                .where(assignee_id: current_user.id)
+                .includes(:labels, column: :project)
+
+    @counts = {
+      all: base.count,
+      overdue: base.where("due_date < ?", Time.current).count,
+      urgent: base.where(priority: [ :high, :critical ]).count,
+      week: base.where(due_date: Time.current..7.days.from_now).count
+    }
+
+    @issues = case @tab
+    when "overdue" then base.where("due_date < ?", Time.current).order(:due_date)
+    when "urgent" then base.where(priority: [ :high, :critical ]).order(priority: :desc, created_at: :desc)
+    when "week" then base.where(due_date: Time.current..7.days.from_now).order(:due_date)
+    else base.order(created_at: :desc)
+    end
+  end
+
+  def status_report
+    return unless current_project
+
+    @generated_at = Time.current
+    @columns = current_project.columns.order(:position).includes(:issues)
+    issues = current_project.issues.includes(:column, :labels)
+    @total_issues = issues.count
+    done_col = @columns.last
+    @completed_issues = done_col ? done_col.issues.size : 0
+    @completion_pct = @total_issues.positive? ? ((@completed_issues.to_f / @total_issues) * 100).round : 0
+    @overdue_issues = issues.where("due_date < ?", Time.current).order(:due_date)
+    @critical_issues = issues.where(priority: :critical).order(created_at: :desc)
+    @active_sprint = current_project.sprints.find_by(status: "active")
+    @total_minutes = Worklog.joins(issue: :column).where(columns: { project_id: current_project.id }).sum(:minutes)
+  end
+
+  def help; end
+
+  def changelog; end
+
   private
 
   def parse_month_param(raw)
