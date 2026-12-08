@@ -3,6 +3,10 @@ class Web::BoardsController < Web::BaseController
     return unless current_project
 
     @query = params[:q].to_s.strip
+    @priority_filter = params[:priority].to_s.strip
+    @label_filter = params[:label_id].to_s.strip
+    @labels = current_project.labels.order(:name)
+    @saved_filters = current_project.saved_filters.visible_to(current_user).order(:name)
     @columns = current_project.columns.includes(issues: [ :labels, :subtasks ])
   end
 
