@@ -29,6 +29,7 @@ class Web::IssuesController < Web::BaseController
     @activities = @issue.activities.includes(:user).recent
     @is_watching = @issue.issue_watchers.exists?(user_id: current_user.id)
     @is_bookmarked = current_user.bookmarks.exists?(issue_id: @issue.id)
+    @available_labels = current_project.labels.where.not(id: @issue.label_ids).order(:name)
   end
 
   def update
@@ -119,6 +120,37 @@ class Web::IssuesController < Web::BaseController
       current_user.bookmarks.create!(issue: @issue)
       redirect_to web_issue_path(@issue), notice: "Issue bookmarked."
     end
+  end
+
+  def add_label
+    label = current_project.labels.find(params[:label_id])
+    @issue.issue_labels.find_or_create_by!(label: label)
+    redirect_to web_issue_path(@issue), notice: "Label '#{label.name}' added."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_issue_path(@issue), alert: e.message
+  end
+
+  def remove_label
+    @issue.issue_labels.find_by!(label_id: params[:label_id]).destroy
+    redirect_to web_issue_path(@issue), notice: "Label removed."
+  end
+
+  def upload_attachment
+    return redirect_to web_issue_path(@issue), alert: "Please choose a file." if params[:file].blank?
+
+    @issue.attachments.attach(params[:file])
+    if @issue.valid?
+      redirect_to web_issue_path(@issue), notice: "File attached."
+    else
+      @issue.attachments.last&.purge
+      redirect_to web_issue_path(@issue), alert: @issue.errors.full_messages.to_sentence
+    end
+  end
+
+  def destroy_attachment
+    attachment = @issue.attachments.find(params[:attachment_id])
+    attachment.purge
+    redirect_to web_issue_path(@issue), notice: "Attachment deleted."
   end
 
   private
