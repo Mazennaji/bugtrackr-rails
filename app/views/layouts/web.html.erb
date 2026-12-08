@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BugTrackr | Ruby on Rails Kanban &amp; Issue Tracker</title>
+  <title>BugTrackr | Modern Kanban &amp; Issue Tracker</title>
   <%= csrf_meta_tags %>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="stylesheet" href="/styles.css?v=11" />
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -102,6 +102,8 @@
               <span class="accordion-caret">&#9662;</span>
             </summary>
             <ul class="nav-list compact-list">
+              <li><a href="<%= web_focus_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'focus' %>">Focus Mode</a></li>
+              <li><a href="<%= web_release_notes_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'release_notes' %>">Release Notes</a></li>
               <li><a href="<%= web_triage_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'triage' %>">Triage Queue</a></li>
               <li><a href="<%= web_workload_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'workload' %>">Team Workload</a></li>
               <li><a href="<%= web_deadlines_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'deadlines' %>">Deadline Radar</a></li>
@@ -145,6 +147,7 @@
               <li><a href="<%= web_docs_path %>" class="nav-item nav-compact">API Docs</a></li>
               <li><a href="<%= web_help_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'help' %>">Help &amp; FAQ</a></li>
               <li><a href="<%= web_changelog_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'changelog' %>">Changelog</a></li>
+              <li><a href="<%= web_status_path %>" class="nav-item nav-compact">System Status</a></li>
               <li><a href="<%= web_home_path %>" class="nav-item nav-compact">Homepage</a></li>
             </ul>
           </details>

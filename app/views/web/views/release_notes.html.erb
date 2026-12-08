@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Release Notes Generator</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @shipped_issues.size %> completed</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_release_notes_download_path %>" class="btn btn-primary btn-sm">Download Markdown (.md)</a>
+    <% end %>
+    <a href="<%= web_board_path %>" class="btn btn-secondary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel stack">
+      <div class="panel-header" style="margin-bottom:4px">
+        <div>
+          <h3>Generated Markdown Preview</h3>
+          <p class="muted">Compiled automatically from all issues in <strong><%= @done_column&.name || "Done" %></strong>.</p>
+        </div>
+        <a href="<%= web_release_notes_download_path %>" class="btn btn-secondary btn-sm">Download .md</a>
+      </div>
+      <pre class="code-block"><code><%= @markdown %></code></pre>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

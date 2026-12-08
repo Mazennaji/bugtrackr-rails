@@ -1,0 +1,56 @@
+<div class="landing-page">
+  <header class="landing-nav">
+    <div class="landing-nav-full">
+      <a href="<%= web_home_path %>" class="brand-logo" aria-label="BugTrackr Home">
+        <img src="/favicon.svg" alt="BugTrackr" width="38" height="38" class="brand-logo-icon" />
+      </a>
+      <nav class="landing-links">
+        <a href="<%= web_home_path %>">Home</a>
+        <a href="<%= web_docs_path %>">API Docs</a>
+        <a href="<%= web_status_path %>">Status</a>
+      </nav>
+      <div class="landing-nav-actions">
+        <%= form_with url: web_toggle_theme_path, method: :post, local: true do %>
+          <button type="submit" class="btn btn-secondary btn-sm"><%= session[:theme] == "light" ? "Dark" : "Light" %></button>
+        <% end %>
+        <% if current_user %>
+          <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Workspace &rarr;</a>
+        <% else %>
+          <a href="<%= web_login_path %>" class="btn btn-primary btn-sm">Sign In</a>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <main class="landing-container" style="padding-top:42px;padding-bottom:64px;max-width:860px">
+    <div class="panel stack anim-fade-up" style="margin-bottom:20px;border-left:4px solid #10b981">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="pulse-dot"></span>
+          <h1 style="font-size:1.5rem">All Systems Operational</h1>
+        </div>
+        <span class="muted">Checked <%= @checked_at.strftime("%b %d, %Y %H:%M %Z") %></span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><small>Users</small><strong><%= @metrics[:users] %></strong></div>
+      <div class="stat-card"><small>Teams</small><strong><%= @metrics[:teams] %></strong></div>
+      <div class="stat-card"><small>Projects</small><strong><%= @metrics[:projects] %></strong></div>
+      <div class="stat-card"><small>Issues</small><strong><%= @metrics[:issues] %></strong></div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Service Components</h3>
+      <% @services.each do |svc| %>
+        <div class="row-item">
+          <div>
+            <strong><%= svc[:name] %></strong>
+            <div class="muted"><%= svc[:detail] %></div>
+          </div>
+          <span class="status-pill <%= svc[:ok] ? 'online' : 'offline' %>"><%= svc[:ok] ? "Operational" : "Degraded" %></span>
+        </div>
+      <% end %>
+    </div>
+  </main>
+</div>

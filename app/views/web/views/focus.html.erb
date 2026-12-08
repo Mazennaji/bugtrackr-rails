@@ -1,0 +1,74 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Focus Mode</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_my_tasks_path %>" class="btn btn-secondary btn-sm">My Tasks</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <% if @primary_issue %>
+      <div class="panel stack" style="border-top:3px solid var(--primary);padding:28px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <span class="badge">CURRENT FOCUS</span>
+          <span class="prio prio-<%= @primary_issue.priority %>"><%= @primary_issue.priority %></span>
+        </div>
+
+        <h2 style="font-size:1.6rem;letter-spacing:-0.02em">
+          <a href="<%= web_issue_path(@primary_issue) %>" style="text-decoration:none">#<%= @primary_issue.id %> <%= @primary_issue.title %></a>
+        </h2>
+
+        <p class="muted"><%= @primary_issue.description.presence || "No description provided. Open the issue to add acceptance criteria." %></p>
+
+        <div class="card-meta" style="padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+          <span>Stage: <strong><%= @primary_issue.column.name %></strong></span>
+          <span>
+            <% if @primary_issue.due_date %>
+              Due: <strong><%= @primary_issue.due_date.strftime("%b %d, %Y") %></strong>
+            <% else %>
+              No due date
+            <% end %>
+          </span>
+        </div>
+
+        <div class="pill-row" style="margin-top:4px">
+          <%= form_with url: web_focus_pomodoro_path(@primary_issue), method: :post, local: true do %>
+            <button type="submit" class="btn btn-primary btn-sm">+ Log 25m Pomodoro</button>
+          <% end %>
+          <% if @next_column %>
+            <%= form_with url: move_web_issue_path(@primary_issue, column_id: @next_column.id), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-sm">Move to <%= @next_column.name %> &rarr;</button>
+            <% end %>
+          <% end %>
+          <a href="<%= web_issue_path(@primary_issue) %>" class="btn btn-ghost btn-sm">Open Full Issue</a>
+        </div>
+      </div>
+
+      <div class="panel stack">
+        <h3>Up Next</h3>
+        <% @up_next.each do |issue| %>
+          <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <div class="muted"><%= issue.column.name %></div>
+            </div>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </a>
+        <% end %>
+        <% if @up_next.empty? %>
+          <p class="muted">No other active issues queued after this one.</p>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="panel"><p class="muted">All caught up! Every issue in this project is already in the final column.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
