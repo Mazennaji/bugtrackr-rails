@@ -54,6 +54,48 @@ class Web::InsightsController < Web::BaseController
     redirect_to web_blockers_path, notice: "Marked blocker ##{blocker.id} as #{done_col&.name || 'Done'} and cleared dependency."
   end
 
+  def leaderboard
+    return unless current_team && current_project
+
+    done_col = current_project.columns.order(:position).last
+    issues = current_project.issues
+    @rankings = current_team.team_members.includes(user: { avatar_attachment: :blob }).map do |tm|
+      uid = tm.user_id
+      completed = done_col ? issues.where(assignee_id: uid, column_id: done_col.id).count : 0
+      comments = Comment.joins(issue: :column).where(columns: { project_id: current_project.id }, user_id: uid).count
+      minutes = Worklog.joins(issue: :column).where(columns: { project_id: current_project.id }, user_id: uid).sum(:minutes)
+      activities = Activity.joins(issue: :column).where(columns: { project_id: current_project.id }, user_id: uid).count
+      score = (completed * 10) + (comments * 2) + (minutes / 15) + activities
+      { user: tm.user, role: tm.role, completed: completed, comments: comments, minutes: minutes, activities: activities, score: score }
+    end.sort_by { |r| -r[:score] }
+  end
+
+  def health
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    all_issues = current_project.issues
+    open_issues = done_col_id ? all_issues.where.not(column_id: done_col_id) : all_issues
+
+    @total = all_issues.count
+    @open_count = open_issues.count
+    @overdue = open_issues.where("due_date < ?", Time.current).count
+    @unassigned = open_issues.where(assignee_id: nil).count
+    @critical_open = open_issues.where(priority: "critical").count
+    @blocked = IssueDependency.joins(issue: :column).where(columns: { project_id: current_project.id }).distinct.count(:issue_id)
+
+    penalty = (@overdue * 8) + (@critical_open * 10) + (@blocked * 6) + (@unassigned * 2)
+    @score = [ 100 - penalty, 15 ].max
+    @grade = if @score >= 85
+      { label: "Healthy", color: "#10b981" }
+    elsif @score >= 60
+      { label: "Needs Attention", color: "#f59e0b" }
+    else
+      { label: "At Risk", color: "var(--primary)" }
+    end
+  end
+
   private
 
   def build_standup_markdown(yesterday, in_progress, deps)
