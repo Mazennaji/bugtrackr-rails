@@ -93,6 +93,51 @@
       </div>
 
       <div class="panel stack">
+        <h3>Labels</h3>
+        <div class="pill-row">
+          <% @issue.labels.each do |lbl| %>
+            <div style="display:inline-flex;align-items:center;gap:4px">
+              <span class="color-pill" style="background:<%= lbl.color %>"><%= lbl.name %></span>
+              <%= form_with url: remove_label_web_issue_path(@issue, label_id: lbl.id), method: :delete, local: true do %>
+                <button type="submit" class="icon-btn" title="Remove label" style="width:20px;height:20px;font-size:0.7rem">&times;</button>
+              <% end %>
+            </div>
+          <% end %>
+          <% if @issue.labels.empty? %>
+            <span class="muted">No labels applied.</span>
+          <% end %>
+        </div>
+        <% if @available_labels.any? %>
+          <%= form_with url: add_label_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>
+            <select name="label_id">
+              <% @available_labels.each do |lbl| %>
+                <option value="<%= lbl.id %>"><%= lbl.name %></option>
+              <% end %>
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">+ Tag</button>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <h3>Attachments (<%= @issue.attachments.count %>)</h3>
+        <% @issue.attachments.each do |att| %>
+          <div class="row-item">
+            <a href="<%= rails_blob_path(att, disposition: 'attachment') %>" style="color:#93c5fd;text-decoration:none">
+              <%= att.filename %> (<%= (att.byte_size / 1024.0).round(1) %> KB)
+            </a>
+            <%= form_with url: destroy_attachment_web_issue_path(@issue, attachment_id: att.id), method: :delete, local: true do %>
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            <% end %>
+          </div>
+        <% end %>
+        <%= form_with url: attachments_web_issue_path(@issue), method: :post, local: true, multipart: true, class: "inline-form" do %>
+          <input type="file" name="file" required />
+          <button type="submit" class="btn btn-primary btn-sm">Upload</button>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
         <h3>Worklogs (Total: <%= @worklogs.sum(&:minutes) %>m)</h3>
         <% @worklogs.each do |w| %>
           <div class="row-item">

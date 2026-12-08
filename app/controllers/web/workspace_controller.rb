@@ -22,6 +22,25 @@ class Web::WorkspaceController < Web::BaseController
     @sprints = current_project ? current_project.sprints.order(created_at: :desc) : []
   end
 
+  def labels
+    @labels = current_project ? current_project.labels.order(:name) : []
+  end
+
+  def create_label
+    return redirect_to web_labels_path, alert: "Select a project first." unless current_project
+
+    current_project.labels.create!(name: params[:name], color: params[:color].presence || "#3b82f6")
+    redirect_to web_labels_path, notice: "Label created."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_labels_path, alert: e.message
+  end
+
+  def destroy_label
+    label = current_project.labels.find(params[:id])
+    label.destroy
+    redirect_to web_labels_path, notice: "Label deleted."
+  end
+
   def create_sprint
     return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
 
