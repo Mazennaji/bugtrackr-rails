@@ -1,0 +1,58 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Bulk Quick-Import Issues</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_board_path %>" class="btn btn-secondary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel stack" style="max-width:760px">
+      <h3>Paste One Issue Per Line</h3>
+      <p class="muted">Optionally append <code>| high</code>, <code>| critical</code>, <code>| medium</code>, or <code>| low</code> after any title (up to 50 lines per batch).</p>
+
+      <%= form_with url: web_import_path, method: :post, local: true, class: "stack", style: "margin-top:8px" do %>
+        <div class="two-col">
+          <label>Target Column
+            <select name="column_id" required>
+              <% @columns.each do |col| %>
+                <option value="<%= col.id %>"><%= col.name %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>Default Priority
+            <select name="default_priority">
+              <% Issue::PRIORITIES.each do |prio| %>
+                <option value="<%= prio %>" <%= "selected" if prio == "medium" %>><%= prio.capitalize %></option>
+              <% end %>
+            </select>
+          </label>
+        </div>
+
+        <label>Assign Sprint (Optional)
+          <select name="sprint_id">
+            <option value="">No Sprint</option>
+            <% @sprints.each do |sp| %>
+              <option value="<%= sp.id %>"><%= sp.name %></option>
+            <% end %>
+          </select>
+        </label>
+
+        <label>Issue Titles
+          <textarea name="lines" rows="8" required placeholder="Fix mobile navbar alignment | high&#10;Add dark mode contrast check | medium&#10;Resolve payment timeout retry | critical"></textarea>
+        </label>
+
+        <div>
+          <button type="submit" class="btn btn-primary">Import Issues to Board</button>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
