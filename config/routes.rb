@@ -3,9 +3,11 @@ Rails.application.routes.draw do
   mount Rswag::Api::Engine => "/api-docs"
   mount ActionCable.server => "/cable"
 
-  root to: "web/boards#index"
+  root to: "web/home#index"
 
   scope module: :web, as: :web do
+    get "home", to: "home#index"
+    get "board", to: "boards#index"
     get "login", to: "sessions#new"
     post "login", to: "sessions#create"
     get "register", to: "sessions#register"
