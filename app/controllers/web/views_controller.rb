@@ -52,7 +52,7 @@ class Web::ViewsController < Web::BaseController
 
     scope = current_project.issues.includes(:column, :sprint, :labels, :subtasks)
     scope = scope.where("issues.title ILIKE :q OR issues.description ILIKE :q", q: "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%") if @query.present?
-    scope = scope.where(priority: @priority_filter) if @priority_filter.present? && Issue.priorities.key?(@priority_filter)
+    scope = scope.where(priority: @priority_filter) if @priority_filter.present? && Issue::PRIORITIES.include?(@priority_filter)
     scope = scope.where(column_id: @column_filter) if @column_filter.present?
     scope = scope.where(sprint_id: @sprint_filter) if @sprint_filter.present?
 
@@ -84,9 +84,9 @@ class Web::ViewsController < Web::BaseController
       end
       redirect_to web_issues_list_path, notice: "Moved #{count} issue(s) to #{column.name}."
     when "priority"
-      return redirect_to web_issues_list_path, alert: "Invalid priority." unless Issue.priorities.key?(params[:target_priority])
+      return redirect_to web_issues_list_path, alert: "Invalid priority." unless Issue::PRIORITIES.include?(params[:target_priority])
 
-      issues.update_all(priority: Issue.priorities[params[:target_priority]], updated_at: Time.current)
+      issues.update_all(priority: params[:target_priority], updated_at: Time.current)
       redirect_to web_issues_list_path, notice: "Updated priority to #{params[:target_priority]} for #{count} issue(s)."
     when "sprint"
       sprint_id = params[:target_sprint_id].presence
@@ -260,13 +260,13 @@ class Web::ViewsController < Web::BaseController
     @counts = {
       all: base.count,
       overdue: base.where("due_date < ?", Time.current).count,
-      urgent: base.where(priority: [ :high, :critical ]).count,
+      urgent: base.where(priority: %w[high critical]).count,
       week: base.where(due_date: Time.current..7.days.from_now).count
     }
 
     @issues = case @tab
     when "overdue" then base.where("due_date < ?", Time.current).order(:due_date)
-    when "urgent" then base.where(priority: [ :high, :critical ]).order(priority: :desc, created_at: :desc)
+    when "urgent" then base.where(priority: %w[high critical]).order(priority: :desc, created_at: :desc)
     when "week" then base.where(due_date: Time.current..7.days.from_now).order(:due_date)
     else base.order(created_at: :desc)
     end
@@ -283,7 +283,7 @@ class Web::ViewsController < Web::BaseController
     @completed_issues = done_col ? done_col.issues.size : 0
     @completion_pct = @total_issues.positive? ? ((@completed_issues.to_f / @total_issues) * 100).round : 0
     @overdue_issues = issues.where("due_date < ?", Time.current).order(:due_date)
-    @critical_issues = issues.where(priority: :critical).order(created_at: :desc)
+    @critical_issues = issues.where(priority: "critical").order(created_at: :desc)
     @active_sprint = current_project.sprints.find_by(status: "active")
     @total_minutes = Worklog.joins(issue: :column).where(columns: { project_id: current_project.id }).sum(:minutes)
   end
@@ -304,7 +304,7 @@ class Web::ViewsController < Web::BaseController
 
     issue = current_project.issues.find(params[:id])
     updates = { assignee_id: current_user.id }
-    updates[:priority] = params[:priority] if params[:priority].present? && Issue.priorities.key?(params[:priority])
+    updates[:priority] = params[:priority] if params[:priority].present? && Issue::PRIORITIES.include?(params[:priority])
     issue.update!(updates)
     issue.record_activity!(user: current_user, action: "assigned", metadata: { assignee: current_user.name })
     redirect_to web_triage_path, notice: "Assigned Issue ##{issue.id} to you."
@@ -379,7 +379,7 @@ class Web::ViewsController < Web::BaseController
 
   def set_priority
     return redirect_to web_matrix_path, alert: "Select a project first." unless current_project
-    return redirect_to web_matrix_path, alert: "Invalid priority." unless Issue.priorities.key?(params[:priority])
+    return redirect_to web_matrix_path, alert: "Invalid priority." unless Issue::PRIORITIES.include?(params[:priority])
 
     issue = current_project.issues.find(params[:id])
     issue.update!(priority: params[:priority])
@@ -406,6 +406,32 @@ class Web::ViewsController < Web::BaseController
     team_project_ids = current_team.projects.select(:id)
     @issue_counts = Issue.joins(:column).where(columns: { project_id: team_project_ids }).group(:assignee_id).count
     @worklog_minutes = Worklog.joins(issue: :column).where(columns: { project_id: team_project_ids }).group(:user_id).sum(:minutes)
+  end
+
+  def velocity
+    return unless current_project
+
+    @sprint_metrics = current_project.sprints.order(created_at: :desc).map do |sp|
+      prog = sp.progress
+      total = prog[:total_issues]
+      done = prog[:completed_issues]
+      pct = total.positive? ? ((done.to_f / total) * 100).round : 0
+      { sprint: sp, total: total, done: done, pct: pct }
+    end
+    completed_sprints = @sprint_metrics.select { |m| m[:sprint].status == "completed" }
+    @avg_velocity = completed_sprints.any? ? (completed_sprints.sum { |m| m[:done] }.to_f / completed_sprints.size).round(1) : 0
+  end
+
+  def watchlist
+    @watched = IssueWatcher.where(user_id: current_user.id)
+                           .includes(issue: [ :labels, { column: :project } ])
+                           .order(created_at: :desc)
+  end
+
+  def unwatch_item
+    watcher = IssueWatcher.where(user_id: current_user.id).find(params[:id])
+    watcher.destroy
+    redirect_to web_watchlist_path, notice: "Removed issue from your watchlist."
   end
 
   private
