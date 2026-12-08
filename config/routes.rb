@@ -41,6 +41,10 @@ Rails.application.routes.draw do
     get "activity", to: "views#activity"
     get "issues_list", to: "views#issues_list"
     post "issues/bulk", to: "views#bulk_issues", as: :bulk_issues
+    get "calendar", to: "views#calendar"
+    get "sprints/:id", to: "views#sprint_detail", as: :sprint_detail
+    post "sprints/:id/issues", to: "views#assign_sprint_issue", as: :assign_sprint_issue
+    delete "sprints/:id/issues/:issue_id", to: "views#remove_sprint_issue", as: :remove_sprint_issue
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
