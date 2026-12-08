@@ -27,7 +27,7 @@
               <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
               <%= form_with url: web_claim_issue_path(issue), method: :patch, local: true, style: "display:flex;gap:6px;align-items:center" do %>
                 <select name="priority" style="padding:5px 8px;font-size:0.78rem">
-                  <% Issue.priorities.keys.each do |prio| %>
+                  <% Issue::PRIORITIES.each do |prio| %>
                     <option value="<%= prio %>" <%= "selected" if issue.priority == prio %>><%= prio.capitalize %></option>
                   <% end %>
                 </select>
