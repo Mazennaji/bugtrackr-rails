@@ -1,0 +1,63 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Priority Matrix</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_board_path %>" class="btn btn-secondary btn-sm">Kanban Board</a>
+    <% if current_project %>
+      <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm">+ New Issue</a>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane">
+  <% if current_project %>
+    <% meta = [
+      { key: "critical", title: "Critical (Do Immediately)", accent: "var(--primary)", next_down: "high" },
+      { key: "high", title: "High (Schedule Next)", accent: "#f97316", next_up: "critical", next_down: "medium" },
+      { key: "medium", title: "Medium (Plan in Sprint)", accent: "#f59e0b", next_up: "high", next_down: "low" },
+      { key: "low", title: "Low (Backlog)", accent: "#3b82f6", next_up: "medium" }
+    ] %>
+    <div class="two-col">
+      <% meta.each do |q| %>
+        <% items = @quadrants[q[:key]] %>
+        <div class="panel stack" style="border-top:3px solid <%= q[:accent] %>">
+          <div class="panel-header" style="margin-bottom:4px">
+            <h3 style="color:<%= q[:accent] %>"><%= q[:title] %></h3>
+            <span class="col-count"><%= items.size %></span>
+          </div>
+          <div class="stack">
+            <% items.each do |issue| %>
+              <div class="row-item" style="flex-wrap:wrap">
+                <div style="flex:1;min-width:170px">
+                  <a href="<%= web_issue_path(issue) %>" style="font-weight:600;text-decoration:none">#<%= issue.id %> <%= issue.title %></a>
+                  <div class="muted"><%= issue.column.name %></div>
+                </div>
+                <div style="display:flex;gap:4px">
+                  <% if q[:next_up] %>
+                    <%= form_with url: web_matrix_priority_path(issue, priority: q[:next_up]), method: :patch, local: true do %>
+                      <button type="submit" class="btn btn-secondary btn-xs" title="Promote to <%= q[:next_up] %>">&uarr;</button>
+                    <% end %>
+                  <% end %>
+                  <% if q[:next_down] %>
+                    <%= form_with url: web_matrix_priority_path(issue, priority: q[:next_down]), method: :patch, local: true do %>
+                      <button type="submit" class="btn btn-secondary btn-xs" title="Demote to <%= q[:next_down] %>">&darr;</button>
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+            <% if items.empty? %>
+              <p class="muted">No issues in this quadrant.</p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
