@@ -1,0 +1,93 @@
+<header class="topbar no-print">
+  <div class="topbar-left">
+    <h2>Project Status Report</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_export_csv_path %>" class="btn btn-secondary btn-sm">Export CSV</a>
+      <a href="<%= web_export_json_path %>" class="btn btn-secondary btn-sm">JSON Backup</a>
+    <% end %>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Back to Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel">
+      <div class="panel-header" style="margin-bottom:8px">
+        <div>
+          <h3><%= current_project.name %> Executive Summary</h3>
+          <p class="muted">Generated <%= @generated_at.strftime("%B %d, %Y at %H:%M") %> · Use Ctrl+P to print or save as PDF</p>
+        </div>
+        <strong><%= @completion_pct %>% Complete</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:<%= @completion_pct %>%"></div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Total Issues</small>
+        <strong><%= @total_issues %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Completed</small>
+        <strong><%= @completed_issues %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Overdue</small>
+        <strong style="color:var(--primary)"><%= @overdue_issues.size %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Hours Logged</small>
+        <strong><%= (@total_minutes / 60.0).round(1) %>h</strong>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><h3>Breakdown by Column</h3></div>
+        <div class="stack">
+          <% @columns.each do |col| %>
+            <div class="row-item">
+              <strong><%= col.name %></strong>
+              <span class="col-count"><%= col.issues.size %> issues</span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3>Critical Issues</h3></div>
+        <div class="stack">
+          <% @critical_issues.each do |issue| %>
+            <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <span class="col-count"><%= issue.column.name %></span>
+            </a>
+          <% end %>
+          <% if @critical_issues.empty? %>
+            <p class="muted">No critical issues open right now.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <% if @active_sprint %>
+      <% sp = @active_sprint.progress %>
+      <div class="panel">
+        <div class="panel-header" style="margin-bottom:6px">
+          <h3>Active Sprint: <%= @active_sprint.name %></h3>
+          <span class="col-count"><%= sp[:completed_issues] %> / <%= sp[:total_issues] %> done</span>
+        </div>
+        <p class="muted"><%= @active_sprint.goal.presence || "No sprint goal set." %></p>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
