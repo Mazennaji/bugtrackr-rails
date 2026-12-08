@@ -81,6 +81,10 @@ Rails.application.routes.draw do
     post "focus/:id/pomodoro", to: "views#log_pomodoro", as: :focus_pomodoro
     get "release_notes", to: "views#release_notes"
     get "release_notes/download", to: "views#download_release_notes", as: :release_notes_download
+    get "standup", to: "insights#standup"
+    get "standup/download", to: "insights#download_standup", as: :standup_download
+    get "blockers", to: "insights#blockers"
+    patch "blockers/:id/resolve", to: "insights#resolve_blocker", as: :resolve_blocker
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
