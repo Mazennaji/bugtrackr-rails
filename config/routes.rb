@@ -37,6 +37,8 @@ Rails.application.routes.draw do
       end
     end
 
+    get "dashboard", to: "views#dashboard"
+    get "activity", to: "views#activity"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
