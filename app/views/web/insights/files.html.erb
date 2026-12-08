@@ -1,0 +1,44 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project Files Gallery</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @file_entries.size %> files</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane">
+  <% if current_project %>
+    <% if @file_entries.any? %>
+      <div class="card-grid">
+        <% @file_entries.each do |entry| %>
+          <% att = entry[:attachment] %>
+          <% issue = entry[:issue] %>
+          <div class="panel stack">
+            <% if att.image? %>
+              <div style="border-radius:8px;overflow:hidden;height:140px;background:var(--bg);display:grid;place-items:center">
+                <%= image_tag att, alt: att.filename.to_s, style: "width:100%;height:100%;object-fit:cover" %>
+              </div>
+            <% else %>
+              <div style="border-radius:8px;height:140px;background:var(--surface-2);display:grid;place-items:center;font-weight:800;font-size:1.1rem;color:var(--muted)">
+                <%= att.filename.extension_without_delimiter.upcase.presence || "FILE" %>
+              </div>
+            <% end %>
+            <div>
+              <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= att.filename.to_s %></strong>
+              <div class="muted"><%= number_to_human_size(att.byte_size) %> · <a href="<%= web_issue_path(issue) %>" style="color:var(--link-accent)">#<%= issue.id %> <%= truncate(issue.title, length: 24) %></a></div>
+            </div>
+            <a href="<%= rails_blob_path(att, disposition: "attachment") %>" class="btn btn-secondary btn-sm btn-full">Download</a>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="panel"><p class="muted">No files uploaded in this project yet. Open any issue to attach images, PDFs, or documents.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

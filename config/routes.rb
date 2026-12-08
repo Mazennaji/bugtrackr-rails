@@ -90,6 +90,8 @@ Rails.application.routes.draw do
     get "roadmap", to: "insights#roadmap"
     get "stale", to: "insights#stale"
     patch "stale/:id/bump", to: "insights#bump_issue", as: :bump_issue
+    get "files", to: "insights#files"
+    get "label_insights", to: "insights#label_insights"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
