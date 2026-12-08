@@ -1,0 +1,61 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Help Center &amp; Quick Guide</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_docs_path %>" class="btn btn-secondary btn-sm">API Docs</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Back to Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="two-col">
+    <div class="panel stack">
+      <h3>Quick Workflow Tips</h3>
+      <div class="row-item">
+        <div>
+          <strong>Inline Quick Add</strong>
+          <div class="muted">Type a title at the bottom of any Kanban column and press Enter to add an issue fast.</div>
+        </div>
+      </div>
+      <div class="row-item">
+        <div>
+          <strong>@Mentions in Comments</strong>
+          <div class="muted">Tag teammates by email or name in issue comments to trigger instant notifications.</div>
+        </div>
+      </div>
+      <div class="row-item">
+        <div>
+          <strong>Bulk Operations</strong>
+          <div class="muted">Open List View, check multiple rows, and move, reprioritize, or assign sprints in one click.</div>
+        </div>
+      </div>
+      <div class="row-item">
+        <div>
+          <strong>Print Executive Reports</strong>
+          <div class="muted">Open Status Report and press Ctrl+P to export a clean PDF summary for stakeholders.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Frequently Asked Questions</h3>
+      <details class="endpoint-card" open>
+        <summary class="endpoint-summary"><strong>How do I customize Kanban columns?</strong></summary>
+        <div class="endpoint-details muted">Click the vertical dots button in any column header on the board to rename, shift left or right, or delete that column.</div>
+      </details>
+      <details class="endpoint-card">
+        <summary class="endpoint-summary"><strong>How do I export my project data?</strong></summary>
+        <div class="endpoint-details muted">You can export issues to CSV from the board, export timesheets to CSV from Time Reports, or download a full JSON project backup from Settings.</div>
+      </details>
+      <details class="endpoint-card">
+        <summary class="endpoint-summary"><strong>How do I integrate with external tools?</strong></summary>
+        <div class="endpoint-details muted">Register an outgoing webhook under Webhooks with an HMAC-SHA256 secret, or use the REST API documented on the API Docs page.</div>
+      </details>
+      <details class="endpoint-card">
+        <summary class="endpoint-summary"><strong>How do blocking dependencies work?</strong></summary>
+        <div class="endpoint-details muted">Open any issue and add a blocker. BugTrackr automatically runs cycle detection so circular dependencies are prevented.</div>
+      </details>
+    </div>
+  </div>
+</section>

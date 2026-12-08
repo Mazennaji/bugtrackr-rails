@@ -59,6 +59,7 @@
           <div class="section-head"><span>Workspace</span></div>
           <ul class="nav-list">
             <li><a href="<%= web_dashboard_path %>" class="nav-item <%= 'active' if action_name == 'dashboard' %>" style="text-decoration:none">Dashboard</a></li>
+            <li><a href="<%= web_my_tasks_path %>" class="nav-item <%= 'active' if action_name == 'my_tasks' %>" style="text-decoration:none">My Tasks</a></li>
             <li><a href="<%= root_path %>" class="nav-item <%= 'active' if controller_name == 'boards' %>" style="text-decoration:none">Kanban Board</a></li>
             <li><a href="<%= web_issues_list_path %>" class="nav-item <%= 'active' if action_name == 'issues_list' %>" style="text-decoration:none">List View</a></li>
             <li><a href="<%= web_calendar_path %>" class="nav-item <%= 'active' if action_name == 'calendar' %>" style="text-decoration:none">Calendar</a></li>
@@ -80,11 +81,14 @@
             </li>
             <li><a href="<%= web_analytics_path %>" class="nav-item <%= 'active' if action_name == 'analytics' %>" style="text-decoration:none">Analytics</a></li>
             <li><a href="<%= web_time_reports_path %>" class="nav-item <%= 'active' if action_name == 'time_reports' %>" style="text-decoration:none">Time Reports</a></li>
+            <li><a href="<%= web_status_report_path %>" class="nav-item <%= 'active' if action_name == 'status_report' %>" style="text-decoration:none">Status Report</a></li>
             <li><a href="<%= web_settings_path %>" class="nav-item <%= 'active' if action_name == 'settings' %>" style="text-decoration:none">Settings</a></li>
             <li><a href="<%= web_profile_path %>" class="nav-item <%= 'active' if action_name == 'profile' %>" style="text-decoration:none">Profile</a></li>
             <% if current_user.admin? %>
               <li><a href="<%= web_admin_path %>" class="nav-item <%= 'active' if action_name == 'admin' %>" style="text-decoration:none">Admin Panel</a></li>
             <% end %>
+            <li><a href="<%= web_help_path %>" class="nav-item <%= 'active' if action_name == 'help' %>" style="text-decoration:none">Help &amp; FAQ</a></li>
+            <li><a href="<%= web_changelog_path %>" class="nav-item <%= 'active' if action_name == 'changelog' %>" style="text-decoration:none">Changelog</a></li>
             <li><a href="<%= web_home_path %>" class="nav-item" style="text-decoration:none">Homepage</a></li>
             <li><a href="<%= web_docs_path %>" class="nav-item" style="text-decoration:none">API Docs</a></li>
           </ul>

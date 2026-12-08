@@ -1,0 +1,46 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>My Tasks</h2>
+    <span class="status-pill online"><%= @counts[:all] %> assigned</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_dashboard_path %>" class="btn btn-secondary btn-sm">Dashboard</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="pill-row" style="margin-top:0">
+    <a href="<%= web_my_tasks_path(tab: "all") %>" class="btn btn-sm <%= @tab == "all" ? "btn-primary" : "btn-secondary" %>">All (<%= @counts[:all] %>)</a>
+    <a href="<%= web_my_tasks_path(tab: "overdue") %>" class="btn btn-sm <%= @tab == "overdue" ? "btn-primary" : "btn-secondary" %>">Overdue (<%= @counts[:overdue] %>)</a>
+    <a href="<%= web_my_tasks_path(tab: "urgent") %>" class="btn btn-sm <%= @tab == "urgent" ? "btn-primary" : "btn-secondary" %>">High &amp; Critical (<%= @counts[:urgent] %>)</a>
+    <a href="<%= web_my_tasks_path(tab: "week") %>" class="btn btn-sm <%= @tab == "week" ? "btn-primary" : "btn-secondary" %>">Due This Week (<%= @counts[:week] %>)</a>
+  </div>
+
+  <div class="panel">
+    <div class="stack">
+      <% @issues.each do |issue| %>
+        <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+          <div>
+            <strong>#<%= issue.id %> <%= issue.title %></strong>
+            <div class="muted">
+              <%= issue.column.project.name %> / <%= issue.column.name %>
+              <% if issue.due_date %>
+                · Due <%= issue.due_date.strftime("%b %d, %Y") %>
+              <% end %>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <% issue.labels.each do |lbl| %>
+              <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.68rem;padding:2px 7px"><%= lbl.name %></span>
+            <% end %>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </div>
+        </a>
+      <% end %>
+      <% if @issues.empty? %>
+        <p class="muted">No tasks assigned to you in this category. Open any issue to assign yourself.</p>
+      <% end %>
+    </div>
+  </div>
+</section>
