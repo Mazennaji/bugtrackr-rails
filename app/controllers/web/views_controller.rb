@@ -434,7 +434,72 @@ class Web::ViewsController < Web::BaseController
     redirect_to web_watchlist_path, notice: "Removed issue from your watchlist."
   end
 
+  def focus
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    scope = current_project.issues.includes(:column, :labels, :subtasks)
+    scope = scope.where.not(column_id: done_col_id) if done_col_id
+    prio_rank = { "critical" => 0, "high" => 1, "medium" => 2, "low" => 3 }
+    ordered = scope.to_a.sort_by do |i|
+      [ i.assignee_id == current_user.id ? 0 : 1, prio_rank.fetch(i.priority.to_s, 9), i.due_date || Time.zone.parse("2099-12-31"), i.id ]
+    end
+    @primary_issue = ordered.first
+    @up_next = ordered.drop(1).first(4)
+    @next_column = if @primary_issue
+      idx = columns.index { |c| c.id == @primary_issue.column_id }
+      idx && idx < columns.size - 1 ? columns[idx + 1] : nil
+    end
+  end
+
+  def log_pomodoro
+    return redirect_to web_focus_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    issue.worklogs.create!(user: current_user, minutes: 25, note: "25m Focus Pomodoro session")
+    redirect_to web_focus_path, notice: "Logged 25m Focus session on Issue ##{issue.id}!"
+  end
+
+  def release_notes
+    return unless current_project
+
+    @done_column = current_project.columns.order(:position).last
+    @shipped_issues = @done_column ? @done_column.issues.includes(:labels).order(updated_at: :desc) : []
+    @markdown = build_release_notes_markdown(@shipped_issues)
+  end
+
+  def download_release_notes
+    return redirect_to web_release_notes_path, alert: "Select a project first." unless current_project
+
+    done_column = current_project.columns.order(:position).last
+    shipped = done_column ? done_column.issues.includes(:labels).order(updated_at: :desc) : []
+    send_data build_release_notes_markdown(shipped),
+              filename: "#{current_project.name.parameterize}-release-notes-#{Date.current}.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
   private
+
+  def build_release_notes_markdown(issues)
+    lines = [ "# #{current_project.name} Release Notes (#{Date.current})", "" ]
+    if issues.empty?
+      lines << "No completed issues in the final column yet."
+    else
+      Issue::PRIORITIES.reverse.each do |prio|
+        group = issues.select { |i| i.priority == prio }
+        next if group.empty?
+
+        lines << "## #{prio.capitalize} Priority"
+        group.each do |i|
+          tags = i.labels.any? ? " [#{i.labels.map(&:name).join(', ')}]" : ""
+          lines << "- **##{i.id}** #{i.title}#{tags}"
+        end
+        lines << ""
+      end
+    end
+    lines.join("\n")
+  end
 
   def parse_month_param(raw)
     return Date.current.beginning_of_month if raw.blank?
