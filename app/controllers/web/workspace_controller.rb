@@ -1,3 +1,5 @@
+require "csv"
+
 class Web::WorkspaceController < Web::BaseController
   def search
     @query = params[:q].to_s.strip
@@ -154,6 +156,77 @@ class Web::WorkspaceController < Web::BaseController
     filter = current_project.saved_filters.find(params[:id])
     filter.destroy
     redirect_to root_path, notice: "Saved filter deleted."
+  end
+
+  def export_csv
+    return redirect_to root_path, alert: "Select a project first." unless current_project
+
+    issues = current_project.issues.includes(:column, :assignee, :sprint, :labels, :worklogs)
+    csv_data = CSV.generate(headers: true) do |csv|
+      csv << %w[id title column priority assignee sprint labels due_date logged_minutes created_at]
+      issues.each do |i|
+        csv << [
+          i.id, i.title, i.column.name, i.priority, i.assignee&.email,
+          i.sprint&.name, i.labels.map(&:name).join("|"), i.due_date&.iso8601,
+          i.worklogs.sum(&:minutes), i.created_at.iso8601
+        ]
+      end
+    end
+
+    send_data csv_data, filename: "project-#{current_project.id}-issues.csv", type: "text/csv; charset=utf-8"
+  end
+
+  def webhooks
+    @webhooks = current_project ? current_project.webhooks.order(created_at: :desc) : []
+  end
+
+  def create_webhook
+    return redirect_to web_webhooks_path, alert: "Select a project first." unless current_project
+
+    events = Array(params[:events]).reject(&:blank?)
+    events = [ "issue.created", "issue.moved" ] if events.empty?
+    hook = current_project.webhooks.create!(url: params[:url], events: events)
+    redirect_to web_webhooks_path, notice: "Webhook created! Signing secret (save now): #{hook.secret}"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_webhooks_path, alert: e.message
+  end
+
+  def destroy_webhook
+    current_project.webhooks.find(params[:id]).destroy
+    redirect_to web_webhooks_path, notice: "Webhook deleted."
+  end
+
+  def admin
+    return redirect_to root_path, alert: "Admin access required." unless current_user.admin?
+
+    @stats = {
+      users: User.count,
+      teams: Team.count,
+      projects: Project.count,
+      issues: Issue.count
+    }
+    @users = User.order(created_at: :desc)
+  end
+
+  def admin_toggle_ban
+    return redirect_to root_path, alert: "Admin access required." unless current_user.admin?
+
+    user = User.find(params[:id])
+    user.update!(banned: !user.banned?)
+    redirect_to web_admin_path, notice: "#{user.email} is now #{user.banned? ? 'banned' : 'active'}."
+  end
+
+  def admin_make_admin
+    return redirect_to root_path, alert: "Admin access required." unless current_user.admin?
+
+    user = User.find(params[:id])
+    user.update!(admin: true)
+    redirect_to web_admin_path, notice: "#{user.email} is now an admin."
+  end
+
+  def toggle_theme
+    session[:theme] = session[:theme] == "light" ? "dark" : "light"
+    redirect_back fallback_location: root_path
   end
 
   def create_sprint
