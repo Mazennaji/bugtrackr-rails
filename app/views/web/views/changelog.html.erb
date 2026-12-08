@@ -11,10 +11,11 @@
 
 <section class="view-pane stack">
   <% releases = [
-    { version: "v2.4", tag: "Latest", title: "API Docs Page, Smooth Scroll, Animations & Executive Reports", items: [ "Dedicated searchable REST API v1 Documentation page (/docs)", "Smooth scrolling and pure-CSS page animations across the entire app", "Added My Tasks hub, printable Status Report, Help Center, and Changelog" ] },
-    { version: "v2.3", tag: "Homepage", title: "Animated Pure-ERB Homepage & Theme Polish", items: [ "Full-bleed landing page with live animated Kanban preview and marquee", "Icon-only logo and high-contrast Light and Dark theme palettes", "Public theme toggle available before signing in" ] },
-    { version: "v2.2", tag: "10 Features", title: "Dashboard, List View, Calendar, Column Controls & Time Reports", items: [ "Personal Dashboard, Project Activity Feed, and Due-Date Calendar", "Sortable List View with pure-HTML Bulk Actions", "Column rename/reorder/delete, inline Quick-Add, Time Reports CSV, and JSON Backup" ] },
-    { version: "v2.1", tag: "Core", title: "Zero-JS Pure Ruby/ERB Web Workspace", items: [ "Complete server-rendered Kanban board, sprints, labels, templates, attachments, reactions, and webhooks", "Ruby 4.0 compatible pure Ruby RFC-4180 CSV builder", "RBAC team authorization and Brakeman 0-warning security posture" ] }
+    { version: "v2.5", tag: "Latest", title: "Drag-and-Drop Board, Focus Mode, Release Notes & Status Page", items: [ "HTML5 drag-and-drop cards between Kanban columns with WIP badges", "Added Focus Mode with 25m Pomodoro logger, Release Notes generator, and live System Status page", "Full-width Homepage navbar with Plans, Testimonials, and FAQ" ] },
+    { version: "v2.4", tag: "API & UX", title: "API Docs Page, Smooth Scroll, Animations & Executive Reports", items: [ "Dedicated searchable REST API v1 Documentation page (/docs)", "Smooth scrolling and CSS page animations across the entire app", "Added My Tasks hub, printable Status Report, Help Center, and Changelog" ] },
+    { version: "v2.3", tag: "Homepage", title: "Animated Homepage & Theme Polish", items: [ "Full-bleed landing page with live animated Kanban preview and marquee", "Icon-only logo and high-contrast Light and Dark theme palettes", "Public theme toggle available before signing in" ] },
+    { version: "v2.2", tag: "Productivity", title: "Dashboard, List View, Calendar, Column Controls & Time Reports", items: [ "Personal Dashboard, Project Activity Feed, and Due-Date Calendar", "Sortable List View with Bulk Actions", "Column rename/reorder/delete, inline Quick-Add, Time Reports CSV, and JSON Backup" ] },
+    { version: "v2.1", tag: "Core", title: "Fast Server-Rendered Web Workspace", items: [ "Complete Kanban board, sprints, labels, templates, attachments, reactions, and webhooks", "RFC-4180 CSV exports and full JSON backups", "Role-based team authorization and security hardening" ] }
   ] %>
 
   <% releases.each do |rel| %>
