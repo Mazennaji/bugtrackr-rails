@@ -56,6 +56,14 @@ Rails.application.routes.draw do
     delete "templates/:id", to: "workspace#destroy_template", as: :destroy_template
     post "saved_filters", to: "workspace#create_saved_filter", as: :saved_filters
     delete "saved_filters/:id", to: "workspace#destroy_saved_filter", as: :destroy_saved_filter
+    get "export_csv", to: "workspace#export_csv", as: :export_csv
+    get "webhooks", to: "workspace#webhooks"
+    post "webhooks", to: "workspace#create_webhook"
+    delete "webhooks/:id", to: "workspace#destroy_webhook", as: :destroy_webhook
+    get "admin", to: "workspace#admin"
+    patch "admin/users/:id/toggle_ban", to: "workspace#admin_toggle_ban", as: :admin_toggle_ban
+    patch "admin/users/:id/make_admin", to: "workspace#admin_make_admin", as: :admin_make_admin
+    post "theme", to: "workspace#toggle_theme", as: :toggle_theme
     get "sprints", to: "workspace#sprints"
     post "sprints", to: "workspace#create_sprint"
     patch "sprints/:id/start", to: "workspace#start_sprint", as: :start_sprint
