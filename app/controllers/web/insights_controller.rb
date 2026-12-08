@@ -96,6 +96,38 @@ class Web::InsightsController < Web::BaseController
     end
   end
 
+  def roadmap
+    return unless current_project
+
+    @sprints = current_project.sprints.order(created_at: :asc).map do |sp|
+      prog = sp.progress
+      total = prog[:total_issues]
+      done = prog[:completed_issues]
+      pct = total.positive? ? ((done.to_f / total) * 100).round : 0
+      { sprint: sp, total: total, done: done, pct: pct }
+    end
+  end
+
+  def stale
+    return unless current_project
+
+    @days = [ 3, 7, 14, 30 ].include?(params[:days].to_i) ? params[:days].to_i : 7
+    columns = current_project.columns.order(:position).to_a
+    @done_col = columns.size > 1 ? columns.last : nil
+    scope = current_project.issues.where("issues.updated_at < ?", @days.days.ago).includes(:column, :assignee).order(updated_at: :asc)
+    scope = scope.where.not(column_id: @done_col.id) if @done_col
+    @stale_issues = scope
+  end
+
+  def bump_issue
+    return redirect_to web_stale_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    issue.touch
+    issue.record_activity!(user: current_user, action: "updated", metadata: { bumped: true })
+    redirect_to web_stale_path(days: params[:days]), notice: "Bumped Issue ##{issue.id} as active."
+  end
+
   private
 
   def build_standup_markdown(yesterday, in_progress, deps)
