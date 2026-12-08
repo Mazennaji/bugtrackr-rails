@@ -9,6 +9,16 @@
 
 <section class="view-pane">
   <div class="panel" style="max-width:640px;margin:0 auto">
+    <% if @templates&.any? %>
+      <div style="margin-bottom:14px">
+        <small class="muted">Apply template:</small>
+        <div class="pill-row">
+          <% @templates.each do |tpl| %>
+            <a href="<%= new_web_issue_path(template_id: tpl.id) %>" class="btn btn-secondary btn-sm" style="text-decoration:none"><%= tpl.name %></a>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
     <%= form_with url: web_issues_path, method: :post, local: true, class: "stack" do %>
       <label>Title
         <input type="text" name="title" value="<%= @issue.title %>" placeholder="e.g. Fix the login page" required />

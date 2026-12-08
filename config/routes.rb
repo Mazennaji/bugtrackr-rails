@@ -51,6 +51,11 @@ Rails.application.routes.draw do
     delete "team/members/:id", to: "workspace#remove_member", as: :remove_member
     post "team/invitations", to: "workspace#create_invitation", as: :create_invitation
     post "team/invitations/accept", to: "workspace#accept_invitation", as: :accept_invitation
+    get "templates", to: "workspace#templates"
+    post "templates", to: "workspace#create_template"
+    delete "templates/:id", to: "workspace#destroy_template", as: :destroy_template
+    post "saved_filters", to: "workspace#create_saved_filter", as: :saved_filters
+    delete "saved_filters/:id", to: "workspace#destroy_saved_filter", as: :destroy_saved_filter
     get "sprints", to: "workspace#sprints"
     post "sprints", to: "workspace#create_sprint"
     patch "sprints/:id/start", to: "workspace#start_sprint", as: :start_sprint
