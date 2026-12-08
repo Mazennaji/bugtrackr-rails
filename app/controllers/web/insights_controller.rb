@@ -151,7 +151,94 @@ class Web::InsightsController < Web::BaseController
     end.sort_by { |s| -s[:total] }
   end
 
+  def digest
+    return unless current_project
+
+    since = 7.days.ago
+    @created_issues = current_project.issues.where(created_at: since..Time.current).includes(:column).order(created_at: :desc)
+    done_col = current_project.columns.order(:position).last
+    @completed_issues = done_col ? done_col.issues.where(updated_at: since..Time.current).order(updated_at: :desc) : Issue.none
+    @comments_count = Comment.joins(issue: :column).where(columns: { project_id: current_project.id }, created_at: since..Time.current).count
+    @weekly_minutes = Worklog.joins(issue: :column).where(columns: { project_id: current_project.id }, logged_at: since..Time.current).sum(:minutes)
+    @markdown = build_digest_markdown(@created_issues, @completed_issues, @comments_count, @weekly_minutes)
+  end
+
+  def download_digest
+    return redirect_to web_digest_path, alert: "Select a project first." unless current_project
+
+    since = 7.days.ago
+    created = current_project.issues.where(created_at: since..Time.current).order(created_at: :desc)
+    done_col = current_project.columns.order(:position).last
+    completed = done_col ? done_col.issues.where(updated_at: since..Time.current).order(updated_at: :desc) : Issue.none
+    comments = Comment.joins(issue: :column).where(columns: { project_id: current_project.id }, created_at: since..Time.current).count
+    minutes = Worklog.joins(issue: :column).where(columns: { project_id: current_project.id }, logged_at: since..Time.current).sum(:minutes)
+
+    send_data build_digest_markdown(created, completed, comments, minutes),
+              filename: "#{current_project.name.parameterize}-weekly-digest-#{Date.current}.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def import
+    return unless current_project
+
+    @columns = current_project.columns.order(:position)
+    @sprints = current_project.sprints.order(created_at: :desc)
+  end
+
+  def run_import
+    return redirect_to web_import_path, alert: "Select a project first." unless current_project
+
+    column = current_project.columns.find(params[:column_id])
+    sprint = params[:sprint_id].present? ? current_project.sprints.find_by(id: params[:sprint_id]) : nil
+    default_priority = Issue::PRIORITIES.include?(params[:default_priority]) ? params[:default_priority] : "medium"
+    raw_lines = params[:lines].to_s.lines.map(&:strip).reject(&:blank?).first(50)
+    return redirect_to web_import_path, alert: "Paste at least one issue title." if raw_lines.empty?
+
+    created_count = 0
+    ActiveRecord::Base.transaction do
+      raw_lines.each do |line|
+        title_part, prio_part = line.split("|", 2).map(&:strip)
+        next if title_part.blank?
+
+        prio = prio_part && Issue::PRIORITIES.include?(prio_part.downcase) ? prio_part.downcase : default_priority
+        issue = column.issues.create!(title: title_part, priority: prio, sprint: sprint)
+        issue.record_activity!(user: current_user, action: "created", metadata: { column: column.name, bulk_import: true })
+        created_count += 1
+      end
+    end
+
+    redirect_to web_board_path, notice: "Imported #{created_count} issue(s) into #{column.name}!"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_import_path, alert: e.message
+  end
+
   private
+
+  def build_digest_markdown(created, completed, comments_count, minutes)
+    lines = [
+      "# Weekly Digest: #{current_project.name} (#{7.days.ago.to_date} to #{Date.current})",
+      "",
+      "- New Issues Created: #{created.size}",
+      "- Issues Completed: #{completed.size}",
+      "- Comments Posted: #{comments_count}",
+      "- Time Logged: #{(minutes / 60.0).round(1)}h",
+      "",
+      "## Completed This Week"
+    ]
+    if completed.empty?
+      lines << "- No issues completed in the last 7 days."
+    else
+      completed.each { |i| lines << "- **##{i.id}** #{i.title} (#{i.priority})" }
+    end
+    lines << ""
+    lines << "## Newly Created"
+    if created.empty?
+      lines << "- No new issues created in the last 7 days."
+    else
+      created.each { |i| lines << "- **##{i.id}** #{i.title} (#{i.priority})" }
+    end
+    lines.join("\n")
+  end
 
   def build_standup_markdown(yesterday, in_progress, deps)
     lines = [ "# Daily Standup: #{current_project.name} (#{Date.current})", "" ]
