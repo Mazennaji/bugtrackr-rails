@@ -42,6 +42,15 @@ Rails.application.routes.draw do
     get "labels", to: "workspace#labels"
     post "labels", to: "workspace#create_label"
     delete "labels/:id", to: "workspace#destroy_label", as: :destroy_label
+    get "notifications", to: "workspace#notifications"
+    patch "notifications/:id/read", to: "workspace#mark_notification_read", as: :mark_notification_read
+    patch "notifications/mark_all_read", to: "workspace#mark_all_notifications_read", as: :mark_all_notifications_read
+    get "team", to: "workspace#team"
+    post "team/members", to: "workspace#invite_member", as: :invite_member
+    patch "team/members/:id", to: "workspace#update_member_role", as: :update_member_role
+    delete "team/members/:id", to: "workspace#remove_member", as: :remove_member
+    post "team/invitations", to: "workspace#create_invitation", as: :create_invitation
+    post "team/invitations/accept", to: "workspace#accept_invitation", as: :accept_invitation
     get "sprints", to: "workspace#sprints"
     post "sprints", to: "workspace#create_sprint"
     patch "sprints/:id/start", to: "workspace#start_sprint", as: :start_sprint
