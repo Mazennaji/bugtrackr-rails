@@ -16,6 +16,10 @@ Rails.application.routes.draw do
     post "teams", to: "boards#create_team"
     post "projects", to: "boards#create_project"
     post "columns", to: "boards#create_column"
+    patch "columns/:id", to: "boards#update_column", as: :update_column
+    patch "columns/:id/reorder", to: "boards#reorder_column", as: :reorder_column
+    delete "columns/:id", to: "boards#destroy_column", as: :destroy_column
+    post "columns/:id/quick_issue", to: "boards#quick_create_issue", as: :quick_create_issue
 
     resources :issues, only: [ :new, :create, :show, :update, :destroy ] do
       member do

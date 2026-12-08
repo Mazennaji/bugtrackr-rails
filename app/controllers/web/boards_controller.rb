@@ -5,9 +5,12 @@ class Web::BoardsController < Web::BaseController
     @query = params[:q].to_s.strip
     @priority_filter = params[:priority].to_s.strip
     @label_filter = params[:label_id].to_s.strip
+    @sprint_filter = params[:sprint_id].to_s.strip
+    @sort_by = params[:sort].to_s.strip
     @labels = current_project.labels.order(:name)
+    @sprints = current_project.sprints.order(created_at: :desc)
     @saved_filters = current_project.saved_filters.visible_to(current_user).order(:name)
-    @columns = current_project.columns.includes(issues: [ :labels, :subtasks ])
+    @columns = current_project.columns.order(:position).includes(issues: [ :labels, :subtasks ])
   end
 
   def quick_setup
@@ -64,6 +67,57 @@ class Web::BoardsController < Web::BaseController
     position = current_project.columns.count + 1
     current_project.columns.create!(name: params[:name], position: position)
     redirect_to root_path, notice: "Column added."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to root_path, alert: e.message
+  end
+
+  def update_column
+    return redirect_to root_path, alert: "Select a project first." unless current_project
+
+    column = current_project.columns.find(params[:id])
+    column.update!(name: params[:name])
+    redirect_to root_path, notice: "Column renamed to '#{column.name}'."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to root_path, alert: e.message
+  end
+
+  def reorder_column
+    return redirect_to root_path, alert: "Select a project first." unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    idx = columns.index { |c| c.id == params[:id].to_i }
+    return redirect_to root_path unless idx
+
+    target_idx = params[:direction] == "left" ? idx - 1 : idx + 1
+    return redirect_to root_path if target_idx.negative? || target_idx >= columns.size
+
+    ActiveRecord::Base.transaction do
+      a = columns[idx]
+      b = columns[target_idx]
+      pos_a = a.position
+      pos_b = b.position
+      a.update!(position: pos_b)
+      b.update!(position: pos_a)
+    end
+    redirect_to root_path, notice: "Column order updated."
+  end
+
+  def destroy_column
+    return redirect_to root_path, alert: "Select a project first." unless current_project
+    return redirect_to root_path, alert: "Cannot delete the last remaining column." if current_project.columns.count <= 1
+
+    column = current_project.columns.find(params[:id])
+    column.destroy
+    redirect_to root_path, notice: "Column '#{column.name}' deleted."
+  end
+
+  def quick_create_issue
+    return redirect_to root_path, alert: "Select a project first." unless current_project
+
+    column = current_project.columns.find(params[:id])
+    issue = column.issues.create!(title: params[:title], priority: params[:priority].presence || "medium")
+    issue.record_activity!(user: current_user, action: "created", metadata: { column: column.name })
+    redirect_to root_path, notice: "Quick-added Issue ##{issue.id} to #{column.name}."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to root_path, alert: e.message
   end
