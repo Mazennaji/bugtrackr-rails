@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Watchlist</h2>
+    <span class="status-pill online"><%= @watched.size %> watching</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_bookmarks_path %>" class="btn btn-secondary btn-sm">Bookmarks</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <div class="stack">
+      <% @watched.each do |w| %>
+        <% issue = w.issue %>
+        <div class="row-item" style="flex-wrap:wrap">
+          <div style="flex:1;min-width:220px">
+            <a href="<%= web_issue_path(issue) %>" style="font-weight:700;text-decoration:none">#<%= issue.id %> <%= issue.title %></a>
+            <div class="muted"><%= issue.column.project.name %> / <%= issue.column.name %></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+            <%= form_with url: web_unwatch_item_path(w), method: :delete, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-xs">Unwatch</button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+      <% if @watched.empty? %>
+        <p class="muted">You are not watching any issues yet. Open any issue and click Watch to track updates here.</p>
+      <% end %>
+    </div>
+  </div>
+</section>
