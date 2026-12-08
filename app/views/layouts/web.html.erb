@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BugTrackr — Ruby on Rails Kanban & Issue Tracker</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css?v=3" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
 </head>
 <body>
   <% if current_user %>
@@ -60,6 +60,7 @@
           <ul class="nav-list">
             <li><a href="<%= web_dashboard_path %>" class="nav-item <%= 'active' if action_name == 'dashboard' %>" style="text-decoration:none">Dashboard</a></li>
             <li><a href="<%= root_path %>" class="nav-item <%= 'active' if controller_name == 'boards' %>" style="text-decoration:none">Kanban Board</a></li>
+            <li><a href="<%= web_issues_list_path %>" class="nav-item <%= 'active' if action_name == 'issues_list' %>" style="text-decoration:none">List View</a></li>
             <li><a href="<%= web_activity_path %>" class="nav-item <%= 'active' if action_name == 'activity' %>" style="text-decoration:none">Activity Feed</a></li>
             <li><a href="<%= web_search_path %>" class="nav-item <%= 'active' if action_name == 'search' %>" style="text-decoration:none">Global Search</a></li>
             <li><a href="<%= web_bookmarks_path %>" class="nav-item <%= 'active' if action_name == 'bookmarks' %>" style="text-decoration:none">Bookmarks</a></li>
