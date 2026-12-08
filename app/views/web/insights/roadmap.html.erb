@@ -1,0 +1,48 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Roadmap Timeline</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @sprints.size %> sprints</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_sprints_path %>" class="btn btn-secondary btn-sm">Manage Sprints</a>
+    <a href="<%= web_velocity_path %>" class="btn btn-primary btn-sm">Sprint Velocity</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <% @sprints.each_with_index do |item, idx| %>
+      <% sp = item[:sprint] %>
+      <div class="panel stack" style="border-left:4px solid <%= sp.status == 'active' ? 'var(--primary)' : (sp.status == 'completed' ? '#10b981' : '#3b82f6') %>">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="col-count">Phase <%= idx + 1 %></span>
+            <a href="<%= web_sprint_detail_path(sp) %>" style="font-size:1.1rem;font-weight:700;text-decoration:none"><%= sp.name %></a>
+            <span class="prio prio-<%= sp.status == 'active' ? 'high' : (sp.status == 'completed' ? 'low' : 'medium') %>"><%= sp.status %></span>
+          </div>
+          <div class="muted">
+            <% if sp.start_date || sp.end_date %>
+              <%= sp.start_date || "?" %> &rarr; <%= sp.end_date || "?" %>
+            <% else %>
+              Created <%= sp.created_at.strftime("%b %d, %Y") %>
+            <% end %>
+          </div>
+        </div>
+        <p class="muted"><%= sp.goal.presence || "No sprint goal set." %></p>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="progress-track" style="flex:1">
+            <div class="progress-fill" style="width:<%= item[:pct] %>%"></div>
+          </div>
+          <strong style="font-size:0.84rem"><%= item[:done] %>/<%= item[:total] %> (<%= item[:pct] %>%)</strong>
+        </div>
+      </div>
+    <% end %>
+    <% if @sprints.empty? %>
+      <div class="panel"><p class="muted">No sprints yet. Create sprints to build your project roadmap.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

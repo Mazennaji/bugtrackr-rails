@@ -1,0 +1,51 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Stale Issues Detector</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @stale_issues.size %> stale</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_health_path %>" class="btn btn-secondary btn-sm">Project Health</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="pill-row" style="margin-top:0">
+      <% [ 3, 7, 14, 30 ].each do |d| %>
+        <a href="<%= web_stale_path(days: d) %>" class="btn btn-sm <%= @days == d ? 'btn-primary' : 'btn-secondary' %>">Untouched <%= d %>+ days</a>
+      <% end %>
+    </div>
+
+    <div class="panel">
+      <div class="stack">
+        <% @stale_issues.each do |issue| %>
+          <div class="row-item" style="flex-wrap:wrap">
+            <div style="flex:1;min-width:220px">
+              <a href="<%= web_issue_path(issue) %>" style="font-weight:700;text-decoration:none">#<%= issue.id %> <%= issue.title %></a>
+              <div class="muted"><%= issue.column.name %> · Last updated <%= issue.updated_at.strftime("%b %d, %Y") %></div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+              <%= form_with url: web_bump_issue_path(issue, days: @days), method: :patch, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-xs">Bump Active</button>
+              <% end %>
+              <% if @done_col %>
+                <%= form_with url: move_web_issue_path(issue, column_id: @done_col.id), method: :patch, local: true do %>
+                  <button type="submit" class="btn btn-primary btn-xs">Move to <%= @done_col.name %></button>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        <% if @stale_issues.empty? %>
+          <p class="muted">No open issues have been untouched for <%= @days %>+ days.</p>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

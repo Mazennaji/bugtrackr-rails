@@ -10,7 +10,7 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[standup blockers leaderboard health focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[standup blockers leaderboard health roadmap stale focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -106,6 +106,8 @@
               <li><a href="<%= web_blockers_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'blockers' %>">Blockers</a></li>
               <li><a href="<%= web_leaderboard_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'leaderboard' %>">Leaderboard</a></li>
               <li><a href="<%= web_health_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'health' %>">Project Health</a></li>
+              <li><a href="<%= web_roadmap_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'roadmap' %>">Roadmap</a></li>
+              <li><a href="<%= web_stale_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'stale' %>">Stale Issues</a></li>
               <li><a href="<%= web_focus_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'focus' %>">Focus Mode</a></li>
               <li><a href="<%= web_release_notes_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'release_notes' %>">Release Notes</a></li>
               <li><a href="<%= web_triage_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'triage' %>">Triage Queue</a></li>
