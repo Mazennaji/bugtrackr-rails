@@ -53,7 +53,10 @@ class Web::IssuesController < Web::BaseController
     new_col = current_project.columns.find(params[:column_id])
     @issue.update!(column: new_col)
     @issue.record_activity!(user: current_user, action: "moved", metadata: { from: from_col, to: new_col.name })
-    redirect_back fallback_location: root_path, notice: "Moved to #{new_col.name}."
+    respond_to do |format|
+      format.json { render json: { ok: true, issue_id: @issue.id, column_id: new_col.id, column_name: new_col.name } }
+      format.html { redirect_back fallback_location: root_path, notice: "Moved to #{new_col.name}." }
+    end
   end
 
   def clone
