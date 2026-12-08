@@ -39,6 +39,8 @@ Rails.application.routes.draw do
 
     get "dashboard", to: "views#dashboard"
     get "activity", to: "views#activity"
+    get "issues_list", to: "views#issues_list"
+    post "issues/bulk", to: "views#bulk_issues", as: :bulk_issues
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
