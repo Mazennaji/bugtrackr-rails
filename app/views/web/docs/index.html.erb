@@ -1,0 +1,110 @@
+<div class="landing-page">
+  <header class="landing-nav">
+    <div class="landing-container landing-nav-inner">
+      <a href="<%= web_home_path %>" class="brand-logo" aria-label="BugTrackr Home">
+        <img src="/favicon.svg" alt="BugTrackr" width="40" height="40" class="brand-logo-icon" />
+      </a>
+
+      <nav class="landing-links">
+        <a href="<%= web_home_path %>">Home</a>
+        <a href="#authentication">Authentication</a>
+        <a href="#endpoints">Endpoints</a>
+        <a href="/api-docs" target="_blank">OpenAPI / Swagger</a>
+      </nav>
+
+      <div class="landing-nav-actions">
+        <%= form_with url: web_toggle_theme_path, method: :post, local: true do %>
+          <button type="submit" class="btn btn-ghost btn-sm"><%= session[:theme] == "light" ? "Dark" : "Light" %></button>
+        <% end %>
+        <% if current_user %>
+          <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Workspace &rarr;</a>
+        <% else %>
+          <a href="<%= web_login_path %>" class="btn btn-secondary btn-sm">Sign In</a>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <main class="landing-container docs-layout">
+    <aside class="docs-sidebar">
+      <div class="docs-toc">
+        <div class="section-head" style="margin-bottom:8px"><span>API Reference</span></div>
+        <a href="#authentication" class="nav-item">Authentication</a>
+        <% Web::DocsController::ENDPOINT_GROUPS.each do |group| %>
+          <a href="#<%= group[:id] %>" class="nav-item"><%= group[:title] %></a>
+        <% end %>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+          <a href="/api-docs" target="_blank" class="btn btn-secondary btn-sm btn-full">Interactive Swagger UI</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="docs-content">
+      <section class="docs-hero anim-fade-up">
+        <span class="section-eyebrow">REST API v1</span>
+        <h1>BugTrackr API Documentation</h1>
+        <p class="muted" style="font-size:1rem;margin-top:8px">
+          Clean JSON endpoints secured with JWT bearer tokens and team role authorization. Every feature available in the web app is also accessible programmatically.
+        </p>
+
+        <%= form_with url: web_docs_path, method: :get, local: true, class: "inline-form", style: "max-width:520px;margin-top:18px" do %>
+          <input type="search" name="q" value="<%= params[:q] %>" placeholder="Filter endpoints (e.g. sprint, webhook, POST, bulk)..." />
+          <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+          <% if params[:q].present? %>
+            <a href="<%= web_docs_path %>" class="btn btn-ghost btn-sm">Clear</a>
+          <% end %>
+        <% end %>
+      </section>
+
+      <section id="authentication" class="panel stack anim-fade-up anim-delay-1" style="margin-bottom:24px">
+        <div class="panel-header" style="margin-bottom:4px">
+          <h3>Base URL &amp; Authentication</h3>
+          <span class="status-pill online">JSON / Bearer JWT</span>
+        </div>
+        <p class="muted">Send all API requests to <code><%= request.base_url %>/api/v1</code> with <code>Content-Type: application/json</code> and your JWT token in the <code>Authorization</code> header.</p>
+        <pre class="code-block"><code>curl -X GET "<%= request.base_url %>/api/v1/teams" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Accept: application/json"</code></pre>
+      </section>
+
+      <div id="endpoints" class="stack" style="gap:24px">
+        <% @groups.each do |group| %>
+          <section id="<%= group[:id] %>" class="panel stack anim-fade-up">
+            <div>
+              <h2 style="font-size:1.25rem;margin-bottom:4px"><%= group[:title] %></h2>
+              <p class="muted"><%= group[:description] %></p>
+            </div>
+
+            <div class="stack" style="gap:10px;margin-top:6px">
+              <% group[:endpoints].each do |ep| %>
+                <details class="endpoint-card">
+                  <summary class="endpoint-summary">
+                    <span class="http-badge http-<%= ep[:method].downcase %>"><%= ep[:method] %></span>
+                    <code class="endpoint-path"><%= ep[:path] %></code>
+                    <span class="muted endpoint-desc"><%= ep[:summary] %></span>
+                    <span class="col-count"><%= ep[:auth] ? "Auth" : "Public" %></span>
+                  </summary>
+                  <div class="endpoint-details">
+                    <p class="muted" style="margin-bottom:8px"><%= ep[:summary] %></p>
+                    <% if ep[:body] %>
+                      <div class="muted" style="font-size:0.75rem;margin-bottom:4px;font-weight:700">Example JSON Payload</div>
+                      <pre class="code-block"><code><%= ep[:body] %></code></pre>
+                    <% else %>
+                      <pre class="code-block"><code>curl -X <%= ep[:method] %> "<%= request.base_url %><%= ep[:path] %>"<%= ep[:auth] ? ' -H "Authorization: Bearer YOUR_JWT_TOKEN"' : "" %></code></pre>
+                    <% end %>
+                  </div>
+                </details>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
+
+        <% if @groups.empty? %>
+          <div class="panel">
+            <p class="muted">No endpoints matched "<%= params[:q] %>". <a href="<%= web_docs_path %>" style="color:var(--link-accent)">Show all endpoints</a>.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </main>
+</div>

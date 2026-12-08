@@ -7,6 +7,7 @@ Rails.application.routes.draw do
 
   scope module: :web, as: :web do
     get "home", to: "home#index"
+    get "docs", to: "docs#index"
     get "board", to: "boards#index"
     get "login", to: "sessions#new"
     post "login", to: "sessions#create"
