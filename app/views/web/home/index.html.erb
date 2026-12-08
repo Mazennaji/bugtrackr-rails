@@ -3,22 +3,25 @@
   <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
   <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
 
-  <!-- Sticky Glassmorphic Navbar -->
+  <!-- Full-Width Sticky Glassmorphic Navbar -->
   <header class="landing-nav">
-    <div class="landing-container landing-nav-inner">
+    <div class="landing-nav-full">
       <a href="<%= web_home_path %>" class="brand-logo" aria-label="BugTrackr Home">
-        <img src="/favicon.svg" alt="BugTrackr" width="40" height="40" class="brand-logo-icon" />
+        <img src="/favicon.svg" alt="BugTrackr" width="38" height="38" class="brand-logo-icon" />
       </a>
 
       <nav class="landing-links">
         <a href="#features">Features</a>
         <a href="#workflow">Workflow</a>
+        <a href="#plans">Plans</a>
+        <a href="#faq">FAQ</a>
         <a href="<%= web_docs_path %>">API Docs</a>
+        <a href="<%= web_status_path %>">Status</a>
       </nav>
 
       <div class="landing-nav-actions">
         <%= form_with url: web_toggle_theme_path, method: :post, local: true do %>
-          <button type="submit" class="btn btn-ghost btn-sm"><%= session[:theme] == "light" ? "Dark" : "Light" %></button>
+          <button type="submit" class="btn btn-secondary btn-sm"><%= session[:theme] == "light" ? "Dark" : "Light" %></button>
         <% end %>
         <% if current_user %>
           <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Open Workspace &rarr;</a>
@@ -36,7 +39,7 @@
       <div class="hero-copy">
         <div class="hero-badge anim-fade-up">
           <span class="pulse-dot"></span>
-          Ruby on Rails 8.1 · Zero-JS Pure ERB · Built for Speed
+          Modern Kanban · Sprint Planning · Real-Time Collaboration
         </div>
 
         <h1 class="hero-title anim-fade-up anim-delay-1">
@@ -45,7 +48,7 @@
         </h1>
 
         <p class="hero-subtitle anim-fade-up anim-delay-2">
-          A fast Kanban board, sprint planner, due-date calendar, time tracker, and REST API built in pure Ruby on Rails with zero bloated frontend JavaScript.
+          A fast drag-and-drop Kanban board, sprint planner, due-date calendar, time tracker, and REST API built for modern engineering teams.
         </p>
 
         <div class="hero-ctas anim-fade-up anim-delay-3">
@@ -75,8 +78,8 @@
           </div>
           <div class="hero-metric-divider"></div>
           <div class="hero-metric">
-            <strong>0 KB</strong>
-            <span>Client JavaScript</span>
+            <strong>99.9%</strong>
+            <span>Uptime</span>
           </div>
         </div>
       </div>
@@ -105,10 +108,10 @@
               </div>
             </div>
             <div class="preview-card">
-              <div class="preview-card-title">Export sprint burndown CSV</div>
+              <div class="preview-card-title">Export sprint velocity report</div>
               <div class="preview-card-meta">
                 <span class="prio prio-medium">Medium</span>
-                <span class="muted">✓ 1/3</span>
+                <span class="muted">&#10003; 1/3</span>
               </div>
             </div>
           </div>
@@ -130,7 +133,7 @@
               <div class="preview-card-title">Polish Light &amp; Dark theme tokens</div>
               <div class="preview-card-meta">
                 <span class="prio prio-low">Low</span>
-                <span class="muted">✓ 3/4</span>
+                <span class="muted">&#10003; 3/4</span>
               </div>
             </div>
           </div>
@@ -141,17 +144,17 @@
               <span class="col-count">2</span>
             </div>
             <div class="preview-card anim-float-slow-rev">
-              <div class="preview-card-title">Pure Ruby RFC-4180 CSV builder</div>
+              <div class="preview-card-title">RFC-4180 CSV timesheet exporter</div>
               <div class="preview-card-meta">
                 <span class="prio prio-low">Shipped</span>
-                <span class="color-pill" style="background:#10b981;font-size:0.65rem;padding:2px 7px">Ruby 4</span>
+                <span class="color-pill" style="background:#10b981;font-size:0.65rem;padding:2px 7px">Export</span>
               </div>
             </div>
             <div class="preview-card">
               <div class="preview-card-title">Cycle-safe issue dependencies</div>
               <div class="preview-card-meta">
                 <span class="prio prio-medium">Shipped</span>
-                <span class="muted">✓ 4/4</span>
+                <span class="muted">&#10003; 4/4</span>
               </div>
             </div>
           </div>
@@ -164,10 +167,10 @@
   <section class="marquee-wrap" aria-label="Platform capabilities">
     <div class="marquee-track">
       <% capabilities = [
-        "Kanban Boards", "Sortable List View", "Due-Date Calendar", "Sprint Roadmaps",
-        "Bulk Issue Actions", "Time Reports & CSV", "Issue Templates", "Color Labels",
-        "Blocking Dependencies", "Subtask Checklists", "Emoji Reactions", "Activity Audit Log",
-        "Outgoing Webhooks", "Team RBAC", "JSON Backups", "Light & Dark Themes"
+        "Drag-and-Drop Kanban", "Sortable List View", "Due-Date Calendar", "Sprint Roadmaps",
+        "Focus Mode & Pomodoro", "Priority Matrix", "Release Notes Generator", "Time Reports & CSV",
+        "Issue Templates", "Color Labels", "Blocking Dependencies", "Subtask Checklists",
+        "Emoji Reactions", "Activity Audit Log", "Outgoing Webhooks", "Light & Dark Themes"
       ] %>
       <% 2.times do %>
         <% capabilities.each do |cap| %>
@@ -190,37 +193,37 @@
         <article class="bento-card">
           <div class="bento-icon" style="background:rgba(239,68,68,0.14);color:var(--primary)">&#9638;</div>
           <h3>Kanban, List &amp; Calendar Views</h3>
-          <p class="muted">Visualize work on a multi-column Kanban board with inline quick-add, switch to a sortable table with bulk actions, or plan deadlines on the monthly calendar.</p>
+          <p class="muted">Drag cards across columns, switch to a sortable table with bulk actions, or plan deadlines on the monthly calendar.</p>
         </article>
 
         <article class="bento-card">
           <div class="bento-icon" style="background:rgba(59,130,246,0.15);color:#3b82f6">&#9889;</div>
-          <h3>Sprints &amp; Progress Tracking</h3>
-          <p class="muted">Plan iterations with clear goals, assign backlog issues in one click, and watch real-time completion progress bars as tasks move to Done.</p>
+          <h3>Sprints, Velocity &amp; Focus Mode</h3>
+          <p class="muted">Plan iterations with clear goals, track sprint velocity bars, and use Focus Mode with 25-minute Pomodoro time logging.</p>
         </article>
 
         <article class="bento-card">
           <div class="bento-icon" style="background:rgba(16,185,129,0.15);color:#10b981">&#9201;</div>
-          <h3>Time Reports &amp; CSV/JSON Exports</h3>
-          <p class="muted">Log work directly on issues, view hours broken down by team member and task, and download RFC-4180 CSV timesheets or full JSON project backups.</p>
+          <h3>Time Reports &amp; Release Notes</h3>
+          <p class="muted">Log work directly on issues, export CSV timesheets or JSON backups, and generate Markdown release notes in one click.</p>
         </article>
 
         <article class="bento-card">
           <div class="bento-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b">&#9733;</div>
-          <h3>Templates, Labels &amp; Saved Views</h3>
-          <p class="muted">Standardize bug reports with reusable issue templates, tag cards with custom color labels, and save shared filter presets for your whole team.</p>
+          <h3>Priority Matrix &amp; Triage Queue</h3>
+          <p class="muted">Spot unassigned issues fast in Triage, balance team workload with capacity bars, and reprioritize in a 2x2 Priority Matrix.</p>
         </article>
 
         <article class="bento-card">
           <div class="bento-icon" style="background:rgba(168,85,247,0.15);color:#a855f7">&#128279;</div>
           <h3>Dependencies, Subtasks &amp; Mentions</h3>
-          <p class="muted">Track blocking dependencies with automatic cycle detection, break work into subtask checklists, and collaborate with @mentions, file attachments, and emoji reactions.</p>
+          <p class="muted">Track blocking dependencies with cycle detection, manage checklists, and collaborate with @mentions, files, and emoji reactions.</p>
         </article>
 
         <article class="bento-card">
           <div class="bento-icon" style="background:rgba(236,72,153,0.15);color:#ec4899">&#128274;</div>
           <h3>Team RBAC, Webhooks &amp; OpenAPI</h3>
-          <p class="muted">Role-based team access (Owner, Admin, Member, Viewer), HMAC-SHA256 signed outgoing webhooks, full activity audit logs, and interactive Swagger API docs.</p>
+          <p class="muted">Role-based team access, HMAC-SHA256 signed outgoing webhooks, full activity audit logs, and searchable REST API documentation.</p>
         </article>
       </div>
     </div>
@@ -243,13 +246,110 @@
         <div class="step-card">
           <div class="step-num">02</div>
           <h3>Capture &amp; Prioritize</h3>
-          <p class="muted">Quick-add issues inline, apply templates and labels, link blockers, and group work into focused sprints.</p>
+          <p class="muted">Quick-add issues inline, drag cards across stages, apply templates and labels, link blockers, and group work into focused sprints.</p>
         </div>
         <div class="step-card">
           <div class="step-num">03</div>
           <h3>Ship &amp; Measure</h3>
-          <p class="muted">Track progress on your Dashboard, Calendar, Analytics, and Time Reports while webhooks notify your external tools.</p>
+          <p class="muted">Track progress on your Dashboard, Velocity charts, Calendar, and Time Reports while webhooks notify your external tools.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plans Section -->
+  <section id="plans" class="landing-section">
+    <div class="landing-container">
+      <div class="section-intro">
+        <span class="section-eyebrow">Simple Plans</span>
+        <h2>Everything unlocked for your team</h2>
+        <p class="muted">Start free in seconds with full access to Kanban boards, sprints, time reports, and the REST API.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="panel stack">
+          <span class="col-count" style="align-self:flex-start">Starter</span>
+          <h3>Free</h3>
+          <p class="muted">Ideal for solo builders and side projects.</p>
+          <ul class="plan-list muted">
+            <li>Unlimited issues and columns</li>
+            <li>Kanban, List, Calendar &amp; Matrix views</li>
+            <li>CSV &amp; JSON data exports</li>
+          </ul>
+          <a href="<%= web_register_path %>" class="btn btn-secondary btn-sm btn-full" style="margin-top:auto">Get Started</a>
+        </div>
+
+        <div class="panel stack plan-featured">
+          <span class="badge" style="align-self:flex-start">Most Popular</span>
+          <h3>Team</h3>
+          <p class="muted">Built for collaborative engineering squads.</p>
+          <ul class="plan-list muted">
+            <li>Multi-team RBAC &amp; invitations</li>
+            <li>Sprint Velocity &amp; Team Workload</li>
+            <li>HMAC Webhooks &amp; Full REST API</li>
+          </ul>
+          <a href="<%= web_register_path %>" class="btn btn-primary btn-sm btn-full" style="margin-top:auto">Launch Workspace</a>
+        </div>
+
+        <div class="panel stack">
+          <span class="col-count" style="align-self:flex-start">Scale</span>
+          <h3>Self-Hosted</h3>
+          <p class="muted">Full data ownership on your own infrastructure.</p>
+          <ul class="plan-list muted">
+            <li>Docker &amp; PostgreSQL ready</li>
+            <li>Admin Panel &amp; Audit Activity Logs</li>
+            <li>Printable Executive Status Reports</li>
+          </ul>
+          <a href="<%= web_docs_path %>" class="btn btn-secondary btn-sm btn-full" style="margin-top:auto">Explore API Docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="landing-section landing-section-alt">
+    <div class="landing-container">
+      <div class="section-intro">
+        <span class="section-eyebrow">Built for Clarity</span>
+        <h2>Loved by fast-moving developers</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card stack">
+          <p>"Dragging tasks between To Do and In Progress feels instant, and the Priority Matrix keeps our weekly triage under 10 minutes."</p>
+          <div class="muted"><strong>Sarah K.</strong> · Engineering Lead</div>
+        </div>
+        <div class="step-card stack">
+          <p>"Having Time Reports, CSV exports, and Release Notes built right into the same issue tracker replaced three separate tools for us."</p>
+          <div class="muted"><strong>Omar M.</strong> · Full-Stack Developer</div>
+        </div>
+        <div class="step-card stack">
+          <p>"The REST API documentation and signed webhooks made connecting our CI pipeline completely painless."</p>
+          <div class="muted"><strong>Daniel R.</strong> · DevOps Engineer</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Homepage FAQ -->
+  <section id="faq" class="landing-section">
+    <div class="landing-container" style="max-width:780px">
+      <div class="section-intro">
+        <span class="section-eyebrow">FAQ</span>
+        <h2>Common questions</h2>
+      </div>
+      <div class="stack">
+        <details class="endpoint-card" open>
+          <summary class="endpoint-summary"><strong>Can I drag and drop issues across columns?</strong></summary>
+          <div class="endpoint-details muted">Yes! Grab any issue card on the Kanban board and drop it into another column to update its stage immediately.</div>
+        </details>
+        <details class="endpoint-card">
+          <summary class="endpoint-summary"><strong>Does BugTrackr include a REST API and webhooks?</strong></summary>
+          <div class="endpoint-details muted">Yes. Every workspace feature is backed by JWT-authenticated JSON endpoints documented on the API Docs page, plus HMAC-signed outgoing webhooks.</div>
+        </details>
+        <details class="endpoint-card">
+          <summary class="endpoint-summary"><strong>Can I export my issues and timesheets?</strong></summary>
+          <div class="endpoint-details muted">You can export issues to CSV, timesheets to CSV, release notes to Markdown, and full project backups to JSON in one click.</div>
+        </details>
       </div>
     </div>
   </section>
@@ -259,7 +359,7 @@
     <div class="landing-container">
       <div class="cta-banner">
         <h2>Ready to build with zero friction?</h2>
-        <p class="muted">Jump straight into your workspace. Fast, clean, and 100% pure Ruby on Rails.</p>
+        <p class="muted">Jump straight into your workspace. Fast, clean, and built for focus.</p>
         <div class="hero-ctas" style="margin-top:20px">
           <% if current_user %>
             <a href="<%= web_board_path %>" class="btn btn-primary btn-lg">Open My Board &rarr;</a>
@@ -278,11 +378,12 @@
       <a href="<%= web_home_path %>" class="brand-logo" aria-label="BugTrackr Home">
         <img src="/favicon.svg" alt="BugTrackr" width="32" height="32" class="brand-logo-icon" />
       </a>
-      <p class="muted">Built with Ruby on Rails 8.1 · Pure ERB · Zero JavaScript</p>
+      <p class="muted">BugTrackr · Modern Issue Tracking &amp; Kanban Platform</p>
       <div class="landing-links">
+        <a href="<%= web_docs_path %>">API Docs</a>
+        <a href="<%= web_status_path %>">Status</a>
         <a href="<%= web_login_path %>">Sign In</a>
         <a href="<%= web_register_path %>">Register</a>
-        <a href="<%= web_docs_path %>">API Docs</a>
       </div>
     </div>
   </footer>
