@@ -85,6 +85,8 @@ Rails.application.routes.draw do
     get "standup/download", to: "insights#download_standup", as: :standup_download
     get "blockers", to: "insights#blockers"
     patch "blockers/:id/resolve", to: "insights#resolve_blocker", as: :resolve_blocker
+    get "leaderboard", to: "insights#leaderboard"
+    get "health", to: "insights#health"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
