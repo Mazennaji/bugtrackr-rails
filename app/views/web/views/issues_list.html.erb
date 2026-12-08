@@ -1,0 +1,145 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Issues List &amp; Bulk Actions</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @issues.size %> issues</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= root_path %>" class="btn btn-secondary btn-sm">Kanban Board</a>
+    <% if current_project %>
+      <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm">+ New Issue</a>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane">
+  <% if current_project %>
+    <div class="panel" style="margin-bottom:16px">
+      <%= form_with url: web_issues_list_path, method: :get, local: true, class: "inline-form", style: "margin-top:0;flex-wrap:wrap" do %>
+        <input type="search" name="q" value="<%= @query %>" placeholder="Search title or description..." style="min-width:180px" />
+        <select name="column_id">
+          <option value="">All Columns</option>
+          <% @columns.each do |col| %>
+            <option value="<%= col.id %>" <%= 'selected' if @column_filter == col.id.to_s %>><%= col.name %></option>
+          <% end %>
+        </select>
+        <select name="priority">
+          <option value="">All Priorities</option>
+          <% Issue.priorities.keys.each do |prio| %>
+            <option value="<%= prio %>" <%= 'selected' if @priority_filter == prio %>><%= prio.capitalize %></option>
+          <% end %>
+        </select>
+        <select name="sprint_id">
+          <option value="">All Sprints</option>
+          <% @sprints.each do |sp| %>
+            <option value="<%= sp.id %>" <%= 'selected' if @sprint_filter == sp.id.to_s %>><%= sp.name %></option>
+          <% end %>
+        </select>
+        <select name="sort">
+          <option value="newest" <%= 'selected' if @sort == 'newest' %>>Sort: Newest</option>
+          <option value="oldest" <%= 'selected' if @sort == 'oldest' %>>Sort: Oldest</option>
+          <option value="priority" <%= 'selected' if @sort == 'priority' %>>Sort: Priority</option>
+          <option value="due_date" <%= 'selected' if @sort == 'due_date' %>>Sort: Due Date</option>
+          <option value="title" <%= 'selected' if @sort == 'title' %>>Sort: Title A-Z</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+        <a href="<%= web_issues_list_path %>" class="btn btn-ghost btn-sm">Reset</a>
+      <% end %>
+    </div>
+
+    <%= form_with url: web_bulk_issues_path, method: :post, local: true do %>
+      <div class="panel" style="margin-bottom:16px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <strong style="font-size:0.85rem">Bulk Action on Checked Issues:</strong>
+          <select name="bulk_action" required>
+            <option value="">Choose action...</option>
+            <option value="move">Move to Column</option>
+            <option value="priority">Change Priority</option>
+            <option value="sprint">Assign Sprint</option>
+            <option value="delete">Delete Selected</option>
+          </select>
+          <select name="target_column_id">
+            <option value="">Target Column...</option>
+            <% @columns.each do |col| %>
+              <option value="<%= col.id %>"><%= col.name %></option>
+            <% end %>
+          </select>
+          <select name="target_priority">
+            <option value="">Target Priority...</option>
+            <% Issue.priorities.keys.each do |prio| %>
+              <option value="<%= prio %>"><%= prio.capitalize %></option>
+            <% end %>
+          </select>
+          <select name="target_sprint_id">
+            <option value="">No Sprint / Backlog</option>
+            <% @sprints.each do |sp| %>
+              <option value="<%= sp.id %>"><%= sp.name %></option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-secondary btn-sm">Run Bulk Action</button>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:0;overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:36px">Sel</th>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Column</th>
+              <th>Priority</th>
+              <th>Sprint</th>
+              <th>Labels</th>
+              <th>Subtasks</th>
+              <th>Due Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @issues.each do |issue| %>
+              <tr>
+                <td><input type="checkbox" name="issue_ids[]" value="<%= issue.id %>" /></td>
+                <td class="muted">#<%= issue.id %></td>
+                <td>
+                  <a href="<%= web_issue_path(issue) %>" style="font-weight:600;color:var(--text);text-decoration:none"><%= issue.title %></a>
+                </td>
+                <td><span class="col-count"><%= issue.column.name %></span></td>
+                <td><span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span></td>
+                <td class="muted"><%= issue.sprint&.name || "—" %></td>
+                <td>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap">
+                    <% issue.labels.each do |lbl| %>
+                      <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.68rem;padding:2px 7px"><%= lbl.name %></span>
+                    <% end %>
+                  </div>
+                </td>
+                <td class="muted">
+                  <% if issue.subtasks.any? %>
+                    <%= issue.subtasks.count(&:completed?) %>/<%= issue.subtasks.size %>
+                  <% else %>
+                    —
+                  <% end %>
+                </td>
+                <td>
+                  <% if issue.due_date %>
+                    <span style="<%= 'color:var(--primary);font-weight:700' if issue.due_date < Time.current %>">
+                      <%= issue.due_date.strftime("%b %d, %Y") %>
+                    </span>
+                  <% else %>
+                    <span class="muted">—</span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+            <% if @issues.empty? %>
+              <tr><td colspan="9" class="muted" style="text-align:center;padding:24px">No issues match the current filters.</td></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
