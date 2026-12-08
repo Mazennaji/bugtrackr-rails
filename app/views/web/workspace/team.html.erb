@@ -1,0 +1,77 @@
+<header class="topbar">
+  <div class="topbar-left"><h2><%= current_team ? "#{current_team.name} — Team & Invitations" : "Team & Invitations" %></h2></div>
+</header>
+
+<section class="view-pane stack">
+  <div class="two-col">
+    <!-- Members List -->
+    <div class="panel stack">
+      <h3>Team Members (<%= @members.size %>)</h3>
+      <% @members.each do |m| %>
+        <div class="row-item">
+          <div>
+            <strong><%= m.user.name %></strong>
+            <small class="muted">(<%= m.user.email %>)</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <%= form_with url: web_update_member_role_path(m), method: :patch, local: true, style: "display:flex;gap:4px" do %>
+              <select name="role" style="padding:4px 6px;font-size:0.78rem">
+                <% TeamMember::ROLES.each do |r| %>
+                  <option value="<%= r %>" <%= "selected" if m.role == r %>><%= r %></option>
+                <% end %>
+              </select>
+              <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+            <% end %>
+            <% if current_team && m.user_id != current_team.owner_id %>
+              <%= form_with url: web_remove_member_path(m), method: :delete, local: true do %>
+                <button type="submit" class="btn btn-danger btn-sm">&times;</button>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <% if current_team %>
+        <h4 style="margin-top:8px">Add Existing User</h4>
+        <%= form_with url: web_invite_member_path, method: :post, local: true, class: "inline-form" do %>
+          <input type="email" name="email" placeholder="teammate@example.com" required />
+          <select name="role">
+            <option value="developer">developer</option>
+            <option value="manager">manager</option>
+            <option value="viewer">viewer</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Add</button>
+        <% end %>
+      <% end %>
+    </div>
+
+    <!-- Invitations -->
+    <div class="panel stack">
+      <h3>Invite Links / Tokens</h3>
+      <% if current_team %>
+        <%= form_with url: web_create_invitation_path, method: :post, local: true, class: "inline-form" do %>
+          <input type="email" name="email" placeholder="invitee@example.com" required />
+          <select name="role">
+            <option value="developer">developer</option>
+            <option value="manager">manager</option>
+            <option value="viewer">viewer</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Create Token</button>
+        <% end %>
+
+        <% @invitations.each do |inv| %>
+          <div class="row-item">
+            <span><strong><%= inv.email %></strong> (<%= inv.role %>)</span>
+            <code style="font-size:0.72rem;color:#93c5fd"><%= inv.token %></code>
+          </div>
+        <% end %>
+      <% end %>
+
+      <h4 style="margin-top:12px">Accept an Invitation Token</h4>
+      <%= form_with url: web_accept_invitation_path, method: :post, local: true, class: "inline-form" do %>
+        <input type="text" name="token" placeholder="Paste invite token..." required />
+        <button type="submit" class="btn btn-secondary btn-sm">Join Team</button>
+      <% end %>
+    </div>
+  </div>
+</section>
