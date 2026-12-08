@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left"><h2>Project Labels</h2></div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel">
+      <%= form_with url: web_labels_path, method: :post, local: true, class: "inline-form" do %>
+        <input type="text" name="name" placeholder="Label name (e.g. bug, urgent, ui)" required />
+        <input type="color" name="color" value="#ef4444" style="width:52px;padding:3px;height:38px" />
+        <button type="submit" class="btn btn-primary btn-sm">+ Create Label</button>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <% if @labels.any? %>
+        <% @labels.each do |label| %>
+          <div class="row-item">
+            <span class="color-pill" style="background:<%= label.color %>"><%= label.name %></span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <small class="muted"><%= label.color %></small>
+              <%= form_with url: web_destroy_label_path(label), method: :delete, local: true do %>
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No labels yet. Create your first color-coded label above.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="muted">Select or create a project first.</p>
+  <% end %>
+</section>
