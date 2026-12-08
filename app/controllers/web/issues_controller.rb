@@ -5,7 +5,14 @@ class Web::IssuesController < Web::BaseController
   def new
     @columns = current_project.columns
     @sprints = current_project.sprints.order(created_at: :desc)
-    @issue = Issue.new(priority: "medium")
+    @templates = current_project.issue_templates.order(:name)
+
+    template = params[:template_id].present? ? current_project.issue_templates.find_by(id: params[:template_id]) : nil
+    @issue = Issue.new(
+      title: template&.title_prefix,
+      description: template&.description_template,
+      priority: template&.default_priority || "medium"
+    )
   end
 
   def create
