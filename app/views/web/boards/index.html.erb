@@ -52,6 +52,13 @@
                     <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
                   <% end %>
                 </div>
+                <% if issue.labels.any? %>
+                  <div class="pill-row" style="margin-bottom:6px">
+                    <% issue.labels.each do |lbl| %>
+                      <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.68rem;padding:2px 7px"><%= lbl.name %></span>
+                    <% end %>
+                  </div>
+                <% end %>
                 <div class="pill-row" style="margin-top:4px">
                   <% if col_idx > 0 %>
                     <%= form_with url: move_web_issue_path(issue, column_id: @columns[col_idx - 1].id), method: :patch, local: true do %>
