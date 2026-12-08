@@ -63,6 +63,12 @@ Rails.application.routes.draw do
     get "status_report", to: "views#status_report"
     get "help", to: "views#help"
     get "changelog", to: "views#changelog"
+    get "triage", to: "views#triage"
+    patch "triage/:id/claim", to: "views#claim_issue", as: :claim_issue
+    get "workload", to: "views#workload"
+    get "deadlines", to: "views#deadlines"
+    patch "deadlines/:id/snooze", to: "views#snooze_issue", as: :snooze_issue
+    get "jump", to: "views#jump"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
