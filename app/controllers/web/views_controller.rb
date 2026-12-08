@@ -365,6 +365,49 @@ class Web::ViewsController < Web::BaseController
     end
   end
 
+  def matrix
+    return unless current_project
+
+    grouped = current_project.issues.includes(:column, :assignee).order(created_at: :desc).group_by(&:priority)
+    @quadrants = {
+      "critical" => grouped["critical"] || [],
+      "high" => grouped["high"] || [],
+      "medium" => grouped["medium"] || [],
+      "low" => grouped["low"] || []
+    }
+  end
+
+  def set_priority
+    return redirect_to web_matrix_path, alert: "Select a project first." unless current_project
+    return redirect_to web_matrix_path, alert: "Invalid priority." unless Issue.priorities.key?(params[:priority])
+
+    issue = current_project.issues.find(params[:id])
+    issue.update!(priority: params[:priority])
+    redirect_to web_matrix_path, notice: "Updated Issue ##{issue.id} priority to #{params[:priority]}."
+  end
+
+  def mentions
+    accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
+    email_handle = ActiveRecord::Base.sanitize_sql_like(current_user.email.split("@").first)
+    name_handle = ActiveRecord::Base.sanitize_sql_like(current_user.name.split.first.to_s)
+    @comments = Comment.joins(issue: :column)
+                       .where(columns: { project_id: accessible_project_ids })
+                       .where("comments.user_id = :uid OR comments.body ILIKE :eh OR comments.body ILIKE :nh",
+                              uid: current_user.id, eh: "%@#{email_handle}%", nh: "%@#{name_handle}%")
+                       .includes(:user, issue: { column: :project })
+                       .order(created_at: :desc)
+                       .limit(60)
+  end
+
+  def directory
+    return unless current_team
+
+    @memberships = current_team.team_members.includes(user: { avatar_attachment: :blob }).order(:role)
+    team_project_ids = current_team.projects.select(:id)
+    @issue_counts = Issue.joins(:column).where(columns: { project_id: team_project_ids }).group(:assignee_id).count
+    @worklog_minutes = Worklog.joins(issue: :column).where(columns: { project_id: team_project_ids }).group(:user_id).sum(:minutes)
+  end
+
   private
 
   def parse_month_param(raw)
