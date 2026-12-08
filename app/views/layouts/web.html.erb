@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BugTrackr | Ruby on Rails Kanban &amp; Issue Tracker</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
 </head>
 <body>
   <% if current_user %>
@@ -147,7 +147,13 @@
         <!-- Pinned Compact Footer -->
         <div class="sidebar-footer sidebar-footer-compact">
           <a href="<%= web_profile_path %>" class="user-chip" style="text-decoration:none" title="Open Profile">
-            <div class="avatar avatar-sm"><%= current_user.name.to_s[0]&.upcase || "U" %></div>
+            <div class="avatar avatar-sm">
+              <% if current_user.avatar.attached? %>
+                <%= image_tag current_user.avatar, alt: current_user.name, class: "avatar-img" %>
+              <% else %>
+                <%= current_user.name.to_s[0]&.upcase || "U" %>
+              <% end %>
+            </div>
             <div class="user-meta">
               <strong><%= current_user.name %></strong>
               <small><%= current_user.email %></small>
