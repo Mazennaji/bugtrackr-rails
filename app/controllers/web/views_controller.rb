@@ -292,6 +292,79 @@ class Web::ViewsController < Web::BaseController
 
   def changelog; end
 
+  def triage
+    return unless current_project
+
+    @columns = current_project.columns.order(:position)
+    @unassigned_issues = current_project.issues.where(assignee_id: nil).includes(:column, :labels).order(priority: :desc, created_at: :desc)
+  end
+
+  def claim_issue
+    return redirect_to web_triage_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    updates = { assignee_id: current_user.id }
+    updates[:priority] = params[:priority] if params[:priority].present? && Issue.priorities.key?(params[:priority])
+    issue.update!(updates)
+    issue.record_activity!(user: current_user, action: "assigned", metadata: { assignee: current_user.name })
+    redirect_to web_triage_path, notice: "Assigned Issue ##{issue.id} to you."
+  end
+
+  def workload
+    return unless current_team && current_project
+
+    @members = current_team.team_members.includes(:user).order(:role)
+    issues = current_project.issues.includes(:column)
+    @unassigned_count = issues.where(assignee_id: nil).count
+    @member_stats = @members.map do |tm|
+      assigned = issues.select { |i| i.assignee_id == tm.user_id }
+      {
+        user: tm.user,
+        role: tm.role,
+        total: assigned.size,
+        urgent: assigned.count { |i| i.priority.in?(%w[high critical]) },
+        overdue: assigned.count { |i| i.due_date.present? && i.due_date < Time.current }
+      }
+    end.sort_by { |s| -s[:total] }
+    @max_load = [ @member_stats.map { |s| s[:total] }.max.to_i, 1 ].max
+  end
+
+  def deadlines
+    return unless current_project
+
+    dated = current_project.issues.where.not(due_date: nil).includes(:column, :assignee).order(:due_date)
+    now = Time.current
+    @overdue = dated.select { |i| i.due_date < now }
+    @today = dated.select { |i| i.due_date >= now && i.due_date <= now.end_of_day }
+    @this_week = dated.select { |i| i.due_date > now.end_of_day && i.due_date <= 7.days.from_now }
+    @later = dated.select { |i| i.due_date > 7.days.from_now }
+  end
+
+  def snooze_issue
+    return redirect_to web_deadlines_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    days = params[:days].to_i.clamp(1, 30)
+    base_time = [ issue.due_date || Time.current, Time.current ].max
+    issue.update!(due_date: base_time + days.days)
+    redirect_to web_deadlines_path, notice: "Snoozed Issue ##{issue.id} due date by +#{days} days."
+  end
+
+  def jump
+    raw_id = params[:id].to_s.delete("#").strip
+    return redirect_back fallback_location: web_board_path, alert: "Enter a valid issue ID." unless raw_id.match?(/\A\d+\z/)
+
+    accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
+    issue = Issue.joins(:column).where(columns: { project_id: accessible_project_ids }).find_by(id: raw_id.to_i)
+    if issue
+      session[:team_id] = issue.column.project.team_id
+      session[:project_id] = issue.column.project_id
+      redirect_to web_issue_path(issue)
+    else
+      redirect_back fallback_location: web_board_path, alert: "Issue ##{raw_id} was not found in your teams."
+    end
+  end
+
   private
 
   def parse_month_param(raw)
