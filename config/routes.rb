@@ -31,6 +31,9 @@ Rails.application.routes.draw do
         delete "labels/:label_id", action: :remove_label, as: :remove_label
         post :attachments, action: :upload_attachment
         delete "attachments/:attachment_id", action: :destroy_attachment, as: :destroy_attachment
+        post :dependencies, action: :add_dependency, as: :add_dependency
+        delete "dependencies/:blocker_id", action: :remove_dependency, as: :remove_dependency
+        post "comments/:comment_id/reactions", action: :toggle_reaction, as: :toggle_reaction
       end
     end
 
