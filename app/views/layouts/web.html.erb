@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BugTrackr | Ruby on Rails Kanban &amp; Issue Tracker</title>
+  <%= csrf_meta_tags %>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css?v=9" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[triage workload deadlines matrix mentions directory activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -107,6 +108,8 @@
               <li><a href="<%= web_matrix_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'matrix' %>">Priority Matrix</a></li>
               <li><a href="<%= web_mentions_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'mentions' %>">Mentions</a></li>
               <li><a href="<%= web_directory_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'directory' %>">Member Directory</a></li>
+              <li><a href="<%= web_velocity_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'velocity' %>">Sprint Velocity</a></li>
+              <li><a href="<%= web_watchlist_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'watchlist' %>">Watchlist</a></li>
               <li><a href="<%= web_activity_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'activity' %>">Activity Feed</a></li>
               <li><a href="<%= web_analytics_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'analytics' %>">Analytics</a></li>
               <li><a href="<%= web_time_reports_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'time_reports' %>">Time Reports</a></li>
