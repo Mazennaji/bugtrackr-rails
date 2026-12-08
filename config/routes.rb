@@ -69,6 +69,10 @@ Rails.application.routes.draw do
     get "deadlines", to: "views#deadlines"
     patch "deadlines/:id/snooze", to: "views#snooze_issue", as: :snooze_issue
     get "jump", to: "views#jump"
+    get "matrix", to: "views#matrix"
+    patch "matrix/:id/priority", to: "views#set_priority", as: :matrix_priority
+    get "mentions", to: "views#mentions"
+    get "directory", to: "views#directory"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Mentions &amp; Discussions</h2>
+    <span class="status-pill online"><%= @comments.size %> messages</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_notifications_path %>" class="btn btn-secondary btn-sm">Notifications</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <div class="stack">
+      <% @comments.each do |c| %>
+        <a href="<%= web_issue_path(c.issue) %>" class="row-item" style="text-decoration:none;align-items:flex-start">
+          <div style="flex:1">
+            <div style="margin-bottom:4px">
+              <strong><%= c.user.name %></strong>
+              <span class="muted">commented on</span>
+              <strong style="color:var(--link-accent)">#<%= c.issue.id %> <%= c.issue.title %></strong>
+              <span class="muted">in <%= c.issue.column.project.name %></span>
+            </div>
+            <p class="muted"><%= truncate(c.body, length: 180) %></p>
+          </div>
+          <span class="muted" style="white-space:nowrap"><%= c.created_at.strftime("%b %d, %H:%M") %></span>
+        </a>
+      <% end %>
+      <% if @comments.empty? %>
+        <p class="muted">No mentions or discussions yet. Comment on an issue or mention a teammate with @name.</p>
+      <% end %>
+    </div>
+  </div>
+</section>
