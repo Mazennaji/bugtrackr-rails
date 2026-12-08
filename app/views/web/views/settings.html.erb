@@ -1,0 +1,60 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project &amp; Team Settings</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= root_path %>" class="btn btn-secondary btn-sm">Back to Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="two-col">
+    <div class="panel stack">
+      <h3>Project Settings</h3>
+      <% if current_project %>
+        <%= form_with url: web_update_project_settings_path, method: :patch, local: true, class: "auth-form" do %>
+          <label>Project Name
+            <input type="text" name="name" value="<%= current_project.name %>" required />
+          </label>
+          <label>Description
+            <textarea name="description" rows="3" placeholder="Project overview..."><%= current_project.description %></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">Save Project</button>
+        <% end %>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px" class="stack">
+          <strong style="font-size:0.88rem">Export &amp; Backup</strong>
+          <div class="pill-row" style="margin-top:0">
+            <a href="<%= web_export_csv_path %>" class="btn btn-secondary btn-sm">Export Issues CSV</a>
+            <a href="<%= web_export_json_path %>" class="btn btn-secondary btn-sm">Download Full JSON Backup</a>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px" class="stack">
+          <strong style="font-size:0.88rem;color:var(--primary)">Danger Zone</strong>
+          <p class="muted">Permanently deletes this project, all its columns, and all its issues.</p>
+          <%= form_with url: web_destroy_project_path, method: :delete, local: true do %>
+            <button type="submit" class="btn btn-danger btn-sm">Delete Project "<%= current_project.name %>"</button>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="muted">No project selected.</p>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3>Team Settings</h3>
+      <% if current_team %>
+        <p class="muted">Slug: <code><%= current_team.slug %></code> · Your Role: <strong><%= @team_member&.role || "member" %></strong></p>
+        <%= form_with url: web_update_team_settings_path, method: :patch, local: true, class: "auth-form" do %>
+          <label>Team Name
+            <input type="text" name="name" value="<%= current_team.name %>" required />
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">Rename Team</button>
+        <% end %>
+      <% else %>
+        <p class="muted">No team selected.</p>
+      <% end %>
+    </div>
+  </div>
+</section>
