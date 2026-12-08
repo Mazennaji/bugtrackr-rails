@@ -1,0 +1,105 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Time Tracking Reports</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_export_timesheet_csv_path %>" class="btn btn-primary btn-sm">Export Timesheet CSV</a>
+    <% end %>
+    <a href="<%= root_path %>" class="btn btn-secondary btn-sm">Back to Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Total Hours Logged</small>
+        <strong><%= (@total_minutes / 60.0).round(2) %>h</strong>
+      </div>
+      <div class="stat-card">
+        <small>Total Minutes</small>
+        <strong><%= @total_minutes %>m</strong>
+      </div>
+      <div class="stat-card">
+        <small>Worklog Entries</small>
+        <strong><%= @worklogs.size %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Contributors</small>
+        <strong><%= @by_user.size %></strong>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><h3>Hours by Team Member</h3></div>
+        <div class="stack">
+          <% @by_user.each do |user, mins| %>
+            <div class="row-item">
+              <div>
+                <strong><%= user.name %></strong>
+                <div class="muted"><%= user.email %></div>
+              </div>
+              <strong><%= (mins / 60.0).round(2) %>h (<%= mins %>m)</strong>
+            </div>
+          <% end %>
+          <% if @by_user.empty? %>
+            <p class="muted">No time logged yet. Open any issue to log work.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3>Hours by Issue</h3></div>
+        <div class="stack">
+          <% @by_issue.each do |issue, mins| %>
+            <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+              <div>
+                <strong>#<%= issue.id %> <%= issue.title %></strong>
+                <div class="muted"><%= issue.column.name %></div>
+              </div>
+              <strong><%= (mins / 60.0).round(2) %>h</strong>
+            </a>
+          <% end %>
+          <% if @by_issue.empty? %>
+            <p class="muted">No issues have time logged yet.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:0;overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Logged At</th>
+            <th>Member</th>
+            <th>Issue</th>
+            <th>Duration</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @worklogs.each do |w| %>
+            <tr>
+              <td class="muted"><%= w.logged_at&.strftime("%b %d, %Y %H:%M") %></td>
+              <td><strong><%= w.user.name %></strong></td>
+              <td><a href="<%= web_issue_path(w.issue) %>" style="color:var(--link-accent);font-weight:600">#<%= w.issue.id %> <%= w.issue.title %></a></td>
+              <td><strong><%= w.minutes %>m</strong> (<%= (w.minutes / 60.0).round(2) %>h)</td>
+              <td class="muted"><%= w.note.presence || "—" %></td>
+            </tr>
+          <% end %>
+          <% if @worklogs.empty? %>
+            <tr><td colspan="5" class="muted" style="text-align:center;padding:24px">No worklogs recorded in this project.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
