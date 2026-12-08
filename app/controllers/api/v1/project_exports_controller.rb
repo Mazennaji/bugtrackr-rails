@@ -1,5 +1,3 @@
-require "csv"
-
 class Api::V1::ProjectExportsController < ApplicationController
   before_action :set_project
 
@@ -40,16 +38,14 @@ class Api::V1::ProjectExportsController < ApplicationController
 
   def build_csv(issues)
     headers = %w[id title description column priority assignee sprint labels due_date logged_minutes created_at]
-
-    CSV.generate(headers: true) do |csv|
-      csv << headers
-      issues.each do |issue|
-        row = export_row(issue)
-        csv << headers.map do |key|
-          val = row[key.to_sym]
-          val.is_a?(Array) ? val.join("|") : val
-        end
+    rows = issues.map do |issue|
+      row = export_row(issue)
+      headers.map do |key|
+        val = row[key.to_sym]
+        val.is_a?(Array) ? val.join("|") : val
       end
     end
+
+    CsvBuilder.generate(headers: headers, rows: rows)
   end
 end
