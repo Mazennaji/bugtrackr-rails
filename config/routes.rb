@@ -138,6 +138,8 @@ Rails.application.routes.draw do
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
     post "labels", to: "workspace#create_label"
+    post "labels/seed_defaults", to: "workspace#seed_default_labels", as: :seed_labels
+    patch "labels/:id", to: "workspace#update_label", as: :update_label
     delete "labels/:id", to: "workspace#destroy_label", as: :destroy_label
     get "notifications", to: "workspace#notifications"
     patch "notifications/:id/read", to: "workspace#mark_notification_read", as: :mark_notification_read
