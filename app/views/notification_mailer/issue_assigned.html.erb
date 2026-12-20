@@ -1,50 +1,50 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <style>
-      body { font-family: Arial, sans-serif; color: #333; }
-      .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-      .header { background: #1a1a2e; color: white; padding: 20px; border-radius: 8px 8px 0 0; }
-      .body { background: #f9f9f9; padding: 20px; border-radius: 0 0 8px 8px; }
-      .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-      .high { background: #ffe0e0; color: #cc0000; }
-      .medium { background: #fff3cd; color: #856404; }
-      .low { background: #d4edda; color: #155724; }
-      .btn { display: inline-block; padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; margin-top: 15px; }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <div class="header">
-        <h2>BugTrackr</h2>
-        <p>You have been assigned to an issue</p>
-      </div>
-      <div class="body">
-        <p>Hi <strong><%= @user.name %></strong>,</p>
-        <p>You have been assigned to the following issue in <strong><%= @team.name %></strong>:</p>
+<%
+  prio = @issue.priority.to_s
+  badge_bg, badge_fg = case prio
+                       when "critical" then [ "#fee2e2", "#991b1b" ]
+                       when "high" then [ "#ffedd5", "#9a3412" ]
+                       when "medium" then [ "#fef3c7", "#92400e" ]
+                       else [ "#dcfce7", "#166534" ]
+                       end
+%>
+<p style="margin:0 0 14px 0;color:#1e293b;">Hi <strong><%= @user.name %></strong>,</p>
 
-        <h3><%= @issue.title %></h3>
+<p style="margin:0 0 18px 0;color:#475569;">
+  You have been assigned to an issue in <strong><%= @team.name %></strong> (<%= @project.name %>):
+</p>
 
-        <p>
-          <span class="badge <%= @issue.priority %>">
-            <%= @issue.priority&.upcase %>
-          </span>
-        </p>
+<div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #ef4444;border-radius:10px;padding:18px;margin:0 0 20px 0;">
+  <div style="margin-bottom:8px;">
+    <span style="display:inline-block;padding:3px 10px;border-radius:999px;background-color:<%= badge_bg %>;color:<%= badge_fg %>;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">
+      <%= prio.presence || "medium" %>
+    </span>
+    <span style="color:#64748b;font-size:12px;margin-left:8px;">Stage: <strong><%= @issue.column.name %></strong></span>
+  </div>
 
-        <% if @issue.description.present? %>
-          <p><%= @issue.description %></p>
-        <% end %>
+  <h2 style="margin:0 0 10px 0;color:#0f172a;font-size:18px;line-height:1.4;">
+    #<%= @issue.id %> <%= @issue.title %>
+  </h2>
 
-        <% if @issue.due_date.present? %>
-          <p><strong>Due:</strong> <%= @issue.due_date.strftime("%B %d, %Y") %></p>
-        <% end %>
+  <% if @issue.description.present? %>
+    <p style="margin:0 0 12px 0;color:#334155;font-size:14px;line-height:1.55;">
+      <%= truncate(@issue.description, length: 280) %>
+    </p>
+  <% end %>
 
-        <p>Project: <strong><%= @project.name %></strong></p>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;color:#64748b;">
+    <tr>
+      <td style="padding-right:16px;"><strong>Project:</strong> <%= @project.name %></td>
+      <% if @issue.due_date.present? %>
+        <td><strong>Due:</strong> <%= @issue.due_date.strftime("%b %d, %Y %H:%M") %></td>
+      <% end %>
+    </tr>
+  </table>
+</div>
 
-        <p style="margin-top: 20px; color: #999; font-size: 12px;">
-          You are receiving this email because you were assigned to this issue on BugTrackr.
-        </p>
-      </div>
-    </div>
-  </body>
-</html>
+<% if @cta_url.present? %>
+  <div style="margin:22px 0 8px 0;">
+    <a href="<%= @cta_url %>" style="display:inline-block;padding:11px 22px;background-color:#ef4444;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Open Issue #<%= @issue.id %> &rarr;
+    </a>
+  </div>
+<% end %>
