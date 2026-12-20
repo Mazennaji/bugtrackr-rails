@@ -138,6 +138,40 @@ class Web::WorkspaceController < Web::BaseController
     redirect_to web_templates_path, notice: "Template deleted."
   end
 
+  def update_template
+    return redirect_to web_templates_path, alert: "Select a project first." unless current_project
+
+    tpl = current_project.issue_templates.find(params[:id])
+    tpl.update!(
+      name: params[:name],
+      title_prefix: params[:title_prefix],
+      description_template: params[:description_template],
+      default_priority: params[:default_priority].presence || "medium"
+    )
+    redirect_to web_templates_path, notice: "Updated template '#{tpl.name}'."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_templates_path, alert: e.message
+  end
+
+  def seed_default_templates
+    return redirect_to web_templates_path, alert: "Select a project first." unless current_project
+
+    presets = [
+      { name: "Bug Report", title_prefix: "[BUG] ", default_priority: "high", description_template: "## Steps to Reproduce\n1. \n2. \n\n## Expected vs Actual\n- Expected: \n- Actual: " },
+      { name: "Feature Request", title_prefix: "[FEAT] ", default_priority: "medium", description_template: "## Problem Statement\n\n## Acceptance Criteria\n- [ ] " },
+      { name: "Security Incident", title_prefix: "[SEC] ", default_priority: "critical", description_template: "## Affected Surface\n\n## Mitigation Plan\n" },
+      { name: "Performance Regression", title_prefix: "[PERF] ", default_priority: "high", description_template: "## Endpoint or View\n\n## Measured Latency / Bottleneck\n" }
+    ]
+    added = 0
+    presets.each do |preset|
+      next if current_project.issue_templates.where("LOWER(name) = ?", preset[:name].downcase).exists?
+
+      current_project.issue_templates.create!(preset)
+      added += 1
+    end
+    redirect_to web_templates_path, notice: added.positive? ? "Added #{added} starter template(s)!" : "All starter templates already exist."
+  end
+
   def create_saved_filter
     return redirect_to root_path, alert: "Select a project first." unless current_project
 
