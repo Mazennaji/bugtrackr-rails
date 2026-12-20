@@ -1,0 +1,83 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Member Spotlight: <%= @member.name %></h2>
+    <span class="status-pill online"><%= @membership.role.capitalize %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_directory_path %>" class="btn btn-secondary btn-sm">Team Directory</a>
+    <a href="<%= web_leaderboard_path %>" class="btn btn-primary btn-sm">Leaderboard</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel profile-hero">
+    <div class="profile-hero-left">
+      <div class="avatar avatar-xl">
+        <% if @member.avatar.attached? %>
+          <%= image_tag @member.avatar, alt: @member.name, class: "avatar-img" %>
+        <% else %>
+          <%= @member.name.to_s[0]&.upcase || "U" %>
+        <% end %>
+      </div>
+      <div>
+        <h2 style="font-size:1.4rem;margin-bottom:4px"><%= @member.name %></h2>
+        <p class="muted"><%= @member.email %> · Role in <%= current_team.name %>: <strong><%= @membership.role %></strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><small>Assigned Issues</small><strong><%= @assigned_issues.size %></strong></div>
+    <div class="stat-card"><small>Hours Logged (30d)</small><strong><%= (@minutes_30d / 60.0).round(1) %>h</strong></div>
+    <div class="stat-card"><small>Recent Comments</small><strong><%= @recent_comments.size %></strong></div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel stack">
+      <div class="panel-header">
+        <h3>Assigned Team Issues</h3>
+        <span class="col-count"><%= @assigned_issues.size %></span>
+      </div>
+      <% @assigned_issues.each do |issue| %>
+        <a href="<%= web_jump_path(id: issue.id) %>" class="row-item" style="text-decoration:none">
+          <div>
+            <strong>#<%= issue.id %> <%= issue.title %></strong>
+            <div class="muted"><%= issue.column.project.name %> / <%= issue.column.name %></div>
+          </div>
+          <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+        </a>
+      <% end %>
+      <% if @assigned_issues.empty? %>
+        <p class="muted">No issues assigned to <%= @member.name %> right now.</p>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <div class="panel-header">
+        <h3>Recent Comments &amp; Worklogs</h3>
+        <span class="col-count"><%= @recent_comments.size + @recent_worklogs.size %></span>
+      </div>
+      <% @recent_worklogs.first(6).each do |w| %>
+        <a href="<%= web_jump_path(id: w.issue_id) %>" class="row-item" style="text-decoration:none">
+          <div>
+            <strong>Logged <%= w.minutes %>m</strong> on #<%= w.issue_id %> <%= truncate(w.issue.title, length: 32) %>
+            <div class="muted"><%= w.note.presence || "Work entry" %></div>
+          </div>
+          <span class="muted"><%= w.logged_at&.strftime("%b %d") %></span>
+        </a>
+      <% end %>
+      <% @recent_comments.first(6).each do |c| %>
+        <a href="<%= web_jump_path(id: c.issue_id) %>" class="row-item" style="text-decoration:none">
+          <div>
+            <strong>Commented</strong> on #<%= c.issue_id %> <%= truncate(c.issue.title, length: 32) %>
+            <div class="muted"><%= truncate(c.body, length: 80) %></div>
+          </div>
+          <span class="muted"><%= c.created_at.strftime("%b %d") %></span>
+        </a>
+      <% end %>
+      <% if @recent_comments.empty? && @recent_worklogs.empty? %>
+        <p class="muted">No recent comments or worklogs recorded yet.</p>
+      <% end %>
+    </div>
+  </div>
+</section>

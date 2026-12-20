@@ -416,6 +416,66 @@ class Web::WorkflowsController < Web::BaseController
     redirect_to web_issue_path(primary), notice: "Merged Issue ##{secondary.id} into ##{primary.id}!"
   end
 
+  def critical_path
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    deps = IssueDependency.joins(issue: :column)
+                          .where(columns: { project_id: current_project.id })
+                          .includes(issue: :column, blocker: [ :column, :assignee ])
+                          .to_a
+
+    downstream_map = Hash.new { |h, k| h[k] = [] }
+    issue_lookup = {}
+    deps.each do |d|
+      downstream_map[d.blocker_id] << d.issue_id
+      issue_lookup[d.blocker_id] = d.blocker
+      issue_lookup[d.issue_id] = d.issue
+    end
+
+    @critical_nodes = downstream_map.keys.map do |blocker_id|
+      blocker = issue_lookup[blocker_id]
+      visited = Set.new
+      queue = downstream_map[blocker_id].dup
+      while (curr = queue.shift)
+        next if visited.include?(curr)
+
+        visited.add(curr)
+        queue.concat(downstream_map[curr])
+      end
+      direct = downstream_map[blocker_id].uniq.filter_map { |id| issue_lookup[id] }
+      resolved = done_col_id && blocker.column_id == done_col_id
+      { blocker: blocker, direct: direct, transitive_count: visited.size, resolved: resolved }
+    end.sort_by { |n| [ n[:resolved] ? 1 : 0, -n[:transitive_count], -n[:direct].size ] }
+  end
+
+  def member_spotlight
+    return redirect_to web_directory_path, alert: "Select a team first." unless current_team
+
+    @membership = current_team.team_members.includes(user: { avatar_attachment: :blob }).find_by!(user_id: params[:id])
+    @member = @membership.user
+    team_project_ids = current_team.projects.select(:id)
+
+    @assigned_issues = Issue.joins(:column)
+                            .where(columns: { project_id: team_project_ids }, assignee_id: @member.id)
+                            .includes(column: :project)
+                            .by_severity
+    @recent_comments = Comment.joins(issue: :column)
+                              .where(columns: { project_id: team_project_ids }, user_id: @member.id)
+                              .includes(issue: { column: :project })
+                              .order(created_at: :desc)
+                              .limit(15)
+    @recent_worklogs = Worklog.joins(issue: :column)
+                              .where(columns: { project_id: team_project_ids }, user_id: @member.id)
+                              .includes(:issue)
+                              .recent
+                              .limit(15)
+    @minutes_30d = Worklog.joins(issue: :column)
+                          .where(columns: { project_id: team_project_ids }, user_id: @member.id, logged_at: 30.days.ago..Time.current)
+                          .sum(:minutes)
+  end
+
   private
 
   def build_retro_markdown(sprint, shipped, carried, mins)

@@ -43,7 +43,7 @@
                     <% end %>
                   </div>
                   <div class="user-meta">
-                    <strong><%= r[:user].name %></strong>
+                    <a href="<%= web_member_spotlight_path(r[:user]) %>" style="font-weight:700;text-decoration:none"><%= r[:user].name %></a>
                     <small><%= r[:role].capitalize %></small>
                   </div>
                 </div>
