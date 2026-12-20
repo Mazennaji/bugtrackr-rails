@@ -151,7 +151,7 @@ class Web::WorkflowsController < Web::BaseController
     base = Subtask.joins(issue: :column)
                   .where(columns: { project_id: current_project.id })
                   .includes(issue: :column)
-                  .order(created_at: :desc)
+                  .reorder(created_at: :desc)
 
     @total_subtasks = base.count
     @done_subtasks = base.where(completed: true).count
