@@ -37,6 +37,9 @@ class Issue < ApplicationRecord
   validate :sprint_belongs_to_project
 
   default_scope { order(:created_at) }
+  scope :by_severity, -> {
+    reorder(Arel.sql("CASE issues.priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END, issues.created_at DESC"))
+  }
 
   def self.ransackable_attributes(auth_object = nil)
     %w[title description priority assignee_id column_id sprint_id due_date created_at]
