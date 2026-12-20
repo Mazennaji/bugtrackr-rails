@@ -264,6 +264,34 @@ class Web::ViewsController < Web::BaseController
     redirect_to root_path, notice: "Project '#{name}' deleted."
   end
 
+  def clone_project
+    return redirect_to web_settings_path, alert: "Select a project first." unless current_project
+
+    new_name = params[:name].to_s.strip.presence || "#{current_project.name} (Copy)"
+    cloned = ActiveRecord::Base.transaction do
+      proj = current_team.projects.create!(name: new_name, description: current_project.description)
+      current_project.columns.order(:position).each do |col|
+        proj.columns.create!(name: col.name, position: col.position)
+      end
+      current_project.labels.each do |lbl|
+        proj.labels.create!(name: lbl.name, color: lbl.color)
+      end
+      current_project.issue_templates.each do |tpl|
+        proj.issue_templates.create!(
+          name: tpl.name,
+          title_prefix: tpl.title_prefix,
+          description_template: tpl.description_template,
+          default_priority: tpl.default_priority
+        )
+      end
+      proj
+    end
+    session[:project_id] = cloned.id
+    redirect_to web_board_path, notice: "Cloned structure into new project '#{cloned.name}'!"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_settings_path, alert: e.message
+  end
+
   def update_team_settings
     return redirect_to web_settings_path, alert: "Select a team first." unless current_team
 
