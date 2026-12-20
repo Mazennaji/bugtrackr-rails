@@ -1,15 +1,13 @@
 Hi <%= @user.name %>,
 
-You have been assigned to the following issue in <%= @team.name %>:
+You have been assigned to an issue in <%= @team.name %> (<%= @project.name %>):
 
-Title: <%= @issue.title %>
-Priority: <%= @issue.priority&.upcase %>
-<% if @issue.description.present? %>
-Description: <%= @issue.description %>
+Issue: #<%= @issue.id %> <%= @issue.title %>
+Stage: <%= @issue.column.name %>
+Priority: <%= @issue.priority.to_s.upcase %>
+<% if @issue.due_date.present? %>Due Date: <%= @issue.due_date.strftime("%b %d, %Y %H:%M") %>
+<% end %><% if @issue.description.present? %>
+Description:
+<%= @issue.description %>
 <% end %>
-<% if @issue.due_date.present? %>
-Due: <%= @issue.due_date.strftime("%B %d, %Y") %>
-<% end %>
-Project: <%= @project.name %>
-
-You are receiving this email because you were assigned to this issue on BugTrackr.
+Open issue: <%= @cta_url %>
