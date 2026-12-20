@@ -6,6 +6,8 @@ class Web::IssuesController < Web::BaseController
     @columns = current_project.columns
     @sprints = current_project.sprints.order(created_at: :desc)
     @templates = current_project.issue_templates.order(:name)
+    @team_users = current_team ? current_team.users.order(:name) : []
+    @labels = current_project.labels.order(:name)
 
     template = params[:template_id].present? ? current_project.issue_templates.find_by(id: params[:template_id]) : nil
     @issue = Issue.new(
@@ -17,13 +19,33 @@ class Web::IssuesController < Web::BaseController
 
   def create
     column = current_project.columns.find(params[:column_id])
-    issue = column.issues.create!(issue_params)
+    attrs = issue_params.to_h
+    if params[:assignee_id].present? && current_team
+      member_user = current_team.users.find_by(id: params[:assignee_id])
+      attrs[:assignee_id] = member_user.id if member_user
+    end
+
+    issue = column.issues.create!(attrs)
+
+    if params[:label_ids].is_a?(Array)
+      valid_labels = current_project.labels.where(id: params[:label_ids])
+      issue.labels = valid_labels if valid_labels.any?
+    end
+
+    subtask_titles = params[:subtask_lines].to_s.lines.map(&:strip).reject(&:blank?)
+    subtask_titles.each_with_index do |st_title, idx|
+      issue.subtasks.create!(title: st_title, position: idx + 1)
+    end
+
     issue.record_activity!(user: current_user, action: "created", metadata: { column: column.name })
-    redirect_to root_path, notice: "Issue ##{issue.id} '#{issue.title}' created!"
+    redirect_to web_issue_path(issue), notice: "Issue ##{issue.id} '#{issue.title}' created!"
   rescue ActiveRecord::RecordInvalid => e
     flash.now[:alert] = e.message
     @columns = current_project.columns
     @sprints = current_project.sprints.order(created_at: :desc)
+    @templates = current_project.issue_templates.order(:name)
+    @team_users = current_team ? current_team.users.order(:name) : []
+    @labels = current_project.labels.order(:name)
     @issue = Issue.new(issue_params)
     render :new, status: :unprocessable_entity
   end

@@ -1,14 +1,15 @@
 <header class="topbar">
   <div class="topbar-left">
-    <h2>Create New Issue — <%= current_project.name %></h2>
+    <h2>Create New Issue in <%= current_project.name %></h2>
   </div>
   <div class="topbar-actions">
-    <a href="<%= root_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">&larr; Back to Board</a>
+    <a href="<%= web_templates_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Manage Templates</a>
+    <a href="<%= web_board_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">&larr; Back to Board</a>
   </div>
 </header>
 
 <section class="view-pane">
-  <div class="panel" style="max-width:640px;margin:0 auto">
+  <div class="panel" style="max-width:700px;margin:0 auto">
     <% if @templates&.any? %>
       <div style="margin-bottom:14px">
         <small class="muted">Apply template:</small>
@@ -47,21 +48,48 @@
       </div>
 
       <div class="two-col">
+        <label>Assignee (optional)
+          <select name="assignee_id">
+            <option value="">Unassigned</option>
+            <% (@team_users || []).each do |u| %>
+              <option value="<%= u.id %>"><%= u.name %> (<%= u.email %>)</option>
+            <% end %>
+          </select>
+        </label>
+
         <label>Due Date
           <input type="datetime-local" name="due_date" />
         </label>
-
-        <% if @sprints.any? %>
-          <label>Sprint (optional)
-            <select name="sprint_id">
-              <option value="">None</option>
-              <% @sprints.each do |sp| %>
-                <option value="<%= sp.id %>"><%= sp.name %> (<%= sp.status %>)</option>
-              <% end %>
-            </select>
-          </label>
-        <% end %>
       </div>
+
+      <% if @sprints.any? %>
+        <label>Sprint (optional)
+          <select name="sprint_id">
+            <option value="">Backlog (No sprint)</option>
+            <% @sprints.each do |sp| %>
+              <option value="<%= sp.id %>"><%= sp.name %> (<%= sp.status %>)</option>
+            <% end %>
+          </select>
+        </label>
+      <% end %>
+
+      <% if @labels&.any? %>
+        <div>
+          <span style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px">Labels (optional)</span>
+          <div class="pill-row" style="gap:8px;flex-wrap:wrap">
+            <% @labels.each do |lbl| %>
+              <label style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);cursor:pointer;margin:0">
+                <input type="checkbox" name="label_ids[]" value="<%= lbl.id %>" style="width:auto;margin:0" />
+                <span class="color-pill" style="background:<%= lbl.color %>;padding:2px 8px;font-size:0.75rem"><%= lbl.name %></span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <label>Initial Subtasks (optional, one item per line)
+        <textarea name="subtask_lines" rows="3" placeholder="Add unit tests&#10;Verify mobile layout&#10;Update documentation"></textarea>
+      </label>
 
       <button type="submit" class="btn btn-primary">Create Issue</button>
     <% end %>

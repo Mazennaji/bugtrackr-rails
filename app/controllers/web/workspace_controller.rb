@@ -25,7 +25,7 @@ class Web::WorkspaceController < Web::BaseController
   end
 
   def labels
-    @labels = current_project ? current_project.labels.order(:name) : []
+    @labels = current_project ? current_project.labels.includes(:issues).order(:name) : []
   end
 
   def create_label
@@ -35,6 +35,42 @@ class Web::WorkspaceController < Web::BaseController
     redirect_to web_labels_path, notice: "Label created."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to web_labels_path, alert: e.message
+  end
+
+  def update_label
+    return redirect_to web_labels_path, alert: "Select a project first." unless current_project
+
+    label = current_project.labels.find(params[:id])
+    label.update!(name: params[:name], color: params[:color].presence || label.color)
+    redirect_to web_labels_path, notice: "Updated label '#{label.name}'."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_labels_path, alert: e.message
+  end
+
+  def seed_default_labels
+    return redirect_to web_labels_path, alert: "Select a project first." unless current_project
+
+    defaults = [
+      [ "Bug", "#ef4444" ],
+      [ "Feature", "#3b82f6" ],
+      [ "Urgent", "#f97316" ],
+      [ "Security", "#a855f7" ],
+      [ "UI/UX", "#ec4899" ],
+      [ "Backend", "#14b8a6" ],
+      [ "Performance", "#eab308" ],
+      [ "Docs", "#64748b" ]
+    ]
+
+    added = 0
+    defaults.each do |name, color|
+      next if current_project.labels.exists?([ "LOWER(name) = ?", name.downcase ])
+
+      current_project.labels.create!(name: name, color: color)
+      added += 1
+    end
+
+    msg = added.positive? ? "Seeded #{added} standard labels." : "All standard labels already exist in this project."
+    redirect_to web_labels_path, notice: msg
   end
 
   def destroy_label

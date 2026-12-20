@@ -1,5 +1,18 @@
 <header class="topbar">
-  <div class="topbar-left"><h2>Project Labels</h2></div>
+  <div class="topbar-left">
+    <h2>Labels Studio</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @labels.size %> labels</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <%= form_with url: web_seed_labels_path, method: :post, local: true do %>
+        <button type="submit" class="btn btn-secondary btn-sm">+ Seed 8 Standard Labels</button>
+      <% end %>
+    <% end %>
+    <a href="<%= web_label_insights_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Label Analytics</a>
+  </div>
 </header>
 
 <section class="view-pane stack">
@@ -15,18 +28,33 @@
     <div class="panel stack">
       <% if @labels.any? %>
         <% @labels.each do |label| %>
-          <div class="row-item">
-            <span class="color-pill" style="background:<%= label.color %>"><%= label.name %></span>
-            <div style="display:flex;align-items:center;gap:10px">
-              <small class="muted"><%= label.color %></small>
-              <%= form_with url: web_destroy_label_path(label), method: :delete, local: true do %>
-                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-              <% end %>
+          <div class="stack" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="color-pill" style="background:<%= label.color %>"><%= label.name %></span>
+                <span class="col-count"><%= label.issues.size %> issues</span>
+                <small class="muted"><%= label.color %></small>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <a href="<%= web_board_path(label_id: label.id) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Filter Board &rarr;</a>
+                <%= form_with url: web_destroy_label_path(label), method: :delete, local: true do %>
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                <% end %>
+              </div>
             </div>
+
+            <details style="margin-top:4px">
+              <summary style="cursor:pointer;font-size:0.82rem;color:var(--text-muted)">Edit name or color</summary>
+              <%= form_with url: web_update_label_path(label), method: :patch, local: true, class: "inline-form", style: "margin-top:8px" do %>
+                <input type="text" name="name" value="<%= label.name %>" required />
+                <input type="color" name="color" value="<%= label.color %>" style="width:52px;padding:3px;height:38px" />
+                <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+              <% end %>
+            </details>
           </div>
         <% end %>
       <% else %>
-        <p class="muted">No labels yet. Create your first color-coded label above.</p>
+        <p class="muted">No labels yet. Create your first color-coded label above or click "+ Seed 8 Standard Labels".</p>
       <% end %>
     </div>
   <% else %>
