@@ -115,6 +115,8 @@ Rails.application.routes.draw do
     get "sla", to: "workflows#sla"
     get "checklists", to: "workflows#checklists"
     patch "checklists/:id/toggle", to: "workflows#toggle_checklist_item", as: :toggle_checklist_item
+    get "heatmap", to: "workflows#heatmap"
+    get "bottlenecks", to: "workflows#bottlenecks"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
