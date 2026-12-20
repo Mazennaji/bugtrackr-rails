@@ -6,11 +6,19 @@ class Web::BoardsController < Web::BaseController
     @priority_filter = params[:priority].to_s.strip
     @label_filter = params[:label_id].to_s.strip
     @sprint_filter = params[:sprint_id].to_s.strip
+    @assignee_filter = params[:assignee_id].to_s.strip
     @sort_by = params[:sort].to_s.strip
+    @compact_cards = session[:board_density] == "compact"
     @labels = current_project.labels.order(:name)
     @sprints = current_project.sprints.order(created_at: :desc)
+    @team_users = current_team ? current_team.users.order(:name) : []
     @saved_filters = current_project.saved_filters.visible_to(current_user).order(:name)
-    @columns = current_project.columns.order(:position).includes(issues: [ :labels, :subtasks ])
+    @columns = current_project.columns.order(:position).includes(issues: [ :assignee, :labels, :subtasks ])
+  end
+
+  def toggle_density
+    session[:board_density] = session[:board_density] == "compact" ? "comfortable" : "compact"
+    redirect_back fallback_location: web_board_path
   end
 
   def quick_setup
