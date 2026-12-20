@@ -212,7 +212,106 @@ class Web::InsightsController < Web::BaseController
     redirect_to web_import_path, alert: e.message
   end
 
+  def portfolio
+    return unless current_team
+
+    @project_cards = current_team.projects.includes(:columns, :sprints, :issues).order(:name).map do |proj|
+      cols = proj.columns.sort_by(&:position)
+      done_col_id = cols.size > 1 ? cols.last.id : nil
+      issues = proj.issues.to_a
+      total = issues.size
+      done = done_col_id ? issues.count { |i| i.column_id == done_col_id } : 0
+      overdue = issues.count { |i| i.due_date.present? && i.due_date < Time.current && i.column_id != done_col_id }
+      critical = issues.count { |i| i.priority == "critical" && i.column_id != done_col_id }
+      active_sprint = proj.sprints.find { |s| s.status == "active" }
+      pct = total.positive? ? ((done.to_f / total) * 100).round : 0
+      { project: proj, total: total, done: done, open: total - done, overdue: overdue, critical: critical, pct: pct, active_sprint: active_sprint }
+    end
+  end
+
+  def throughput
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    issues = current_project.issues.to_a
+    done_issues = done_col_id ? issues.select { |i| i.column_id == done_col_id } : []
+
+    @weeks = (0..7).to_a.reverse.map do |weeks_ago|
+      start_at = weeks_ago.weeks.ago.beginning_of_week
+      end_at = weeks_ago.weeks.ago.end_of_week
+      created_cnt = issues.count { |i| i.created_at >= start_at && i.created_at <= end_at }
+      completed_cnt = done_issues.count { |i| i.updated_at >= start_at && i.updated_at <= end_at }
+      { label: start_at.strftime("%b %d"), created: created_cnt, completed: completed_cnt, delta: created_cnt - completed_cnt }
+    end
+    @max_bar = [ @weeks.flat_map { |w| [ w[:created], w[:completed] ] }.max.to_i, 1 ].max
+
+    cycle_hours = done_issues.map { |i| [ (i.updated_at - i.created_at) / 3600.0, 0.1 ].max }
+    @avg_cycle_hours = cycle_hours.any? ? (cycle_hours.sum / cycle_hours.size).round(1) : 0
+    @total_created_8w = @weeks.sum { |w| w[:created] }
+    @total_completed_8w = @weeks.sum { |w| w[:completed] }
+  end
+
+  def duplicates
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    @done_col = columns.size > 1 ? columns.last : nil
+    open_scope = current_project.issues.includes(:column, :assignee).reorder(created_at: :desc)
+    open_scope = open_scope.where.not(column_id: @done_col.id) if @done_col
+    open_issues = open_scope.limit(120).to_a
+
+    @duplicate_pairs = find_similar_issue_pairs(open_issues)
+  end
+
+  def close_duplicate
+    return redirect_to web_duplicates_path, alert: "Select a project first." unless current_project
+
+    done_col = current_project.columns.order(:position).last
+    return redirect_to web_duplicates_path, alert: "Create at least two columns first." unless done_col
+
+    dup_issue = current_project.issues.find(params[:id])
+    original = current_project.issues.find_by(id: params[:original_id])
+    from_name = dup_issue.column.name
+    dup_issue.update!(column: done_col)
+    dup_issue.record_activity!(
+      user: current_user,
+      action: "moved",
+      metadata: { from: from_name, to: done_col.name, duplicate_of: original&.id }
+    )
+    redirect_to web_duplicates_path, notice: "Closed Issue ##{dup_issue.id} as duplicate into #{done_col.name}."
+  end
+
   private
+
+  STOP_WORDS = %w[the a an and or to in on of for with is are fix bug add update issue].freeze
+
+  def find_similar_issue_pairs(issues)
+    tokenized = issues.map do |issue|
+      words = issue.title.to_s.downcase.scan(/[a-z0-9]{2,}/) - STOP_WORDS
+      [ issue, words.uniq ]
+    end
+
+    pairs = []
+    tokenized.each_with_index do |(issue_a, words_a), idx|
+      next if words_a.empty?
+
+      tokenized[(idx + 1)..].each do |issue_b, words_b|
+        next if words_b.empty?
+
+        shared = (words_a & words_b).size
+        next if shared.zero?
+
+        union = (words_a | words_b).size
+        score = ((shared.to_f / union) * 100).round
+        norm_a = issue_a.title.to_s.downcase.strip
+        norm_b = issue_b.title.to_s.downcase.strip
+        score = [ score, 85 ].max if norm_a == norm_b || (norm_a.length > 8 && norm_b.include?(norm_a)) || (norm_b.length > 8 && norm_a.include?(norm_b))
+        pairs << { primary: issue_b, duplicate: issue_a, score: score, shared_terms: (words_a & words_b) } if score >= 40
+      end
+    end
+    pairs.sort_by { |p| -p[:score] }.first(25)
+  end
 
   def build_digest_markdown(created, completed, comments_count, minutes)
     lines = [
