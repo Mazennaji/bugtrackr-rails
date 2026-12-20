@@ -1,13 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <style>
-      /* Email styles need to be inline */
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= @email_title.presence || "Workspace Notification" %></title>
   </head>
 
-  <body>
-    <%= yield %>
+  <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;-webkit-font-smoothing:antialiased;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f5f9;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 10px 25px rgba(15,23,42,0.06);">
+            <tr>
+              <td style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);background-color:#0f172a;padding:24px 28px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="52" valign="middle">
+                      <a href="<%= root_url %>" style="display:inline-block;text-decoration:none;">
+                        <img src="<%= "#{root_url.chomp('/')}/favicon.svg" %>" width="40" height="40" alt="Workspace" style="display:block;width:40px;height:40px;border-radius:10px;background-color:#dc2626;border:0;" />
+                      </a>
+                    </td>
+                    <td valign="middle" align="right">
+                      <% if @email_category.present? %>
+                        <span style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:rgba(239,68,68,0.18);border:1px solid rgba(248,113,113,0.35);color:#fca5a5;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
+                          <%= @email_category %>
+                        </span>
+                      <% end %>
+                    </td>
+                  </tr>
+                </table>
+
+                <% if @email_title.present? %>
+                  <h1 style="margin:18px 0 0 0;color:#f8fafc;font-size:21px;line-height:1.35;font-weight:700;">
+                    <%= @email_title %>
+                  </h1>
+                <% end %>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:28px;color:#1e293b;font-size:15px;line-height:1.6;">
+                <%= yield %>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:18px 28px;background-color:#f8fafc;border-top:1px solid #e2e8f0;color:#64748b;font-size:12px;line-height:1.5;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td valign="middle" style="color:#64748b;font-size:12px;">
+                      Automated workspace notification. Manage your alerts inside your workspace notifications center.
+                    </td>
+                    <td valign="middle" align="right" style="white-space:nowrap;padding-left:12px;">
+                      <a href="<%= web_notifications_url %>" style="color:#dc2626;font-weight:600;text-decoration:none;font-size:12px;">Notifications &rarr;</a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>
