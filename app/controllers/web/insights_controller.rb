@@ -212,6 +212,68 @@ class Web::InsightsController < Web::BaseController
     redirect_to web_import_path, alert: e.message
   end
 
+  def import_json
+    return redirect_to web_import_path, alert: "Select a project first." unless current_project
+    return redirect_to web_import_path, alert: "Choose a JSON backup file." if params[:file].blank?
+
+    data = JSON.parse(params[:file].read)
+    imported_issues = 0
+
+    ActiveRecord::Base.transaction do
+      label_map = current_project.labels.index_by { |l| l.name.downcase }
+      Array(data["labels"]).each do |raw_lbl|
+        name = raw_lbl["name"].to_s.strip
+        next if name.blank? || label_map.key?(name.downcase)
+
+        color = raw_lbl["color"].to_s.match?(/\A#[0-9a-fA-F]{6}\z/) ? raw_lbl["color"] : "#3b82f6"
+        label_map[name.downcase] = current_project.labels.create!(name: name, color: color)
+      end
+
+      Array(data["sprints"]).each do |raw_sp|
+        sp_name = raw_sp["name"].to_s.strip
+        next if sp_name.blank? || current_project.sprints.exists?(name: sp_name)
+
+        status = %w[planned active completed].include?(raw_sp["status"]) ? raw_sp["status"] : "planned"
+        current_project.sprints.create!(name: sp_name, goal: raw_sp["goal"], status: status)
+      end
+
+      Array(data["columns"]).first(15).each do |raw_col|
+        col_name = raw_col["name"].to_s.strip
+        next if col_name.blank?
+
+        col = current_project.columns.find_by("LOWER(name) = ?", col_name.downcase) ||
+              current_project.columns.create!(name: col_name, position: current_project.columns.count + 1)
+
+        Array(raw_col["issues"]).first(100).each do |raw_issue|
+          title = raw_issue["title"].to_s.strip
+          next if title.blank?
+
+          prio = Issue::PRIORITIES.include?(raw_issue["priority"]) ? raw_issue["priority"] : "medium"
+          due = raw_issue["due_date"].present? ? (Time.zone.parse(raw_issue["due_date"].to_s) rescue nil) : nil
+          issue = col.issues.create!(title: title, description: raw_issue["description"], priority: prio, due_date: due)
+          Array(raw_issue["labels"]).each do |lname|
+            lbl = label_map[lname.to_s.downcase]
+            issue.issue_labels.find_or_create_by!(label: lbl) if lbl
+          end
+          Array(raw_issue["subtasks"]).each_with_index do |raw_st, idx|
+            st_title = raw_st["title"].to_s.strip
+            next if st_title.blank?
+
+            issue.subtasks.create!(title: st_title, completed: ActiveModel::Type::Boolean.new.cast(raw_st["completed"]), position: idx + 1)
+          end
+          issue.record_activity!(user: current_user, action: "created", metadata: { column: col.name, json_restore: true })
+          imported_issues += 1
+        end
+      end
+    end
+
+    redirect_to web_board_path, notice: "Restored #{imported_issues} issue(s) from JSON backup!"
+  rescue JSON::ParserError
+    redirect_to web_import_path, alert: "Invalid JSON file format."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_import_path, alert: e.message
+  end
+
   def portfolio
     return unless current_team
 
