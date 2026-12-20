@@ -1,30 +1,112 @@
 <header class="topbar">
-  <div class="topbar-left"><h2>Global Search</h2></div>
+  <div class="topbar-left">
+    <h2>Deep Global Search</h2>
+    <% if @query.present? || @priority_filter.present? %>
+      <% total_hits = @found_projects.size + @found_issues.size + @found_comments.size + @found_sprints.size %>
+      <span class="status-pill online"><%= total_hits %> matches</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
 </header>
 
-<section class="view-pane">
-  <div class="panel stack">
-    <%= form_with url: web_search_path, method: :get, local: true, class: "inline-form" do %>
-      <input type="search" name="q" value="<%= @query %>" placeholder="Search projects and issues across all your teams..." required />
+<section class="view-pane stack">
+  <div class="panel">
+    <%= form_with url: web_search_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+      <input type="search" name="q" value="<%= @query %>" placeholder="Search issues, comments, sprints, and projects across all your teams..." />
+      <select name="priority" style="max-width:170px">
+        <option value="">All Priorities</option>
+        <% Issue::PRIORITIES.each do |prio| %>
+          <option value="<%= prio %>" <%= "selected" if @priority_filter == prio %>><%= prio.capitalize %> Only</option>
+        <% end %>
+      </select>
       <button type="submit" class="btn btn-primary btn-sm">Search</button>
-    <% end %>
-
-    <% if @query.present? %>
-      <h4>Projects (<%= @found_projects.size %>)</h4>
-      <% @found_projects.each do |p| %>
-        <div class="row-item">
-          <a href="<%= root_path(team_id: p.team_id, project_id: p.id) %>" style="color:#93c5fd;text-decoration:none"><strong><%= p.name %></strong></a>
-          <small class="muted"><%= p.description %></small>
-        </div>
-      <% end %>
-
-      <h4>Issues (<%= @found_issues.size %>)</h4>
-      <% @found_issues.each do |i| %>
-        <div class="row-item">
-          <a href="<%= web_issue_path(i) %>" style="color:#93c5fd;text-decoration:none"><strong>#<%= i.id %></strong> <%= i.title %></a>
-          <small class="muted"><%= i.column.project.name %> · <%= i.column.name %></small>
-        </div>
+      <% if @query.present? || @priority_filter.present? %>
+        <a href="<%= web_search_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Clear</a>
       <% end %>
     <% end %>
   </div>
+
+  <% if @query.present? || @priority_filter.present? %>
+    <% if @found_projects.any? %>
+      <div class="panel stack">
+        <div class="panel-header"><h3>Projects</h3><span class="col-count"><%= @found_projects.size %></span></div>
+        <% @found_projects.each do |p| %>
+          <div class="row-item">
+            <div>
+              <a href="<%= web_board_path(team_id: p.team_id, project_id: p.id) %>" style="color:#93c5fd;text-decoration:none"><strong><%= p.name %></strong></a>
+              <% if p.description.present? %>
+                <div class="muted" style="font-size:0.82rem"><%= truncate(p.description, length: 120) %></div>
+              <% end %>
+            </div>
+            <a href="<%= web_board_path(team_id: p.team_id, project_id: p.id) %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Open Board &rarr;</a>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="panel stack">
+      <div class="panel-header"><h3>Issues</h3><span class="col-count"><%= @found_issues.size %></span></div>
+      <% if @found_issues.any? %>
+        <% @found_issues.each do |i| %>
+          <div class="row-item">
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <a href="<%= web_jump_path(id: i.id) %>" style="color:#93c5fd;text-decoration:none"><strong>#<%= i.id %></strong> <%= i.title %></a>
+                <span class="prio prio-<%= i.priority %>"><%= i.priority %></span>
+                <% i.labels.each do |lbl| %>
+                  <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.7rem;padding:1px 7px"><%= lbl.name %></span>
+                <% end %>
+              </div>
+              <small class="muted"><%= i.column.project.name %> · <%= i.column.name %><%= " · #{i.assignee.name}" if i.assignee %></small>
+            </div>
+            <a href="<%= web_jump_path(id: i.id) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">View &rarr;</a>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No matching issues found.</p>
+      <% end %>
+    </div>
+
+    <% if @found_comments.any? %>
+      <div class="panel stack">
+        <div class="panel-header"><h3>Discussion Comments</h3><span class="col-count"><%= @found_comments.size %></span></div>
+        <% @found_comments.each do |c| %>
+          <div class="row-item">
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <a href="<%= web_jump_path(id: c.issue_id) %>" style="color:#93c5fd;text-decoration:none;font-weight:600">
+                #<%= c.issue_id %> <%= c.issue.title %>
+              </a>
+              <span style="font-size:0.88rem"><%= truncate(c.body, length: 140) %></span>
+              <small class="muted"><%= c.issue.column.project.name %> · <%= c.user.name %> · <%= c.created_at.strftime("%b %d %H:%M") %></small>
+            </div>
+            <a href="<%= web_jump_path(id: c.issue_id) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open Thread &rarr;</a>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @found_sprints.any? %>
+      <div class="panel stack">
+        <div class="panel-header"><h3>Sprints</h3><span class="col-count"><%= @found_sprints.size %></span></div>
+        <% @found_sprints.each do |sp| %>
+          <div class="row-item">
+            <div>
+              <a href="<%= web_sprint_detail_path(sp, team_id: sp.project.team_id, project_id: sp.project_id) %>" style="color:#93c5fd;text-decoration:none;font-weight:600">
+                <%= sp.name %>
+              </a>
+              <span class="col-count" style="margin-left:6px"><%= sp.status %></span>
+              <div class="muted" style="font-size:0.82rem"><%= sp.project.name %><%= " · #{truncate(sp.goal, length: 90)}" if sp.goal.present? %></div>
+            </div>
+            <a href="<%= web_sprint_detail_path(sp, team_id: sp.project.team_id, project_id: sp.project_id) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">View Sprint &rarr;</a>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel">
+      <p class="muted">Enter a keyword or select a priority above to search across all projects, issues, comments, and sprints in your teams.</p>
+    </div>
+  <% end %>
 </section>

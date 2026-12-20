@@ -144,6 +144,7 @@ Rails.application.routes.draw do
     get "notifications", to: "workspace#notifications"
     patch "notifications/:id/read", to: "workspace#mark_notification_read", as: :mark_notification_read
     patch "notifications/mark_all_read", to: "workspace#mark_all_notifications_read", as: :mark_all_notifications_read
+    delete "notifications/clear_read", to: "workspace#clear_read_notifications", as: :clear_read_notifications
     get "team", to: "workspace#team"
     post "team/members", to: "workspace#invite_member", as: :invite_member
     patch "team/members/:id", to: "workspace#update_member_role", as: :update_member_role

@@ -1,32 +1,79 @@
 <header class="topbar">
-  <div class="topbar-left"><h2>Notifications</h2></div>
-  <div class="topbar-actions">
-    <%= form_with url: web_mark_all_notifications_read_path, method: :patch, local: true do %>
-      <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+  <div class="topbar-left">
+    <h2>Notifications Center</h2>
+    <span class="status-pill online"><%= @unread_count.to_i %> unread</span>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:8px;align-items:center">
+    <% if @unread_count.to_i.positive? %>
+      <%= form_with url: web_mark_all_notifications_read_path, method: :patch, local: true do %>
+        <button type="submit" class="btn btn-primary btn-sm">Mark All Read</button>
+      <% end %>
+    <% end %>
+    <% if @read_count.to_i.positive? %>
+      <%= form_with url: web_clear_read_notifications_path, method: :delete, local: true do %>
+        <button type="submit" class="btn btn-secondary btn-sm">Clear Read (<%= @read_count %>)</button>
+      <% end %>
     <% end %>
   </div>
 </header>
 
-<section class="view-pane">
+<section class="view-pane stack">
+  <div class="pill-row">
+    <a href="<%= web_notifications_path %>" class="btn <%= @filter == 'all' ? 'btn-primary' : 'btn-secondary' %> btn-sm" style="text-decoration:none">All Recent</a>
+    <a href="<%= web_notifications_path(filter: 'unread') %>" class="btn <%= @filter == 'unread' ? 'btn-primary' : 'btn-secondary' %> btn-sm" style="text-decoration:none">Unread (<%= @unread_count.to_i %>)</a>
+  </div>
+
   <div class="panel stack">
     <% if @notifications.any? %>
       <% @notifications.each do |n| %>
-        <div class="row-item">
-          <span>
-            <strong><%= n.notifiable_type %> #<%= n.notifiable_id %></strong>
-            <small class="muted"> · <%= n.created_at.strftime("%b %d %H:%M") %></small>
-          </span>
-          <% if n.read_at.nil? %>
-            <%= form_with url: web_mark_notification_read_path(n), method: :patch, local: true do %>
-              <button type="submit" class="btn btn-primary btn-sm">Mark Read</button>
+        <% item = n.notifiable %>
+        <% target_issue_id = if item.is_a?(Issue)
+                               item.id
+                             elsif item.is_a?(Comment)
+                               item.issue_id
+                             end %>
+        <div class="row-item" style="<%= 'border-left:3px solid #3b82f6;' if n.read_at.nil? %>">
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <% if item.is_a?(Issue) %>
+              <div>
+                <a href="<%= web_jump_path(id: item.id) %>" style="color:#93c5fd;text-decoration:none;font-weight:600">
+                  Issue #<%= item.id %>: <%= item.title %>
+                </a>
+                <span class="prio prio-<%= item.priority %>" style="margin-left:6px"><%= item.priority %></span>
+              </div>
+              <small class="muted">Issue update · <%= n.created_at.strftime("%b %d %H:%M") %></small>
+            <% elsif item.is_a?(Comment) %>
+              <div>
+                <a href="<%= web_jump_path(id: item.issue_id) %>" style="color:#93c5fd;text-decoration:none;font-weight:600">
+                  Comment on Issue #<%= item.issue_id %><%= ": #{item.issue.title}" if item.issue %>
+                </a>
+              </div>
+              <small style="color:var(--text)"><%= truncate(item.body, length: 120) %></small>
+              <small class="muted">By <%= item.user&.name || "Team member" %> · <%= n.created_at.strftime("%b %d %H:%M") %></small>
+            <% else %>
+              <strong><%= n.notifiable_type %> #<%= n.notifiable_id %></strong>
+              <small class="muted"><%= n.created_at.strftime("%b %d %H:%M") %></small>
             <% end %>
-          <% else %>
-            <small class="muted">Read</small>
-          <% end %>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px">
+            <% if target_issue_id %>
+              <a href="<%= web_jump_path(id: target_issue_id) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open &rarr;</a>
+            <% end %>
+            <% if n.read_at.nil? %>
+              <%= form_with url: web_mark_notification_read_path(n, filter: @filter), method: :patch, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+              <% end %>
+            <% else %>
+              <small class="muted">Read</small>
+            <% end %>
+          </div>
         </div>
       <% end %>
     <% else %>
-      <p class="muted">You're all caught up! No notifications yet.</p>
+      <p class="muted">
+        <%= @filter == "unread" ? "No unread notifications right now." : "You are all caught up! No notifications yet." %>
+      </p>
     <% end %>
   </div>
 </section>
