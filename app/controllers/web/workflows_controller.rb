@@ -374,6 +374,48 @@ class Web::WorkflowsController < Web::BaseController
     redirect_to web_invitations_path, notice: "Declined invitation to '#{team_name}'."
   end
 
+  def compare
+    return unless current_project
+
+    @project_issues = current_project.issues
+                                     .includes(:column, :assignee, :sprint, :labels, :subtasks, :comments, :worklogs)
+                                     .reorder(id: :desc)
+                                     .to_a
+    @left = params[:left_id].present? ? @project_issues.find { |i| i.id == params[:left_id].to_i } : @project_issues[0]
+    @right = params[:right_id].present? ? @project_issues.find { |i| i.id == params[:right_id].to_i } : @project_issues[1]
+  end
+
+  def merge_issues
+    return redirect_to web_compare_path, alert: "Select a project first." unless current_project
+
+    primary = current_project.issues.find(params[:primary_id])
+    secondary = current_project.issues.find(params[:secondary_id])
+    return redirect_to web_compare_path(left_id: primary.id, right_id: secondary.id), alert: "Choose two different issues to merge." if primary.id == secondary.id
+
+    done_col = current_project.columns.order(:position).last
+
+    ActiveRecord::Base.transaction do
+      secondary.labels.each { |lbl| primary.issue_labels.find_or_create_by!(label: lbl) }
+      base_pos = primary.subtasks.count
+      secondary.subtasks.each_with_index do |st, idx|
+        primary.subtasks.create!(title: st.title, completed: st.completed?, position: base_pos + idx + 1)
+      end
+      secondary.worklogs.update_all(issue_id: primary.id)
+      if secondary.description.present?
+        merged_desc = [ primary.description.presence, "Merged from ##{secondary.id} (#{secondary.title}):\n#{secondary.description}" ].compact.join("\n\n")
+        primary.update!(description: merged_desc)
+      end
+      primary.comments.create!(user: current_user, body: "Merged Issue ##{secondary.id} (#{secondary.title}) into this issue.")
+      if done_col
+        from_col = secondary.column.name
+        secondary.update!(column: done_col)
+        secondary.record_activity!(user: current_user, action: "moved", metadata: { from: from_col, to: done_col.name, merged_into: primary.id })
+      end
+    end
+
+    redirect_to web_issue_path(primary), notice: "Merged Issue ##{secondary.id} into ##{primary.id}!"
+  end
+
   private
 
   def build_retro_markdown(sprint, shipped, carried, mins)
