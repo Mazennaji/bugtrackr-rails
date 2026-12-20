@@ -28,7 +28,7 @@
               <% end %>
             </div>
             <div style="min-width:0;flex:1">
-              <strong style="display:block;font-size:1rem"><%= user.name %></strong>
+              <a href="<%= web_member_spotlight_path(user) %>" style="display:block;font-size:1rem;font-weight:700;text-decoration:none"><%= user.name %></a>
               <span class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis"><%= user.email %></span>
             </div>
           </div>
