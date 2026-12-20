@@ -30,6 +30,8 @@ class Web::IssuesController < Web::BaseController
 
   def show
     @columns = current_project.columns
+    @sprints = current_project.sprints.order(created_at: :desc)
+    @team_users = current_team ? current_team.users.order(:name) : []
     @comments = @issue.comments.includes(:user, :reactions).order(created_at: :asc)
     @subtasks = @issue.subtasks
     @worklogs = @issue.worklogs.includes(:user).recent
@@ -75,7 +77,11 @@ class Web::IssuesController < Web::BaseController
   end
 
   def update
-    @issue.update!(issue_params)
+    attrs = issue_params.to_h
+    if params.key?(:assignee_id)
+      attrs[:assignee_id] = params[:assignee_id].present? && current_team ? current_team.users.find(params[:assignee_id]).id : nil
+    end
+    @issue.update!(attrs)
     @issue.record_activity!(user: current_user, action: "updated", metadata: { changes: @issue.saved_changes.except("updated_at") })
     redirect_to web_issue_path(@issue), notice: "Issue updated."
   rescue ActiveRecord::RecordInvalid => e
@@ -138,11 +144,36 @@ class Web::IssuesController < Web::BaseController
     redirect_to web_issue_path(@issue)
   end
 
+  def destroy_subtask
+    @issue.subtasks.find(params[:subtask_id]).destroy
+    redirect_to web_issue_path(@issue), notice: "Subtask deleted."
+  end
+
+  def destroy_comment
+    comment = @issue.comments.find(params[:comment_id])
+    if comment.user_id == current_user.id || current_user.admin?
+      comment.destroy
+      redirect_to web_issue_path(@issue), notice: "Comment deleted."
+    else
+      redirect_to web_issue_path(@issue), alert: "You can only delete your own comments."
+    end
+  end
+
   def create_worklog
     @issue.worklogs.create!(user: current_user, minutes: params[:minutes], note: params[:note])
     redirect_to web_issue_path(@issue), notice: "Time logged."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to web_issue_path(@issue), alert: e.message
+  end
+
+  def destroy_worklog
+    worklog = @issue.worklogs.find(params[:worklog_id])
+    if worklog.user_id == current_user.id || current_user.admin?
+      worklog.destroy
+      redirect_to web_issue_path(@issue), notice: "Worklog entry deleted."
+    else
+      redirect_to web_issue_path(@issue), alert: "You can only delete your own worklogs."
+    end
   end
 
   def toggle_watch

@@ -50,6 +50,24 @@
               <input type="datetime-local" name="due_date" value="<%= @issue.due_date&.strftime('%Y-%m-%dT%H:%M') %>" />
             </label>
           </div>
+          <div class="two-col">
+            <label>Assignee
+              <select name="assignee_id">
+                <option value="">Unassigned</option>
+                <% @team_users.each do |u| %>
+                  <option value="<%= u.id %>" <%= "selected" if @issue.assignee_id == u.id %>><%= u.name %></option>
+                <% end %>
+              </select>
+            </label>
+            <label>Sprint
+              <select name="sprint_id">
+                <option value="">No Sprint</option>
+                <% @sprints.each do |sp| %>
+                  <option value="<%= sp.id %>" <%= "selected" if @issue.sprint_id == sp.id %>><%= sp.name %> (<%= sp.status %>)</option>
+                <% end %>
+              </select>
+            </label>
+          </div>
           <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
         <% end %>
       </div>
@@ -59,9 +77,14 @@
         <% @subtasks.each do |st| %>
           <div class="row-item">
             <span style="<%= 'text-decoration:line-through;opacity:0.6' if st.completed %>"><%= st.title %></span>
-            <%= form_with url: toggle_subtask_web_issue_path(@issue, subtask_id: st.id), method: :patch, local: true do %>
-              <button type="submit" class="btn btn-secondary btn-sm"><%= st.completed ? "Undo" : "Complete" %></button>
-            <% end %>
+            <div style="display:flex;gap:6px">
+              <%= form_with url: toggle_subtask_web_issue_path(@issue, subtask_id: st.id), method: :patch, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-xs"><%= st.completed ? "Undo" : "Complete" %></button>
+              <% end %>
+              <%= form_with url: destroy_subtask_web_issue_path(@issue, subtask_id: st.id), method: :delete, local: true do %>
+                <button type="submit" class="btn btn-danger btn-xs">&times;</button>
+              <% end %>
+            </div>
           </div>
         <% end %>
         <%= form_with url: subtasks_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>
@@ -75,9 +98,16 @@
         <% emoji_map = { "thumbs_up" => "👍", "rocket" => "🚀", "eyes" => "👀", "heart" => "❤️", "tada" => "🎉" } %>
         <% @comments.each do |c| %>
           <div class="row-item" style="flex-direction:column;align-items:stretch;gap:8px">
-            <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <span><strong><%= c.user.name %>:</strong> <%= c.body %></span>
-              <small class="muted"><%= c.created_at.strftime("%b %d %H:%M") %></small>
+              <div style="display:flex;align-items:center;gap:6px">
+                <small class="muted"><%= c.created_at.strftime("%b %d %H:%M") %></small>
+                <% if c.user_id == current_user.id || current_user.admin? %>
+                  <%= form_with url: destroy_comment_web_issue_path(@issue, comment_id: c.id), method: :delete, local: true do %>
+                    <button type="submit" class="btn btn-ghost btn-xs" title="Delete comment">&times;</button>
+                  <% end %>
+                <% end %>
+              </div>
             </div>
             <div class="pill-row" style="margin-top:0">
               <% emoji_map.each do |key, icon| %>
@@ -156,7 +186,7 @@
           <%= form_with url: add_dependency_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>
             <select name="blocker_id">
               <% @project_issues.each do |other| %>
-                <option value="<%= other.id %>">#<%= other.id %> — <%= other.title %></option>
+                <option value="<%= other.id %>">#<%= other.id %>: <%= other.title %></option>
               <% end %>
             </select>
             <button type="submit" class="btn btn-secondary btn-sm">+ Blocker</button>
@@ -186,8 +216,15 @@
         <h3>Worklogs (Total: <%= @worklogs.sum(&:minutes) %>m)</h3>
         <% @worklogs.each do |w| %>
           <div class="row-item">
-            <span><strong><%= w.minutes %>m</strong> — <%= w.note.presence || "Work" %></span>
-            <small class="muted"><%= w.user.name %></small>
+            <span><strong><%= w.minutes %>m</strong> · <%= w.note.presence || "Work" %></span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <small class="muted"><%= w.user.name %></small>
+              <% if w.user_id == current_user.id || current_user.admin? %>
+                <%= form_with url: destroy_worklog_web_issue_path(@issue, worklog_id: w.id), method: :delete, local: true do %>
+                  <button type="submit" class="btn btn-ghost btn-xs" title="Delete worklog">&times;</button>
+                <% end %>
+              <% end %>
+            </div>
           </div>
         <% end %>
         <%= form_with url: worklogs_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>

@@ -31,9 +31,12 @@ Rails.application.routes.draw do
         patch :move
         post :clone
         post :comments, action: :create_comment
+        delete "comments/:comment_id", action: :destroy_comment, as: :destroy_comment
         post :subtasks, action: :create_subtask
         patch "subtasks/:subtask_id/toggle", action: :toggle_subtask, as: :toggle_subtask
+        delete "subtasks/:subtask_id", action: :destroy_subtask, as: :destroy_subtask
         post :worklogs, action: :create_worklog
+        delete "worklogs/:worklog_id", action: :destroy_worklog, as: :destroy_worklog
         post :watch, action: :toggle_watch
         post :bookmark, action: :toggle_bookmark
         post :labels, action: :add_label, as: :add_label
@@ -118,6 +121,8 @@ Rails.application.routes.draw do
     patch "checklists/:id/toggle", to: "workflows#toggle_checklist_item", as: :toggle_checklist_item
     get "heatmap", to: "workflows#heatmap"
     get "bottlenecks", to: "workflows#bottlenecks"
+    get "planner", to: "workflows#planner"
+    patch "planner/:id/schedule", to: "workflows#schedule_issue", as: :planner_schedule
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
