@@ -195,6 +195,28 @@ class Web::WorkspaceController < Web::BaseController
     redirect_to web_webhooks_path, notice: "Webhook deleted."
   end
 
+  def toggle_webhook
+    return redirect_to web_webhooks_path, alert: "Select a project first." unless current_project
+
+    hook = current_project.webhooks.find(params[:id])
+    hook.update!(active: !hook.active?)
+    redirect_to web_webhooks_path, notice: "Webhook #{hook.active? ? 'activated' : 'paused'}."
+  end
+
+  def test_webhook
+    return redirect_to web_webhooks_path, alert: "Select a project first." unless current_project
+
+    hook = current_project.webhooks.find(params[:id])
+    return redirect_to web_webhooks_path, alert: "Resume this webhook before sending a test ping." unless hook.active?
+
+    DeliverWebhookJob.perform_later(
+      hook.id,
+      "webhook.ping",
+      { project_id: current_project.id, project_name: current_project.name, triggered_by: current_user.email }
+    )
+    redirect_to web_webhooks_path, notice: "Queued signed webhook.ping delivery to #{hook.url}."
+  end
+
   def admin
     return redirect_to root_path, alert: "Admin access required." unless current_user.admin?
 
