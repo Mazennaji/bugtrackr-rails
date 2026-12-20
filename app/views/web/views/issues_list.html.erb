@@ -57,6 +57,9 @@
             <option value="move">Move to Column</option>
             <option value="priority">Change Priority</option>
             <option value="sprint">Assign Sprint</option>
+            <option value="assign">Assign Member</option>
+            <option value="add_label">Add Label</option>
+            <option value="remove_label">Remove Label</option>
             <option value="delete">Delete Selected</option>
           </select>
           <select name="target_column_id">
@@ -77,6 +80,18 @@
               <option value="<%= sp.id %>"><%= sp.name %></option>
             <% end %>
           </select>
+          <select name="target_assignee_id">
+            <option value="">Unassign / Member...</option>
+            <% @team_users.each do |u| %>
+              <option value="<%= u.id %>"><%= u.name %></option>
+            <% end %>
+          </select>
+          <select name="target_label_id">
+            <option value="">Target Label...</option>
+            <% @labels.each do |lbl| %>
+              <option value="<%= lbl.id %>"><%= lbl.name %></option>
+            <% end %>
+          </select>
           <button type="submit" class="btn btn-secondary btn-sm">Run Bulk Action</button>
         </div>
       </div>
@@ -90,6 +105,7 @@
               <th>Title</th>
               <th>Column</th>
               <th>Priority</th>
+              <th>Assignee</th>
               <th>Sprint</th>
               <th>Labels</th>
               <th>Subtasks</th>
@@ -106,7 +122,8 @@
                 </td>
                 <td><span class="col-count"><%= issue.column.name %></span></td>
                 <td><span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span></td>
-                <td class="muted"><%= issue.sprint&.name || "—" %></td>
+                <td class="muted"><%= issue.assignee&.name || "Unassigned" %></td>
+                <td class="muted"><%= issue.sprint&.name || "None" %></td>
                 <td>
                   <div style="display:flex;gap:4px;flex-wrap:wrap">
                     <% issue.labels.each do |lbl| %>
@@ -133,7 +150,7 @@
               </tr>
             <% end %>
             <% if @issues.empty? %>
-              <tr><td colspan="9" class="muted" style="text-align:center;padding:24px">No issues match the current filters.</td></tr>
+              <tr><td colspan="10" class="muted" style="text-align:center;padding:24px">No issues match the current filters.</td></tr>
             <% end %>
           </tbody>
         </table>
