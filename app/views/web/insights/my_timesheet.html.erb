@@ -1,0 +1,82 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>My Personal Timesheet</h2>
+    <span class="status-pill online"><%= (@week_total_minutes / 60.0).round(1) %>h this week</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_my_timesheet_export_path %>" class="btn btn-primary btn-sm">Export My CSV</a>
+    <a href="<%= web_time_reports_path %>" class="btn btn-secondary btn-sm">Project Time Reports</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="two-col">
+    <div class="panel stack">
+      <h3>Last 7 Days Breakdown</h3>
+      <% @week_days.each do |d| %>
+        <% pct = ((d[:minutes].to_f / @max_day_minutes) * 100).round %>
+        <div class="stack" style="gap:4px">
+          <div style="display:flex;justify-content:space-between;font-size:0.83rem">
+            <strong><%= d[:date].strftime("%a, %b %d") %></strong>
+            <span class="muted"><%= (d[:minutes] / 60.0).round(2) %>h (<%= d[:minutes] %>m)</span>
+          </div>
+          <div class="progress-track" style="height:8px">
+            <div class="progress-fill" style="width:<%= pct %>%"></div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3>Quick Log Time</h3>
+      <% if @loggable_issues.any? %>
+        <%= form_with url: web_my_timesheet_log_path, method: :post, local: true, class: "stack" do %>
+          <label>Issue
+            <select name="issue_id" required>
+              <% @loggable_issues.each do |issue| %>
+                <option value="<%= issue.id %>">[<%= issue.column.project.name %>] #<%= issue.id %> <%= truncate(issue.title, length: 44) %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>Duration (Minutes)
+            <input type="number" name="minutes" min="1" value="30" required />
+          </label>
+          <label>Work Note
+            <input type="text" name="note" placeholder="What did you work on?" />
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">+ Log Work Entry</button>
+        <% end %>
+      <% else %>
+        <p class="muted">Create an issue first to start logging time.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="panel" style="padding:0;overflow-x:auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Project</th>
+          <th>Issue</th>
+          <th>Duration</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @logs.each do |w| %>
+          <tr>
+            <td class="muted"><%= w.logged_at&.strftime("%b %d, %Y %H:%M") %></td>
+            <td><span class="col-count"><%= w.issue.column.project.name %></span></td>
+            <td><a href="<%= web_issue_path(w.issue) %>" style="font-weight:600;color:var(--link-accent)">#<%= w.issue_id %> <%= w.issue.title %></a></td>
+            <td><strong><%= w.minutes %>m</strong> (<%= (w.minutes / 60.0).round(2) %>h)</td>
+            <td class="muted"><%= w.note.presence || "No note" %></td>
+          </tr>
+        <% end %>
+        <% if @logs.empty? %>
+          <tr><td colspan="5" class="muted" style="text-align:center;padding:24px">No personal worklogs recorded yet.</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
