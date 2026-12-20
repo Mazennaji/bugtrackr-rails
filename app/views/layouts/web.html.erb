@@ -10,7 +10,7 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[import labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -68,10 +68,11 @@
           </details>
         </div>
 
-        <!-- Quick Jump by Issue #ID -->
+        <!-- Quick Jump by Issue #ID + Command Hub -->
         <%= form_with url: web_jump_path, method: :get, local: true, class: "inline-form", style: "margin-top:0;gap:6px" do %>
-          <input type="text" name="id" placeholder="Jump to #ID..." style="padding:5px 8px;font-size:0.78rem" />
+          <input type="text" name="id" placeholder="Jump #ID..." style="padding:5px 8px;font-size:0.78rem" />
           <button type="submit" class="icon-btn" style="width:28px;height:28px;font-size:0.75rem" title="Jump to issue">&rarr;</button>
+          <a href="<%= web_commands_path %>" class="btn btn-secondary btn-xs" title="All Workspace Tools">Tools</a>
         <% end %>
 
         <!-- Core Navigation (Fits Without Scrolling) -->
@@ -113,6 +114,7 @@
               <li><a href="<%= web_retro_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'retro' %>">Sprint Retro</a></li>
               <li><a href="<%= web_sla_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sla' %>">SLA Monitor</a></li>
               <li><a href="<%= web_checklists_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'checklists' %>">Checklists Hub</a></li>
+              <li><a href="<%= web_completed_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'completed' %>">Completed Archive</a></li>
               <li><a href="<%= web_standup_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'standup' %>">Daily Standup</a></li>
               <li><a href="<%= web_blockers_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'blockers' %>">Blockers</a></li>
               <li><a href="<%= web_leaderboard_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'leaderboard' %>">Leaderboard</a></li>
