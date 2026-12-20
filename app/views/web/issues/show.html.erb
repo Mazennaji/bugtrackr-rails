@@ -1,12 +1,19 @@
 <header class="topbar">
   <div class="topbar-left">
-    <h2>#<%= @issue.id %> — <%= @issue.title %></h2>
+    <h2>#<%= @issue.id %>: <%= @issue.title %></h2>
     <% if @issue.priority.present? %>
       <span class="prio prio-<%= @issue.priority %>"><%= @issue.priority %></span>
     <% end %>
   </div>
   <div class="topbar-actions">
-    <a href="<%= root_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">&larr; Board</a>
+    <% if @prev_issue %>
+      <a href="<%= web_issue_path(@prev_issue) %>" class="btn btn-secondary btn-sm" title="Previous: #<%= @prev_issue.id %>">&larr; #<%= @prev_issue.id %></a>
+    <% end %>
+    <% if @next_issue %>
+      <a href="<%= web_issue_path(@next_issue) %>" class="btn btn-secondary btn-sm" title="Next: #<%= @next_issue.id %>">#<%= @next_issue.id %> &rarr;</a>
+    <% end %>
+    <a href="<%= web_board_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Board</a>
+    <a href="<%= export_md_web_issue_path(@issue) %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Export .md</a>
     <%= form_with url: bookmark_web_issue_path(@issue), method: :post, local: true do %>
       <button type="submit" class="btn btn-secondary btn-sm"><%= @is_bookmarked ? "Unbookmark" : "Bookmark" %></button>
     <% end %>
