@@ -29,6 +29,14 @@
             <% end %>
           </select>
         <% end %>
+        <select name="assignee_id" style="padding:6px 8px;font-size:0.82rem">
+          <option value="">All Members</option>
+          <option value="me" <%= "selected" if @assignee_filter == "me" %>>Assigned to Me</option>
+          <option value="unassigned" <%= "selected" if @assignee_filter == "unassigned" %>>Unassigned</option>
+          <% @team_users.each do |u| %>
+            <option value="<%= u.id %>" <%= "selected" if @assignee_filter == u.id.to_s %>><%= u.name %></option>
+          <% end %>
+        </select>
         <select name="sort" style="padding:6px 8px;font-size:0.82rem">
           <option value="">Sort: Default</option>
           <option value="priority" <%= "selected" if @sort_by == "priority" %>>Priority (High → Low)</option>
@@ -36,6 +44,9 @@
           <option value="newest" <%= "selected" if @sort_by == "newest" %>>Newest First</option>
         </select>
         <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      <% end %>
+      <%= form_with url: web_board_density_path, method: :post, local: true do %>
+        <button type="submit" class="btn btn-secondary btn-sm"><%= @compact_cards ? "Detailed Cards" : "Compact Cards" %></button>
       <% end %>
       <a href="<%= web_export_csv_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Export CSV</a>
       <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">+ New Issue</a>
@@ -92,7 +103,13 @@
              matches_p = @priority_filter.blank? || i.priority == @priority_filter
              matches_l = @label_filter.blank? || i.labels.any? { |l| l.id.to_s == @label_filter }
              matches_s = @sprint_filter.blank? || i.sprint_id.to_s == @sprint_filter
-             matches_q && matches_p && matches_l && matches_s
+             matches_a = case @assignee_filter
+             when "" then true
+             when "me" then i.assignee_id == current_user.id
+             when "unassigned" then i.assignee_id.nil?
+             else i.assignee_id.to_s == @assignee_filter
+             end
+             matches_q && matches_p && matches_l && matches_s && matches_a
            end
            prio_rank = { "critical" => 0, "high" => 1, "medium" => 2, "low" => 3 }
            filtered_issues = case @sort_by
@@ -142,51 +159,53 @@
 
           <div class="col-cards">
             <% filtered_issues.each do |issue| %>
-              <div class="issue-card" draggable="true" data-issue-id="<%= issue.id %>" data-move-url="<%= move_web_issue_path(issue) %>">
-                <h4>
+              <div class="issue-card" style="<%= 'padding:9px 11px' if @compact_cards %>" draggable="true" data-issue-id="<%= issue.id %>" data-move-url="<%= move_web_issue_path(issue) %>">
+                <h4 style="<%= 'margin-bottom:4px;font-size:0.86rem' if @compact_cards %>">
                   <a href="<%= web_issue_path(issue) %>" style="color:inherit;text-decoration:none">
                     <%= issue.title %>
                   </a>
                 </h4>
-                <div class="card-meta" style="margin-bottom:8px">
-                  <span>#<%= issue.id %></span>
+                <div class="card-meta" style="margin-bottom:<%= @compact_cards ? '0' : '8px' %>">
+                  <span>#<%= issue.id %><%= " · #{issue.assignee.name}" if issue.assignee %></span>
                   <% if issue.priority.present? %>
                     <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
                   <% end %>
                 </div>
-                <% if issue.subtasks.any? || issue.due_date.present? %>
-                  <div class="card-meta" style="margin-bottom:6px">
-                    <span>
-                      <% if issue.subtasks.any? %>
-                        &#10003; <%= issue.subtasks.count(&:completed?) %>/<%= issue.subtasks.size %>
-                      <% end %>
-                    </span>
-                    <% if issue.due_date.present? %>
-                      <span style="<%= 'color:var(--primary);font-weight:700' if issue.due_date < Time.current %>">
-                        Due <%= issue.due_date.strftime("%b %d") %>
+                <% unless @compact_cards %>
+                  <% if issue.subtasks.any? || issue.due_date.present? %>
+                    <div class="card-meta" style="margin-bottom:6px">
+                      <span>
+                        <% if issue.subtasks.any? %>
+                          &#10003; <%= issue.subtasks.count(&:completed?) %>/<%= issue.subtasks.size %>
+                        <% end %>
                       </span>
+                      <% if issue.due_date.present? %>
+                        <span style="<%= 'color:var(--primary);font-weight:700' if issue.due_date < Time.current %>">
+                          Due <%= issue.due_date.strftime("%b %d") %>
+                        </span>
+                      <% end %>
+                    </div>
+                  <% end %>
+                  <% if issue.labels.any? %>
+                    <div class="pill-row" style="margin-bottom:6px">
+                      <% issue.labels.each do |lbl| %>
+                        <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.68rem;padding:2px 7px"><%= lbl.name %></span>
+                      <% end %>
+                    </div>
+                  <% end %>
+                  <div class="pill-row" style="margin-top:4px">
+                    <% if col_idx > 0 %>
+                      <%= form_with url: move_web_issue_path(issue, column_id: @columns[col_idx - 1].id), method: :patch, local: true do %>
+                        <button type="submit" class="btn btn-secondary btn-sm" style="padding:3px 7px;font-size:0.72rem">&larr; <%= @columns[col_idx - 1].name %></button>
+                      <% end %>
+                    <% end %>
+                    <% if col_idx < @columns.size - 1 %>
+                      <%= form_with url: move_web_issue_path(issue, column_id: @columns[col_idx + 1].id), method: :patch, local: true do %>
+                        <button type="submit" class="btn btn-secondary btn-sm" style="padding:3px 7px;font-size:0.72rem"><%= @columns[col_idx + 1].name %> &rarr;</button>
+                      <% end %>
                     <% end %>
                   </div>
                 <% end %>
-                <% if issue.labels.any? %>
-                  <div class="pill-row" style="margin-bottom:6px">
-                    <% issue.labels.each do |lbl| %>
-                      <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.68rem;padding:2px 7px"><%= lbl.name %></span>
-                    <% end %>
-                  </div>
-                <% end %>
-                <div class="pill-row" style="margin-top:4px">
-                  <% if col_idx > 0 %>
-                    <%= form_with url: move_web_issue_path(issue, column_id: @columns[col_idx - 1].id), method: :patch, local: true do %>
-                      <button type="submit" class="btn btn-secondary btn-sm" style="padding:3px 7px;font-size:0.72rem">&larr; <%= @columns[col_idx - 1].name %></button>
-                    <% end %>
-                  <% end %>
-                  <% if col_idx < @columns.size - 1 %>
-                    <%= form_with url: move_web_issue_path(issue, column_id: @columns[col_idx + 1].id), method: :patch, local: true do %>
-                      <button type="submit" class="btn btn-secondary btn-sm" style="padding:3px 7px;font-size:0.72rem"><%= @columns[col_idx + 1].name %> &rarr;</button>
-                    <% end %>
-                  <% end %>
-                </div>
               </div>
             <% end %>
           </div>
