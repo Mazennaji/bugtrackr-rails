@@ -358,6 +358,22 @@ class Web::WorkflowsController < Web::BaseController
               type: "text/csv; charset=utf-8"
   end
 
+  def invitations
+    @my_invitations = TeamInvitation.pending
+                                    .where("LOWER(email) = ?", current_user.email.downcase)
+                                    .includes(:team, :invited_by)
+                                    .order(created_at: :desc)
+  end
+
+  def decline_invitation
+    inv = TeamInvitation.pending
+                        .where("LOWER(email) = ?", current_user.email.downcase)
+                        .find(params[:id])
+    team_name = inv.team.name
+    inv.destroy
+    redirect_to web_invitations_path, notice: "Declined invitation to '#{team_name}'."
+  end
+
   private
 
   def build_retro_markdown(sprint, shipped, carried, mins)
