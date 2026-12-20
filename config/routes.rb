@@ -96,6 +96,10 @@ Rails.application.routes.draw do
     get "digest/download", to: "insights#download_digest", as: :digest_download
     get "import", to: "insights#import"
     post "import", to: "insights#run_import"
+    get "portfolio", to: "insights#portfolio"
+    get "throughput", to: "insights#throughput"
+    get "duplicates", to: "insights#duplicates"
+    patch "duplicates/:id/close", to: "insights#close_duplicate", as: :close_duplicate
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
