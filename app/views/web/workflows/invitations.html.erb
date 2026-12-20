@@ -1,0 +1,50 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>My Pending Invitations</h2>
+    <span class="status-pill online"><%= @my_invitations.size %> pending</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_team_path %>" class="btn btn-secondary btn-sm">Team &amp; Outgoing Invites</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <h3>Invitations Addressed to <%= current_user.email %></h3>
+    <% if @my_invitations.any? %>
+      <% @my_invitations.each do |inv| %>
+        <div class="row-item" style="flex-wrap:wrap">
+          <div style="flex:1;min-width:220px">
+            <strong><%= inv.team.name %></strong>
+            <span class="prio prio-low" style="margin-left:6px"><%= inv.role %></span>
+            <div class="muted">
+              Invited by <%= inv.invited_by.name %> · Expires <%= inv.expires_at.strftime("%b %d, %Y") %>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <%= form_with url: web_accept_invitation_path, method: :post, local: true do %>
+              <input type="hidden" name="token" value="<%= inv.token %>" />
+              <button type="submit" class="btn btn-primary btn-sm">Accept &amp; Join</button>
+            <% end %>
+            <%= form_with url: web_decline_invitation_path(inv), method: :delete, local: true do %>
+              <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="muted">No pending invitations waiting for <%= current_user.email %> right now.</p>
+    <% end %>
+  </div>
+
+  <div class="panel stack" style="max-width:560px">
+    <h3>Have an Invitation Token?</h3>
+    <p class="muted">Paste a token shared by a team owner or admin to join directly.</p>
+    <%= form_with url: web_accept_invitation_path, method: :post, local: true, class: "inline-form", style: "margin-top:4px" do %>
+      <input type="text" name="token" placeholder="Paste invitation token..." required />
+      <button type="submit" class="btn btn-secondary btn-sm">Redeem Token</button>
+    <% end %>
+  </div>
+</section>

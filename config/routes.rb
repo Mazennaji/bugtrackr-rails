@@ -127,6 +127,8 @@ Rails.application.routes.draw do
     get "completed", to: "workflows#completed"
     patch "completed/:id/reopen", to: "workflows#reopen_completed", as: :reopen_completed
     get "completed/export_csv", to: "workflows#export_completed_csv", as: :completed_export_csv
+    get "invitations", to: "workflows#invitations"
+    delete "invitations/:id/decline", to: "workflows#decline_invitation", as: :decline_invitation
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
@@ -143,6 +145,8 @@ Rails.application.routes.draw do
     post "team/invitations/accept", to: "workspace#accept_invitation", as: :accept_invitation
     get "templates", to: "workspace#templates"
     post "templates", to: "workspace#create_template"
+    post "templates/seed_defaults", to: "workspace#seed_default_templates", as: :seed_templates
+    patch "templates/:id", to: "workspace#update_template", as: :update_template
     delete "templates/:id", to: "workspace#destroy_template", as: :destroy_template
     post "saved_filters", to: "workspace#create_saved_filter", as: :saved_filters
     delete "saved_filters/:id", to: "workspace#destroy_saved_filter", as: :destroy_saved_filter
