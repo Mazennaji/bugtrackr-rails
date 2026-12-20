@@ -51,4 +51,126 @@ class Web::WorkflowsController < Web::BaseController
     issue.record_activity!(user: current_user, action: "updated", metadata: { groomed: true })
     redirect_to web_backlog_path, notice: "Refined Issue ##{issue.id}."
   end
+
+  SLA_TARGETS_HOURS = {
+    "critical" => 24,
+    "high" => 72,
+    "medium" => 168,
+    "low" => 336
+  }.freeze
+
+  def retro
+    return unless current_project
+
+    @sprints = current_project.sprints.order(created_at: :desc).to_a
+    @sprint = if params[:sprint_id].present?
+      @sprints.find { |s| s.id == params[:sprint_id].to_i }
+    else
+      @sprints.find { |s| s.status == "active" } || @sprints.first
+    end
+    return unless @sprint
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    sprint_issues = @sprint.issues.includes(:column, :assignee, :labels).by_severity.to_a
+    @shipped = done_col_id ? sprint_issues.select { |i| i.column_id == done_col_id } : []
+    @carried_over = done_col_id ? sprint_issues.reject { |i| i.column_id == done_col_id } : sprint_issues
+    @sprint_minutes = Worklog.where(issue_id: sprint_issues.map(&:id)).sum(:minutes)
+    @other_sprints = @sprints.reject { |s| s.id == @sprint.id }
+    @markdown = build_retro_markdown(@sprint, @shipped, @carried_over, @sprint_minutes)
+  end
+
+  def rollover_sprint
+    return redirect_to web_retro_path, alert: "Select a project first." unless current_project
+
+    from_sprint = current_project.sprints.find(params[:from_sprint_id])
+    target_sprint_id = params[:to_sprint_id].presence
+    target_sprint = target_sprint_id ? current_project.sprints.find(target_sprint_id) : nil
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    incomplete = from_sprint.issues
+    incomplete = incomplete.where.not(column_id: done_col_id) if done_col_id
+    moved_count = incomplete.count
+    incomplete.update_all(sprint_id: target_sprint&.id, updated_at: Time.current)
+
+    dest_name = target_sprint ? target_sprint.name : "Backlog"
+    redirect_to web_retro_path(sprint_id: from_sprint.id), notice: "Rolled over #{moved_count} incomplete issue(s) to #{dest_name}."
+  end
+
+  def download_retro
+    return redirect_to web_retro_path, alert: "Select a project first." unless current_project
+
+    sprint = current_project.sprints.find(params[:sprint_id])
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    sprint_issues = sprint.issues.includes(:column, :assignee).by_severity.to_a
+    shipped = done_col_id ? sprint_issues.select { |i| i.column_id == done_col_id } : []
+    carried = done_col_id ? sprint_issues.reject { |i| i.column_id == done_col_id } : sprint_issues
+    mins = Worklog.where(issue_id: sprint_issues.map(&:id)).sum(:minutes)
+
+    send_data build_retro_markdown(sprint, shipped, carried, mins),
+              filename: "#{sprint.name.parameterize}-retrospective.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def sla
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    open_scope = current_project.issues.includes(:column, :assignee).by_severity
+    open_scope = open_scope.where.not(column_id: done_col_id) if done_col_id
+
+    now = Time.current
+    @sla_rows = open_scope.map do |issue|
+      prio = issue.priority.presence || "medium"
+      target_h = SLA_TARGETS_HOURS.fetch(prio, 168)
+      elapsed_h = ((now - issue.created_at) / 3600.0).round(1)
+      pct = ((elapsed_h / target_h) * 100).round
+      state = if elapsed_h > target_h
+        "breached"
+      elsif pct >= 75
+        "at_risk"
+      else
+        "on_track"
+      end
+      { issue: issue, target_h: target_h, elapsed_h: elapsed_h, pct: pct, state: state }
+    end
+
+    @breached_count = @sla_rows.count { |r| r[:state] == "breached" }
+    @at_risk_count = @sla_rows.count { |r| r[:state] == "at_risk" }
+    @on_track_count = @sla_rows.count { |r| r[:state] == "on_track" }
+    @compliance_pct = @sla_rows.any? ? (((@sla_rows.size - @breached_count).to_f / @sla_rows.size) * 100).round : 100
+  end
+
+  private
+
+  def build_retro_markdown(sprint, shipped, carried, mins)
+    total = shipped.size + carried.size
+    rate = total.positive? ? ((shipped.size.to_f / total) * 100).round : 0
+    lines = [
+      "# Sprint Retrospective: #{sprint.name}",
+      "",
+      "- Status: #{sprint.status}",
+      "- Goal: #{sprint.goal.presence || 'Not specified'}",
+      "- Completion Rate: #{rate}% (#{shipped.size} shipped / #{total} total)",
+      "- Logged Effort: #{(mins / 60.0).round(1)}h",
+      "",
+      "## What Went Well (Shipped)"
+    ]
+    if shipped.empty?
+      lines << "- No completed issues recorded yet."
+    else
+      shipped.each { |i| lines << "- **##{i.id}** #{i.title} (#{i.assignee&.name || 'Unassigned'})" }
+    end
+    lines << ""
+    lines << "## Carried Over / Needs Follow-Up"
+    if carried.empty?
+      lines << "- Nothing carried over! 100% of planned scope completed."
+    else
+      carried.each { |i| lines << "- **##{i.id}** #{i.title} [#{i.column.name}, #{i.priority}]" }
+    end
+    lines.join("\n")
+  end
 end

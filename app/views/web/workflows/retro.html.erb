@@ -1,0 +1,105 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Retrospective</h2>
+    <% if @sprint %>
+      <span class="status-pill online"><%= @sprint.name %> (<%= @sprint.status %>)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if @sprint %>
+      <a href="<%= web_retro_download_path(sprint_id: @sprint.id) %>" class="btn btn-primary btn-sm">Download Retro (.md)</a>
+    <% end %>
+    <a href="<%= web_sprints_path %>" class="btn btn-secondary btn-sm">All Sprints</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <% if @sprints.any? %>
+      <div class="panel" style="padding:12px 16px">
+        <%= form_with url: web_retro_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+          <strong style="font-size:0.86rem">Inspect Sprint:</strong>
+          <select name="sprint_id">
+            <% @sprints.each do |sp| %>
+              <option value="<%= sp.id %>" <%= "selected" if sp.id == @sprint&.id %>><%= sp.name %> (<%= sp.status %>)</option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-secondary btn-sm">Load Retrospective</button>
+        <% end %>
+      </div>
+
+      <% if @sprint %>
+        <div class="stats-grid">
+          <div class="stat-card"><small>Shipped</small><strong style="color:#10b981"><%= @shipped.size %></strong></div>
+          <div class="stat-card"><small>Carried Over</small><strong style="color:#f59e0b"><%= @carried_over.size %></strong></div>
+          <div class="stat-card"><small>Logged Effort</small><strong><%= (@sprint_minutes / 60.0).round(1) %>h</strong></div>
+        </div>
+
+        <% if @carried_over.any? %>
+          <div class="panel">
+            <%= form_with url: web_retro_rollover_path, method: :post, local: true, class: "inline-form", style: "margin-top:0;flex-wrap:wrap" do %>
+              <input type="hidden" name="from_sprint_id" value="<%= @sprint.id %>" />
+              <strong style="font-size:0.86rem">Roll Over <%= @carried_over.size %> Incomplete Issue(s) To:</strong>
+              <select name="to_sprint_id">
+                <option value="">Unscheduled Backlog</option>
+                <% @other_sprints.each do |sp| %>
+                  <option value="<%= sp.id %>"><%= sp.name %> (<%= sp.status %>)</option>
+                <% end %>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Roll Over Incomplete</button>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="two-col">
+          <div class="panel stack">
+            <div class="panel-header">
+              <h3 style="color:#10b981">What Went Well (Shipped)</h3>
+              <span class="col-count"><%= @shipped.size %></span>
+            </div>
+            <% @shipped.each do |issue| %>
+              <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+                <strong>#<%= issue.id %> <%= issue.title %></strong>
+                <span class="muted"><%= issue.assignee&.name || "Unassigned" %></span>
+              </a>
+            <% end %>
+            <% if @shipped.empty? %>
+              <p class="muted">No issues completed in this sprint yet.</p>
+            <% end %>
+          </div>
+
+          <div class="panel stack">
+            <div class="panel-header">
+              <h3 style="color:#f59e0b">Carried Over / Incomplete</h3>
+              <span class="col-count"><%= @carried_over.size %></span>
+            </div>
+            <% @carried_over.each do |issue| %>
+              <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
+                <div>
+                  <strong>#<%= issue.id %> <%= issue.title %></strong>
+                  <div class="muted"><%= issue.column.name %></div>
+                </div>
+                <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+              </a>
+            <% end %>
+            <% if @carried_over.empty? %>
+              <p class="muted">Zero carry-over! Every sprint issue shipped.</p>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="panel stack">
+          <div class="panel-header" style="margin-bottom:4px">
+            <h3>Retrospective Markdown</h3>
+            <a href="<%= web_retro_download_path(sprint_id: @sprint.id) %>" class="btn btn-secondary btn-sm">Download .md</a>
+          </div>
+          <pre class="code-block"><code><%= @markdown %></code></pre>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="panel"><p class="muted">Create a sprint first to run sprint retrospectives.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
