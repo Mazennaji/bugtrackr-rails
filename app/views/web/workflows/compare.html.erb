@@ -1,0 +1,76 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Compare &amp; Merge Issues</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_duplicates_path %>" class="btn btn-secondary btn-sm">Duplicate Finder</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <% if @project_issues.size >= 2 %>
+      <div class="panel">
+        <%= form_with url: web_compare_path, method: :get, local: true, class: "inline-form", style: "margin-top:0;flex-wrap:wrap" do %>
+          <strong style="font-size:0.85rem">Primary Issue (Keep):</strong>
+          <select name="left_id" style="flex:1;min-width:180px">
+            <% @project_issues.each do |i| %>
+              <option value="<%= i.id %>" <%= "selected" if i.id == @left&.id %>>#<%= i.id %> <%= truncate(i.title, length: 42) %></option>
+            <% end %>
+          </select>
+          <strong style="font-size:0.85rem">Secondary Issue (Merge In):</strong>
+          <select name="right_id" style="flex:1;min-width:180px">
+            <% @project_issues.each do |i| %>
+              <option value="<%= i.id %>" <%= "selected" if i.id == @right&.id %>>#<%= i.id %> <%= truncate(i.title, length: 42) %></option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-secondary btn-sm">Compare</button>
+        <% end %>
+      </div>
+
+      <% if @left && @right %>
+        <div class="two-col">
+          <% [ [ "Primary Issue", @left ], [ "Secondary Issue", @right ] ].each do |heading, issue| %>
+            <div class="panel stack">
+              <div class="panel-header" style="margin-bottom:4px">
+                <span class="col-count"><%= heading %></span>
+                <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+              </div>
+              <h3><a href="<%= web_issue_path(issue) %>" style="text-decoration:none">#<%= issue.id %> <%= issue.title %></a></h3>
+              <p class="muted"><%= issue.description.presence || "No description." %></p>
+              <div class="stack" style="font-size:0.84rem;border-top:1px solid var(--border);padding-top:10px">
+                <div>Stage: <strong><%= issue.column.name %></strong></div>
+                <div>Assignee: <strong><%= issue.assignee&.name || "Unassigned" %></strong></div>
+                <div>Sprint: <strong><%= issue.sprint&.name || "None" %></strong></div>
+                <div>Labels: <strong><%= issue.labels.map(&:name).join(", ").presence || "None" %></strong></div>
+                <div>Subtasks: <strong><%= issue.subtasks.size %></strong> · Comments: <strong><%= issue.comments.size %></strong> · Logged: <strong><%= issue.worklogs.sum(&:minutes) %>m</strong></div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <% if @left.id != @right.id %>
+          <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <strong>Merge #<%= @right.id %> into #<%= @left.id %></strong>
+              <div class="muted">Copies labels, subtasks, description notes, and worklogs onto #<%= @left.id %>, then moves #<%= @right.id %> to the final column.</div>
+            </div>
+            <%= form_with url: web_merge_issues_path, method: :post, local: true do %>
+              <input type="hidden" name="primary_id" value="<%= @left.id %>" />
+              <input type="hidden" name="secondary_id" value="<%= @right.id %>" />
+              <button type="submit" class="btn btn-primary btn-sm">Merge #<%= @right.id %> into #<%= @left.id %></button>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% else %>
+      <div class="panel"><p class="muted">Create at least two issues in this project to compare or merge them.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
