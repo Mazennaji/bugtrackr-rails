@@ -1,0 +1,8 @@
+Hello,
+
+<%= @inviter.name %> (<%= @inviter.email %>) invited you to join <%= @team.name %> as a <%= @invitation.role.capitalize %>.
+
+Invitation Token: <%= @invitation.token %>
+Expires: <%= @invitation.expires_at.strftime("%b %d, %Y %H:%M") %>
+
+Accept your invitation here: <%= @cta_url %>
