@@ -1,12 +1,22 @@
 <header class="topbar">
-  <div class="topbar-left"><h2>Outgoing Webhooks</h2></div>
+  <div class="topbar-left">
+    <h2>Outgoing Webhooks</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @webhooks.count(&:active?) %> active</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_docs_path %>" class="btn btn-secondary btn-sm">API Docs</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
 </header>
 
 <section class="view-pane stack">
   <% if current_project %>
     <div class="panel">
+      <h3 style="margin-bottom:10px">Register Endpoint</h3>
       <%= form_with url: web_webhooks_path, method: :post, local: true, class: "stack" do %>
-        <label>Endpoint URL (HTTPS)
+        <label>Endpoint URL (HTTP or HTTPS)
           <input type="url" name="url" placeholder="https://hooks.example.com/bugtrackr" required />
         </label>
         <div class="pill-row">
@@ -22,16 +32,33 @@
     </div>
 
     <div class="panel stack">
+      <h3>Configured Webhooks</h3>
       <% if @webhooks.any? %>
         <% @webhooks.each do |h| %>
-          <div class="row-item">
-            <div>
-              <strong><%= h.url %></strong>
-              <small class="muted"> · <%= h.events.join(", ") %></small>
+          <div class="row-item" style="flex-wrap:wrap;align-items:flex-start">
+            <div style="flex:1;min-width:240px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong><%= h.url %></strong>
+                <span class="status-pill <%= h.active? ? 'online' : 'offline' %>"><%= h.active? ? "Active" : "Paused" %></span>
+              </div>
+              <div class="muted" style="margin-top:4px">Events: <%= h.events.join(", ") %></div>
+              <details style="margin-top:6px">
+                <summary class="muted" style="cursor:pointer;font-size:0.76rem">Reveal HMAC-SHA256 Signing Secret</summary>
+                <code style="display:inline-block;margin-top:4px;font-size:0.76rem"><%= h.secret %></code>
+              </details>
             </div>
-            <%= form_with url: web_destroy_webhook_path(h), method: :delete, local: true do %>
-              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-            <% end %>
+
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <%= form_with url: web_test_webhook_path(h), method: :post, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-xs">Send Test Ping</button>
+              <% end %>
+              <%= form_with url: web_toggle_webhook_path(h), method: :patch, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-xs"><%= h.active? ? "Pause" : "Resume" %></button>
+              <% end %>
+              <%= form_with url: web_destroy_webhook_path(h), method: :delete, local: true do %>
+                <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+              <% end %>
+            </div>
           </div>
         <% end %>
       <% else %>
@@ -39,6 +66,6 @@
       <% end %>
     </div>
   <% else %>
-    <p class="muted">Select or create a project first.</p>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
   <% end %>
 </section>
