@@ -144,6 +144,35 @@ class Web::WorkflowsController < Web::BaseController
     @compliance_pct = @sla_rows.any? ? (((@sla_rows.size - @breached_count).to_f / @sla_rows.size) * 100).round : 100
   end
 
+  def checklists
+    return unless current_project
+
+    @filter = %w[all open completed].include?(params[:filter]) ? params[:filter] : "open"
+    base = Subtask.joins(issue: :column)
+                  .where(columns: { project_id: current_project.id })
+                  .includes(issue: :column)
+                  .order(created_at: :desc)
+
+    @total_subtasks = base.count
+    @done_subtasks = base.where(completed: true).count
+    @open_subtasks = @total_subtasks - @done_subtasks
+    @completion_pct = @total_subtasks.positive? ? ((@done_subtasks.to_f / @total_subtasks) * 100).round : 0
+
+    @subtasks = case @filter
+    when "open" then base.where(completed: false)
+    when "completed" then base.where(completed: true)
+    else base
+    end
+  end
+
+  def toggle_checklist_item
+    return redirect_to web_checklists_path, alert: "Select a project first." unless current_project
+
+    subtask = Subtask.joins(issue: :column).where(columns: { project_id: current_project.id }).find(params[:id])
+    subtask.toggle!
+    redirect_to web_checklists_path(filter: params[:filter]), notice: "Updated checklist item '#{subtask.title}'."
+  end
+
   private
 
   def build_retro_markdown(sprint, shipped, carried, mins)
