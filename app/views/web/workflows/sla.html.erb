@@ -1,0 +1,69 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>SLA &amp; Response-Time Monitor</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @compliance_pct %>% within SLA</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_health_path %>" class="btn btn-secondary btn-sm">Project Health</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="stats-grid">
+      <div class="stat-card"><small>SLA Compliance</small><strong><%= @compliance_pct %>%</strong></div>
+      <div class="stat-card"><small>Breached</small><strong style="color:var(--primary)"><%= @breached_count %></strong></div>
+      <div class="stat-card"><small>At Risk (&ge;75%)</small><strong style="color:#f59e0b"><%= @at_risk_count %></strong></div>
+      <div class="stat-card"><small>On Track</small><strong style="color:#10b981"><%= @on_track_count %></strong></div>
+    </div>
+
+    <div class="panel" style="padding:12px 16px">
+      <span class="muted">Targets by Priority: <strong>Critical</strong> 24h · <strong>High</strong> 72h · <strong>Medium</strong> 168h (7d) · <strong>Low</strong> 336h (14d)</span>
+    </div>
+
+    <div class="panel" style="padding:0;overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Issue</th>
+            <th>Priority</th>
+            <th>Stage</th>
+            <th>Elapsed / Target</th>
+            <th>Budget Used</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @sla_rows.each do |row| %>
+            <% issue = row[:issue] %>
+            <% color = row[:state] == "breached" ? "var(--primary)" : (row[:state] == "at_risk" ? "#f59e0b" : "#10b981") %>
+            <tr>
+              <td>
+                <span class="prio prio-<%= row[:state] == 'breached' ? 'critical' : (row[:state] == 'at_risk' ? 'medium' : 'low') %>">
+                  <%= row[:state].tr("_", " ") %>
+                </span>
+              </td>
+              <td><a href="<%= web_issue_path(issue) %>" style="font-weight:700;text-decoration:none">#<%= issue.id %> <%= issue.title %></a></td>
+              <td><span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span></td>
+              <td class="muted"><%= issue.column.name %></td>
+              <td><strong><%= row[:elapsed_h] %>h</strong> / <%= row[:target_h] %>h</td>
+              <td style="min-width:140px">
+                <div class="progress-track" style="height:8px">
+                  <div class="progress-fill" style="width:<%= [ row[:pct], 100 ].min %>%;background:<%= color %>"></div>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+          <% if @sla_rows.empty? %>
+            <tr><td colspan="6" class="muted" style="text-align:center;padding:24px">No open issues to monitor right now.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
