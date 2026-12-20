@@ -10,7 +10,7 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[import labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -102,6 +102,9 @@
               <span class="accordion-caret">&#9662;</span>
             </summary>
             <ul class="nav-list compact-list">
+              <li><a href="<%= web_portfolio_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'portfolio' %>">Projects Portfolio</a></li>
+              <li><a href="<%= web_throughput_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'throughput' %>">Throughput</a></li>
+              <li><a href="<%= web_duplicates_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'duplicates' %>">Duplicate Finder</a></li>
               <li><a href="<%= web_standup_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'standup' %>">Daily Standup</a></li>
               <li><a href="<%= web_blockers_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'blockers' %>">Blockers</a></li>
               <li><a href="<%= web_leaderboard_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'leaderboard' %>">Leaderboard</a></li>
