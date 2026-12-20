@@ -3,16 +3,45 @@ class Web::WorkspaceController < Web::BaseController
 
   def search
     @query = params[:q].to_s.strip
-    if @query.present?
+    @priority_filter = Issue::PRIORITIES.include?(params[:priority]) ? params[:priority] : ""
+    if @query.present? || @priority_filter.present?
       pattern = "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%"
       team_ids = current_user.team_members.select(:team_id)
-      @found_projects = Project.where(team_id: team_ids).where("name ILIKE :q OR description ILIKE :q", q: pattern).limit(10)
-      @found_issues = Issue.joins(column: :project).includes(column: :project)
-                           .where(projects: { team_id: team_ids })
-                           .where("issues.title ILIKE :q OR issues.description ILIKE :q", q: pattern).limit(20)
+
+      @found_projects = if @query.present?
+        Project.where(team_id: team_ids).where("name ILIKE :q OR description ILIKE :q", q: pattern).limit(10)
+      else
+        []
+      end
+
+      issues_scope = Issue.joins(column: :project).includes(:assignee, :labels, column: :project)
+                          .where(projects: { team_id: team_ids })
+      issues_scope = issues_scope.where("issues.title ILIKE :q OR issues.description ILIKE :q", q: pattern) if @query.present?
+      issues_scope = issues_scope.where(priority: @priority_filter) if @priority_filter.present?
+      @found_issues = issues_scope.by_severity.limit(30)
+
+      @found_comments = if @query.present?
+        Comment.joins(issue: { column: :project }).includes(:user, issue: { column: :project })
+               .where(projects: { team_id: team_ids })
+               .where("comments.body ILIKE :q", q: pattern)
+               .order(created_at: :desc).limit(15)
+      else
+        []
+      end
+
+      @found_sprints = if @query.present?
+        Sprint.joins(:project).includes(:project)
+              .where(projects: { team_id: team_ids })
+              .where("sprints.name ILIKE :q OR sprints.goal ILIKE :q", q: pattern)
+              .order(created_at: :desc).limit(10)
+      else
+        []
+      end
     else
       @found_projects = []
       @found_issues = []
+      @found_comments = []
+      @found_sprints = []
     end
   end
 
@@ -80,18 +109,26 @@ class Web::WorkspaceController < Web::BaseController
   end
 
   def notifications
-    @notifications = current_user.notifications.recent
+    @filter = params[:filter] == "unread" ? "unread" : "all"
+    base = current_user.notifications.includes(:notifiable).recent
+    @read_count = current_user.notifications.where.not(read_at: nil).count
+    @notifications = @filter == "unread" ? base.unread : base.limit(100)
   end
 
   def mark_notification_read
     notification = current_user.notifications.find(params[:id])
     notification.mark_as_read!
-    redirect_to web_notifications_path, notice: "Marked as read."
+    redirect_to web_notifications_path(filter: params[:filter]), notice: "Marked as read."
   end
 
   def mark_all_notifications_read
     current_user.notifications.unread.update_all(read_at: Time.current)
     redirect_to web_notifications_path, notice: "All notifications marked as read."
+  end
+
+  def clear_read_notifications
+    deleted = current_user.notifications.where.not(read_at: nil).delete_all
+    redirect_to web_notifications_path, notice: "Cleared #{deleted} read notifications."
   end
 
   def team
