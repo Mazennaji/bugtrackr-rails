@@ -1,0 +1,71 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Completed Issues Archive</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @completed_issues.size %> shipped</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_completed_export_csv_path %>" class="btn btn-secondary btn-sm">Export Completed CSV</a>
+      <a href="<%= web_release_notes_path %>" class="btn btn-secondary btn-sm">Release Notes</a>
+    <% end %>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel">
+      <%= form_with url: web_completed_path, method: :get, local: true, class: "inline-form", style: "margin-top:0;flex-wrap:wrap" do %>
+        <input type="search" name="q" value="<%= @query %>" placeholder="Filter completed issues..." />
+        <select name="sprint_id">
+          <option value="">All Sprints</option>
+          <% @sprints.each do |sp| %>
+            <option value="<%= sp.id %>" <%= "selected" if @sprint_filter == sp.id.to_s %>><%= sp.name %></option>
+          <% end %>
+        </select>
+        <select name="assignee_id">
+          <option value="">All Members</option>
+          <% @team_users.each do |u| %>
+            <option value="<%= u.id %>" <%= "selected" if @assignee_filter == u.id.to_s %>><%= u.name %></option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <a href="<%= web_completed_path %>" class="btn btn-ghost btn-sm">Reset</a>
+      <% end %>
+    </div>
+
+    <div class="panel">
+      <div class="stack">
+        <% @completed_issues.each do |issue| %>
+          <div class="row-item" style="flex-wrap:wrap">
+            <div style="flex:1;min-width:220px">
+              <a href="<%= web_issue_path(issue) %>" style="font-weight:700;text-decoration:none">#<%= issue.id %> <%= issue.title %></a>
+              <div class="muted">
+                <%= issue.assignee&.name || "Unassigned" %>
+                <% if issue.sprint %>
+                  · <%= issue.sprint.name %>
+                <% end %>
+                · Shipped <%= issue.updated_at.strftime("%b %d, %Y") %>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+              <% if @first_column && @done_column && @first_column.id != @done_column.id %>
+                <%= form_with url: web_reopen_completed_path(issue), method: :patch, local: true do %>
+                  <button type="submit" class="btn btn-secondary btn-xs">Reopen to <%= @first_column.name %></button>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        <% if @completed_issues.empty? %>
+          <p class="muted">No completed issues match these filters.</p>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

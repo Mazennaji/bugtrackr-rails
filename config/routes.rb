@@ -123,6 +123,10 @@ Rails.application.routes.draw do
     get "bottlenecks", to: "workflows#bottlenecks"
     get "planner", to: "workflows#planner"
     patch "planner/:id/schedule", to: "workflows#schedule_issue", as: :planner_schedule
+    get "commands", to: "workflows#commands"
+    get "completed", to: "workflows#completed"
+    patch "completed/:id/reopen", to: "workflows#reopen_completed", as: :reopen_completed
+    get "completed/export_csv", to: "workflows#export_completed_csv", as: :completed_export_csv
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
