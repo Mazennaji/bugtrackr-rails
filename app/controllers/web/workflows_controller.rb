@@ -253,6 +253,111 @@ class Web::WorkflowsController < Web::BaseController
                 notice: target_sprint ? "Scheduled ##{issue.id} into #{target_sprint.name}." : "Moved ##{issue.id} back to Backlog."
   end
 
+  def commands
+    @query = params[:q].to_s.strip.downcase
+    catalog = [
+      { group: "Core & Planning", title: "Kanban Board", desc: "Drag-and-drop issue board with WIP badges and quick-add", path: web_board_path },
+      { group: "Core & Planning", title: "New Issue", desc: "Create a new issue from scratch or from a template", path: new_web_issue_path },
+      { group: "Core & Planning", title: "Kanban Swimlanes", desc: "Group board columns horizontally by Assignee, Priority, or Sprint", path: web_swimlanes_path },
+      { group: "Core & Planning", title: "Backlog Grooming Studio", desc: "Triage unscheduled issues with inline owner and sprint controls", path: web_backlog_path },
+      { group: "Core & Planning", title: "Issues List & Bulk Actions", desc: "Sortable table with bulk move, priority, sprint, member, and label actions", path: web_issues_list_path },
+      { group: "Core & Planning", title: "Due-Date Calendar", desc: "Monthly schedule grid with .ics calendar feed export", path: web_calendar_path },
+      { group: "Core & Planning", title: "Sprints", desc: "Create, start, and complete project sprints", path: web_sprints_path },
+      { group: "Core & Planning", title: "Sprint Capacity Planner", desc: "Balance team hour budgets against planned sprint scope", path: web_planner_path },
+      { group: "Core & Planning", title: "Completed Archive", desc: "Browse, filter, reopen, or export completed project issues", path: web_completed_path },
+      { group: "Analytics & Quality", title: "Projects Portfolio", desc: "Compare all team projects side-by-side", path: web_portfolio_path },
+      { group: "Analytics & Quality", title: "Project Health Score", desc: "0 to 100 risk grade based on overdue, critical, and blocked items", path: web_health_path },
+      { group: "Analytics & Quality", title: "SLA Monitor", desc: "Track open issue elapsed time against priority SLA budgets", path: web_sla_path },
+      { group: "Analytics & Quality", title: "Flow & Throughput", desc: "8-week created vs. completed chart and average cycle time", path: web_throughput_path },
+      { group: "Analytics & Quality", title: "Column Bottlenecks", desc: "Inspect WIP saturation and oldest waiting items per column", path: web_bottlenecks_path },
+      { group: "Analytics & Quality", title: "Activity Heatmap", desc: "12-week daily contribution intensity grid", path: web_heatmap_path },
+      { group: "Analytics & Quality", title: "Sprint Velocity", desc: "Compare sprint completion bars and average velocity", path: web_velocity_path },
+      { group: "Analytics & Quality", title: "Sprint Retrospective", desc: "Review shipped vs. carried-over items and roll over incomplete work", path: web_retro_path },
+      { group: "Analytics & Quality", title: "Duplicate Finder", desc: "Detect overlapping open issue titles and close duplicates", path: web_duplicates_path },
+      { group: "Analytics & Quality", title: "Stale Issues Detector", desc: "Find untouched open issues and bump or close them", path: web_stale_path },
+      { group: "Analytics & Quality", title: "Label Analytics", desc: "Completion bars and overdue counts per color label", path: web_label_insights_path },
+      { group: "Analytics & Quality", title: "Team Workload", desc: "Capacity bars and urgent load across every team member", path: web_workload_path },
+      { group: "Analytics & Quality", title: "Contributor Leaderboard", desc: "Rank contributors by completed work, comments, and logged hours", path: web_leaderboard_path },
+      { group: "Personal & Daily", title: "My Dashboard", desc: "Personal overview of deadlines, watched issues, and recent activity", path: web_dashboard_path },
+      { group: "Personal & Daily", title: "My Tasks", desc: "All issues assigned to you across every team and project", path: web_my_tasks_path },
+      { group: "Personal & Daily", title: "Focus Mode", desc: "Single-task spotlight with one-click 25m Pomodoro logging", path: web_focus_path },
+      { group: "Personal & Daily", title: "My Personal Timesheet", desc: "7-day daily hours breakdown and cross-project time logger", path: web_my_timesheet_path },
+      { group: "Personal & Daily", title: "Daily Standup Generator", desc: "Copy-ready 24h updates, today's tasks, and active blockers", path: web_standup_path },
+      { group: "Personal & Daily", title: "Checklists Hub", desc: "Filter and check off subtasks across the entire project", path: web_checklists_path },
+      { group: "Personal & Daily", title: "Triage Queue", desc: "Claim unassigned issues in one click", path: web_triage_path },
+      { group: "Personal & Daily", title: "Deadline Radar", desc: "Overdue, today, and weekly deadlines with +3d and +7d snooze", path: web_deadlines_path },
+      { group: "Personal & Daily", title: "Priority Matrix", desc: "2x2 urgency quadrants with one-click promote and demote", path: web_matrix_path },
+      { group: "Personal & Daily", title: "Blockers Board", desc: "View and resolve blocking dependencies", path: web_blockers_path },
+      { group: "Exports, Files & Config", title: "Files Gallery", desc: "Browse and download all project attachments in one place", path: web_files_path },
+      { group: "Exports, Files & Config", title: "Release Notes Generator", desc: "Compile completed issues into downloadable Markdown release notes", path: web_release_notes_path },
+      { group: "Exports, Files & Config", title: "Weekly Digest", desc: "7-day executive summary with Markdown download", path: web_digest_path },
+      { group: "Exports, Files & Config", title: "Printable Status Report", desc: "PDF-ready executive summary", path: web_status_report_path },
+      { group: "Exports, Files & Config", title: "Bulk & JSON Import", desc: "Paste multi-line issues or restore a full JSON project backup", path: web_import_path },
+      { group: "Exports, Files & Config", title: "Labels, Templates & Webhooks", desc: "Configure color labels, issue templates, and signed webhooks", path: web_settings_path }
+    ]
+
+    filtered = if @query.present?
+      catalog.select { |c| c[:title].downcase.include?(@query) || c[:desc].downcase.include?(@query) || c[:group].downcase.include?(@query) }
+    else
+      catalog
+    end
+    @grouped_commands = filtered.group_by { |c| c[:group] }
+  end
+
+  def completed
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    @done_column = columns.last
+    @first_column = columns.first
+    @sprints = current_project.sprints.order(created_at: :desc)
+    @team_users = current_team ? current_team.users.order(:name) : []
+    @query = params[:q].to_s.strip
+    @sprint_filter = params[:sprint_id].to_s.strip
+    @assignee_filter = params[:assignee_id].to_s.strip
+
+    if @done_column
+      scope = @done_column.issues.includes(:assignee, :sprint, :labels).reorder(updated_at: :desc)
+      scope = scope.where("issues.title ILIKE ?", "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%") if @query.present?
+      scope = scope.where(sprint_id: @sprint_filter) if @sprint_filter.present?
+      scope = scope.where(assignee_id: @assignee_filter) if @assignee_filter.present?
+      @completed_issues = scope
+    else
+      @completed_issues = []
+    end
+  end
+
+  def reopen_completed
+    return redirect_to web_completed_path, alert: "Select a project first." unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    return redirect_to web_completed_path, alert: "Create at least two columns first." if columns.size < 2
+
+    issue = current_project.issues.find(params[:id])
+    from_name = issue.column.name
+    target = columns.first
+    issue.update!(column: target)
+    issue.record_activity!(user: current_user, action: "moved", metadata: { from: from_name, to: target.name, reopened: true })
+    redirect_to web_completed_path, notice: "Reopened Issue ##{issue.id} into #{target.name}."
+  end
+
+  def export_completed_csv
+    return redirect_to web_completed_path, alert: "Select a project first." unless current_project
+
+    done_col = current_project.columns.order(:position).last
+    items = done_col ? done_col.issues.includes(:assignee, :sprint, :labels).reorder(updated_at: :desc) : []
+    rows = items.map do |i|
+      [ i.id, i.title, i.priority, i.assignee&.name, i.sprint&.name, i.labels.map(&:name).join("|"), i.updated_at.iso8601 ]
+    end
+    csv_data = CsvBuilder.generate(
+      headers: %w[id title priority assignee sprint labels completed_at],
+      rows: rows
+    )
+    send_data csv_data,
+              filename: "#{current_project.name.parameterize}-completed-#{Date.current}.csv",
+              type: "text/csv; charset=utf-8"
+  end
+
   private
 
   def build_retro_markdown(sprint, shipped, carried, mins)
