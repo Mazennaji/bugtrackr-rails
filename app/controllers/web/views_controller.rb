@@ -49,8 +49,10 @@ class Web::ViewsController < Web::BaseController
     @sort = params[:sort].to_s.presence || "newest"
     @columns = current_project.columns.order(:position)
     @sprints = current_project.sprints.order(created_at: :desc)
+    @labels = current_project.labels.order(:name)
+    @team_users = current_team ? current_team.users.order(:name) : []
 
-    scope = current_project.issues.includes(:column, :sprint, :labels, :subtasks)
+    scope = current_project.issues.includes(:column, :sprint, :assignee, :labels, :subtasks)
     scope = scope.where("issues.title ILIKE :q OR issues.description ILIKE :q", q: "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%") if @query.present?
     scope = scope.where(priority: @priority_filter) if @priority_filter.present? && Issue::PRIORITIES.include?(@priority_filter)
     scope = scope.where(column_id: @column_filter) if @column_filter.present?
@@ -98,6 +100,28 @@ class Web::ViewsController < Web::BaseController
         issues.update_all(sprint_id: nil, updated_at: Time.current)
         redirect_to web_issues_list_path, notice: "Removed #{count} issue(s) from sprint."
       end
+    when "assign"
+      assignee_id = params[:target_assignee_id].presence
+      if assignee_id
+        member_user = current_team.users.find(assignee_id)
+        issues.update_all(assignee_id: member_user.id, updated_at: Time.current)
+        redirect_to web_issues_list_path, notice: "Assigned #{count} issue(s) to #{member_user.name}."
+      else
+        issues.update_all(assignee_id: nil, updated_at: Time.current)
+        redirect_to web_issues_list_path, notice: "Unassigned #{count} issue(s)."
+      end
+    when "add_label"
+      return redirect_to web_issues_list_path, alert: "Choose a target label." if params[:target_label_id].blank?
+
+      label = current_project.labels.find(params[:target_label_id])
+      issues.find_each { |issue| issue.issue_labels.find_or_create_by!(label: label) }
+      redirect_to web_issues_list_path, notice: "Applied label '#{label.name}' to #{count} issue(s)."
+    when "remove_label"
+      return redirect_to web_issues_list_path, alert: "Choose a target label." if params[:target_label_id].blank?
+
+      label = current_project.labels.find(params[:target_label_id])
+      IssueLabel.where(issue_id: issues.select(:id), label_id: label.id).delete_all
+      redirect_to web_issues_list_path, notice: "Removed label '#{label.name}' from #{count} issue(s)."
     when "delete"
       issues.destroy_all
       redirect_to web_issues_list_path, notice: "Deleted #{count} issue(s)."
@@ -122,6 +146,40 @@ class Web::ViewsController < Web::BaseController
       @issues_by_date = {}
       @unscheduled_issues = []
     end
+  end
+
+  def export_calendar_ics
+    return redirect_to web_calendar_path, alert: "Select a project first." unless current_project
+
+    scheduled = current_project.issues.includes(:column).where.not(due_date: nil).reorder(:due_date)
+    stamp = Time.current.utc.strftime("%Y%m%dT%H%M%SZ")
+    lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//BugTrackr//Project Deadlines//EN",
+      "CALSCALE:GREGORIAN",
+      "X-WR-CALNAME:#{ics_escape(current_project.name)} Deadlines"
+    ]
+    scheduled.each do |issue|
+      due_utc = issue.due_date.utc
+      start_utc = (due_utc - 1.hour).strftime("%Y%m%dT%H%M%SZ")
+      end_utc = due_utc.strftime("%Y%m%dT%H%M%SZ")
+      lines.push(
+        "BEGIN:VEVENT",
+        "UID:bugtrackr-issue-#{issue.id}@bugtrackr.local",
+        "DTSTAMP:#{stamp}",
+        "DTSTART:#{start_utc}",
+        "DTEND:#{end_utc}",
+        "SUMMARY:#{ics_escape("##{issue.id} #{issue.title} [#{issue.priority}]")}",
+        "DESCRIPTION:#{ics_escape("Column: #{issue.column.name}\\n#{issue.description}")}",
+        "END:VEVENT"
+      )
+    end
+    lines << "END:VCALENDAR"
+
+    send_data lines.join("\r\n"),
+              filename: "#{current_project.name.parameterize}-deadlines.ics",
+              type: "text/calendar; charset=utf-8"
   end
 
   def sprint_detail
@@ -507,5 +565,9 @@ class Web::ViewsController < Web::BaseController
     Date.strptime("#{raw}-01", "%Y-%m-%d").beginning_of_month
   rescue ArgumentError
     Date.current.beginning_of_month
+  end
+
+  def ics_escape(text)
+    text.to_s.gsub("\\", "\\\\\\").gsub(";", "\\;").gsub(",", "\\,").gsub(/\r?\n/, "\\n")
   end
 end
