@@ -1,0 +1,60 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Kanban Swimlanes</h2>
+    <% if current_project %>
+      <span class="status-pill online">Grouped by <%= @group_by.capitalize %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_swimlanes_path(group_by: "assignee") %>" class="btn btn-sm <%= @group_by == 'assignee' ? 'btn-primary' : 'btn-secondary' %>">By Assignee</a>
+    <a href="<%= web_swimlanes_path(group_by: "priority") %>" class="btn btn-sm <%= @group_by == 'priority' ? 'btn-primary' : 'btn-secondary' %>">By Priority</a>
+    <a href="<%= web_swimlanes_path(group_by: "sprint") %>" class="btn btn-sm <%= @group_by == 'sprint' ? 'btn-primary' : 'btn-secondary' %>">By Sprint</a>
+    <a href="<%= web_board_path %>" class="btn btn-ghost btn-sm">Standard Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <% @lanes.each do |lane| %>
+      <details class="panel stack" open>
+        <summary style="list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;align-items:center;gap:10px">
+            <h3 style="font-size:1rem"><%= lane[:title] %></h3>
+            <span class="col-count"><%= lane[:issues].size %> issues</span>
+          </div>
+          <span class="muted" style="font-size:0.78rem">Toggle lane &#9662;</span>
+        </summary>
+
+        <div class="kanban-board" style="padding-top:10px;padding-bottom:4px">
+          <% @columns.each do |col| %>
+            <% col_items = lane[:issues].select { |i| i.column_id == col.id } %>
+            <div class="kanban-col" style="min-width:250px">
+              <div class="col-header">
+                <h3><%= col.name %></h3>
+                <span class="col-count"><%= col_items.size %></span>
+              </div>
+              <div class="col-cards">
+                <% col_items.each do |issue| %>
+                  <div class="issue-card" style="cursor:default">
+                    <h4>
+                      <a href="<%= web_issue_path(issue) %>" style="text-decoration:none;color:inherit">#<%= issue.id %> <%= issue.title %></a>
+                    </h4>
+                    <div class="card-meta">
+                      <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+                      <span><%= issue.assignee&.name || "Unassigned" %></span>
+                    </div>
+                  </div>
+                <% end %>
+                <% if col_items.empty? %>
+                  <p class="muted" style="font-size:0.76rem">Empty</p>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
