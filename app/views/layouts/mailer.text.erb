@@ -1,1 +1,8 @@
+<%= (@email_category.presence || "WORKSPACE NOTIFICATION").upcase %>
+<%= @email_title if @email_title.present? %>
+============================================================
+
 <%= yield %>
+
+------------------------------------------------------------
+Manage notifications: <%= web_notifications_url %>
