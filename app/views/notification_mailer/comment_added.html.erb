@@ -1,35 +1,20 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <style>
-      body { font-family: Arial, sans-serif; color: #333; }
-      .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-      .header { background: #1a1a2e; color: white; padding: 20px; border-radius: 8px 8px 0 0; }
-      .body { background: #f9f9f9; padding: 20px; border-radius: 0 0 8px 8px; }
-      .comment-box { background: white; border-left: 4px solid #4CAF50; padding: 15px; margin: 15px 0; border-radius: 0 8px 8px 0; }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <div class="header">
-        <h2>BugTrackr</h2>
-        <p>New comment on your issue</p>
-      </div>
-      <div class="body">
-        <p>Hi <strong><%= @user.name %></strong>,</p>
-        <p>A new comment was added to <strong><%= @issue.title %></strong>:</p>
+<p style="margin:0 0 14px 0;color:#1e293b;">Hi <strong><%= @user.name %></strong>,</p>
 
-        <div class="comment-box">
-          <p><strong><%= @comment.user.name %></strong> said:</p>
-          <p><%= @comment.body %></p>
-        </div>
+<p style="margin:0 0 16px 0;color:#475569;">
+  <strong><%= @comment.user.name %></strong> posted a new comment on <strong>#<%= @issue.id %> <%= @issue.title %></strong> in <%= @project.name %>:
+</p>
 
-        <p>Project: <strong><%= @project.name %></strong></p>
+<div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #3b82f6;border-radius:10px;padding:16px 18px;margin:0 0 20px 0;">
+  <div style="font-size:12px;color:#64748b;margin-bottom:6px;">
+    <strong style="color:#0f172a;"><%= @comment.user.name %></strong> · <%= @comment.created_at.strftime("%b %d, %Y at %H:%M") %>
+  </div>
+  <p style="margin:0;color:#1e293b;font-size:14px;line-height:1.6;white-space:pre-line;"><%= @comment.body %></p>
+</div>
 
-        <p style="margin-top: 20px; color: #999; font-size: 12px;">
-          You are receiving this email because you are assigned to this issue on BugTrackr.
-        </p>
-      </div>
-    </div>
-  </body>
-</html>
+<% if @cta_url.present? %>
+  <div style="margin:22px 0 8px 0;">
+    <a href="<%= @cta_url %>" style="display:inline-block;padding:11px 22px;background-color:#0f172a;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Reply on Issue #<%= @issue.id %> &rarr;
+    </a>
+  </div>
+<% end %>
