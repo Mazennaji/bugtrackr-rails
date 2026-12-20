@@ -104,6 +104,9 @@ Rails.application.routes.draw do
     get "my_timesheet", to: "insights#my_timesheet"
     post "my_timesheet/log", to: "insights#log_personal_time", as: :my_timesheet_log
     get "my_timesheet/export_csv", to: "insights#export_my_timesheet_csv", as: :my_timesheet_export
+    get "swimlanes", to: "workflows#swimlanes"
+    get "backlog", to: "workflows#backlog"
+    patch "backlog/:id/groom", to: "workflows#groom_issue", as: :groom_issue
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
