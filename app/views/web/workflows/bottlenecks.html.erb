@@ -1,0 +1,54 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Column Bottlenecks &amp; Stage Aging</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_throughput_path %>" class="btn btn-secondary btn-sm">Throughput</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="stack">
+      <% @stage_rows.each do |row| %>
+        <% col = row[:column] %>
+        <div class="panel stack" style="<%= 'border-left:4px solid var(--primary)' if row[:wip_alert] %>">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <h3><%= col.name %></h3>
+              <span class="col-count"><%= row[:count] %> issues (<%= row[:share_pct] %>%)</span>
+              <% if row[:wip_alert] %>
+                <span class="prio prio-critical">WIP Bottleneck</span>
+              <% elsif row[:is_terminal] %>
+                <span class="prio prio-low">Completed Stage</span>
+              <% end %>
+            </div>
+            <span class="muted">Avg time since last touch: <strong><%= row[:avg_age_h] %>h</strong></span>
+          </div>
+
+          <div class="progress-track" style="height:8px">
+            <div class="progress-fill" style="width:<%= row[:share_pct] %>%;background:<%= row[:wip_alert] ? 'var(--primary)' : '#3b82f6' %>"></div>
+          </div>
+
+          <% if row[:oldest] && !row[:is_terminal] %>
+            <div class="row-item">
+              <div>
+                <span class="muted">Oldest item in stage:</span>
+                <a href="<%= web_issue_path(row[:oldest]) %>" style="font-weight:700;color:var(--link-accent);margin-left:6px">
+                  #<%= row[:oldest].id %> <%= row[:oldest].title %>
+                </a>
+              </div>
+              <span class="muted">Touched <%= row[:oldest].updated_at.strftime("%b %d, %H:%M") %></span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

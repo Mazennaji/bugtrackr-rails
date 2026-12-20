@@ -1,0 +1,58 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Contribution Activity Heatmap</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @total_contributions %> events (12w)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_activity_path %>" class="btn btn-secondary btn-sm">Activity Feed</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel" style="padding:12px 16px">
+      <%= form_with url: web_heatmap_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+        <strong style="font-size:0.86rem">Contributor Filter:</strong>
+        <select name="user_id">
+          <option value="">Entire Team</option>
+          <% @team_users.each do |u| %>
+            <option value="<%= u.id %>" <%= "selected" if @selected_user_id == u.id %>><%= u.name %></option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+      <% end %>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><small>Total Contributions</small><strong><%= @total_contributions %></strong></div>
+      <div class="stat-card"><small>Active Days</small><strong><%= @active_days %></strong></div>
+      <div class="stat-card">
+        <small>Peak Day</small>
+        <strong><%= @peak_day && @peak_day[:count].positive? ? "#{@peak_day[:count]} (#{@peak_day[:date].strftime('%b %d')})" : "0" %></strong>
+      </div>
+    </div>
+
+    <div class="panel stack" style="overflow-x:auto">
+      <div class="panel-header" style="margin-bottom:6px">
+        <h3>12-Week Daily Intensity Grid</h3>
+        <span class="muted">Columns = Weeks · Rows = Sun to Sat</span>
+      </div>
+      <div class="heatmap-columns">
+        <% @weeks.each do |week| %>
+          <div class="heatmap-week">
+            <% week.each do |cell| %>
+              <% c = cell[:count] %>
+              <% lvl = c.zero? ? 0 : (c <= 2 ? 1 : (c <= 5 ? 2 : 3)) %>
+              <div class="heatmap-cell heat-<%= lvl %>" title="<%= cell[:date].strftime('%b %d, %Y') %>: <%= c %> event(s)"></div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

@@ -173,6 +173,55 @@ class Web::WorkflowsController < Web::BaseController
     redirect_to web_checklists_path(filter: params[:filter]), notice: "Updated checklist item '#{subtask.title}'."
   end
 
+  def heatmap
+    return unless current_project
+
+    @team_users = current_team ? current_team.users.order(:name) : []
+    @selected_user_id = params[:user_id].presence&.to_i
+    start_date = 11.weeks.ago.beginning_of_week(:sunday).to_date
+    end_date = Date.current.end_of_week(:sunday)
+
+    acts = Activity.joins(issue: :column).where(columns: { project_id: current_project.id }, created_at: start_date.beginning_of_day..end_date.end_of_day)
+    comments = Comment.joins(issue: :column).where(columns: { project_id: current_project.id }, created_at: start_date.beginning_of_day..end_date.end_of_day)
+    logs = Worklog.joins(issue: :column).where(columns: { project_id: current_project.id }, logged_at: start_date.beginning_of_day..end_date.end_of_day)
+
+    if @selected_user_id
+      acts = acts.where(user_id: @selected_user_id)
+      comments = comments.where(user_id: @selected_user_id)
+      logs = logs.where(user_id: @selected_user_id)
+    end
+
+    counts = Hash.new(0)
+    acts.pluck(:created_at).each { |t| counts[t.to_date] += 1 }
+    comments.pluck(:created_at).each { |t| counts[t.to_date] += 1 }
+    logs.pluck(:logged_at).compact.each { |t| counts[t.to_date] += 1 }
+
+    @days = (start_date..end_date).map { |d| { date: d, count: counts[d] } }
+    @weeks = @days.each_slice(7).to_a
+    @total_contributions = @days.sum { |d| d[:count] }
+    @active_days = @days.count { |d| d[:count].positive? }
+    @peak_day = @days.max_by { |d| d[:count] }
+  end
+
+  def bottlenecks
+    return unless current_project
+
+    columns = current_project.columns.order(:position).includes(issues: :assignee).to_a
+    now = Time.current
+    total_issues = [ columns.sum { |c| c.issues.size }, 1 ].max
+
+    @stage_rows = columns.each_with_index.map do |col, idx|
+      items = col.issues.to_a
+      ages_h = items.map { |i| ((now - i.updated_at) / 3600.0).round(1) }
+      avg_age_h = ages_h.any? ? (ages_h.sum / ages_h.size).round(1) : 0
+      oldest = items.min_by(&:updated_at)
+      is_terminal = columns.size > 1 && idx == columns.size - 1
+      wip_alert = !is_terminal && idx.positive? && items.size >= 5
+      share_pct = ((items.size.to_f / total_issues) * 100).round
+      { column: col, count: items.size, avg_age_h: avg_age_h, oldest: oldest, is_terminal: is_terminal, wip_alert: wip_alert, share_pct: share_pct }
+    end
+  end
+
   private
 
   def build_retro_markdown(sprint, shipped, carried, mins)

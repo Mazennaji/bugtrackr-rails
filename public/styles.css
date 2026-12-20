@@ -984,6 +984,22 @@ input:focus, textarea:focus, select:focus {
 [data-theme="light"] .http-patch { background: #fffbeb; color: #b45309; }
 [data-theme="light"] .http-delete { background: #fef2f2; color: #b91c1c; }
 
+/* Contribution Heatmap */
+.heatmap-columns { display: flex; gap: 6px; padding: 6px 2px; }
+.heatmap-week { display: flex; flex-direction: column; gap: 6px; }
+.heatmap-cell {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  transition: transform 0.12s ease;
+}
+.heatmap-cell:hover { transform: scale(1.2); border-color: var(--text); }
+.heat-0 { background: var(--surface-2); }
+.heat-1 { background: rgba(16, 185, 129, 0.35); }
+.heat-2 { background: rgba(16, 185, 129, 0.65); }
+.heat-3 { background: #10b981; }
+
 /* Profile Hero & Avatars */
 .profile-hero {
   background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
