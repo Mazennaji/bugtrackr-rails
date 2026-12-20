@@ -1,0 +1,62 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Flow &amp; Throughput Analytics</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= current_project.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_velocity_path %>" class="btn btn-secondary btn-sm">Sprint Velocity</a>
+    <a href="<%= web_analytics_path %>" class="btn btn-primary btn-sm">Project Analytics</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Created (8 Weeks)</small>
+        <strong><%= @total_created_8w %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Completed (8 Weeks)</small>
+        <strong style="color:#10b981"><%= @total_completed_8w %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Net Backlog Delta</small>
+        <% net = @total_created_8w - @total_completed_8w %>
+        <strong style="color:<%= net > 0 ? 'var(--primary)' : '#10b981' %>"><%= net.positive? ? "+#{net}" : net %></strong>
+      </div>
+      <div class="stat-card">
+        <small>Avg Cycle Time</small>
+        <strong><%= @avg_cycle_hours %>h</strong>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <div class="panel-header" style="margin-bottom:4px">
+        <h3>Weekly Created vs. Completed (Last 8 Weeks)</h3>
+        <span class="muted">Red = Created · Green = Completed</span>
+      </div>
+
+      <% @weeks.each do |wk| %>
+        <% c_pct = ((wk[:created].to_f / @max_bar) * 100).round %>
+        <% d_pct = ((wk[:completed].to_f / @max_bar) * 100).round %>
+        <div class="stack" style="gap:6px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem">
+            <strong>Week of <%= wk[:label] %></strong>
+            <span class="muted">Created: <strong><%= wk[:created] %></strong> · Completed: <strong><%= wk[:completed] %></strong></span>
+          </div>
+          <div class="progress-track" style="height:8px">
+            <div class="progress-fill" style="width:<%= c_pct %>%;background:var(--primary)"></div>
+          </div>
+          <div class="progress-track" style="height:8px">
+            <div class="progress-fill" style="width:<%= d_pct %>%;background:#10b981"></div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
