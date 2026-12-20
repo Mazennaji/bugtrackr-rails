@@ -31,6 +31,15 @@
         </div>
 
         <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px" class="stack">
+          <strong style="font-size:0.88rem">Clone Project Template</strong>
+          <p class="muted">Duplicates columns, color labels, and issue templates into a fresh project.</p>
+          <%= form_with url: web_clone_project_path, method: :post, local: true, class: "inline-form", style: "margin-top:0" do %>
+            <input type="text" name="name" value="<%= current_project.name %> (Copy)" required />
+            <button type="submit" class="btn btn-secondary btn-sm">Clone Structure</button>
+          <% end %>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px" class="stack">
           <strong style="font-size:0.88rem;color:var(--primary)">Danger Zone</strong>
           <p class="muted">Permanently deletes this project, all its columns, and all its issues.</p>
           <%= form_with url: web_destroy_project_path, method: :delete, local: true do %>

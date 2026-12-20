@@ -27,6 +27,7 @@ Rails.application.routes.draw do
 
     resources :issues, only: [ :new, :create, :show, :update, :destroy ] do
       member do
+        get :export_md
         patch :move
         post :clone
         post :comments, action: :create_comment
@@ -58,6 +59,7 @@ Rails.application.routes.draw do
     get "time_reports/export_csv", to: "views#export_timesheet_csv", as: :export_timesheet_csv
     get "settings", to: "views#settings"
     patch "settings/project", to: "views#update_project_settings", as: :update_project_settings
+    post "settings/clone_project", to: "views#clone_project", as: :clone_project
     delete "settings/project", to: "views#destroy_project", as: :destroy_project
     patch "settings/team", to: "views#update_team_settings", as: :update_team_settings
     get "export_json", to: "views#export_json", as: :export_json
@@ -111,6 +113,8 @@ Rails.application.routes.draw do
     post "retro/rollover", to: "workflows#rollover_sprint", as: :retro_rollover
     get "retro/download", to: "workflows#download_retro", as: :retro_download
     get "sla", to: "workflows#sla"
+    get "checklists", to: "workflows#checklists"
+    patch "checklists/:id/toggle", to: "workflows#toggle_checklist_item", as: :toggle_checklist_item
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

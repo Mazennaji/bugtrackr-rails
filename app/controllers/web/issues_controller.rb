@@ -38,6 +38,40 @@ class Web::IssuesController < Web::BaseController
     @is_bookmarked = current_user.bookmarks.exists?(issue_id: @issue.id)
     @available_labels = current_project.labels.where.not(id: @issue.label_ids).order(:name)
     @project_issues = current_project.issues.where.not(id: @issue.id).order(:id)
+    @prev_issue = current_project.issues.where("issues.id < ?", @issue.id).reorder(id: :desc).first
+    @next_issue = current_project.issues.where("issues.id > ?", @issue.id).reorder(id: :asc).first
+  end
+
+  def export_md
+    lines = [
+      "# Issue ##{@issue.id}: #{@issue.title}",
+      "",
+      "- **Project:** #{current_project.name}",
+      "- **Stage:** #{@issue.column.name}",
+      "- **Priority:** #{@issue.priority || 'none'}",
+      "- **Assignee:** #{@issue.assignee&.name || 'Unassigned'}",
+      "- **Sprint:** #{@issue.sprint&.name || 'None'}",
+      "- **Due Date:** #{@issue.due_date&.strftime('%Y-%m-%d %H:%M') || 'None'}",
+      "- **Labels:** #{@issue.labels.map(&:name).join(', ').presence || 'None'}",
+      "",
+      "## Description",
+      @issue.description.presence || "No description provided.",
+      ""
+    ]
+    if @issue.subtasks.any?
+      lines << "## Subtasks"
+      @issue.subtasks.each { |st| lines << "- [#{st.completed? ? 'x' : ' '}] #{st.title}" }
+      lines << ""
+    end
+    if @issue.comments.any?
+      lines << "## Comments"
+      @issue.comments.includes(:user).order(created_at: :asc).each do |c|
+        lines << "- **#{c.user.name}** (#{c.created_at.strftime('%Y-%m-%d %H:%M')}): #{c.body}"
+      end
+    end
+    send_data lines.join("\n"),
+              filename: "issue-#{@issue.id}-#{@issue.title.parameterize.presence || 'spec'}.md",
+              type: "text/markdown; charset=utf-8"
   end
 
   def update
