@@ -1,0 +1,55 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Team Projects Portfolio</h2>
+    <% if current_team %>
+      <span class="status-pill online"><%= current_team.name %> (<%= @project_cards.size %> projects)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_workload_path %>" class="btn btn-secondary btn-sm">Team Workload</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Current Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_team %>
+    <% if @project_cards.any? %>
+      <div class="card-grid">
+        <% @project_cards.each do |card| %>
+          <% proj = card[:project] %>
+          <div class="panel stack" style="<%= 'border-color:var(--primary)' if proj.id == current_project&.id %>">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+              <div>
+                <h3 style="font-size:1.08rem"><%= proj.name %></h3>
+                <p class="muted"><%= proj.description.presence || "No project description." %></p>
+              </div>
+              <span class="col-count"><%= card[:pct] %>%</span>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill" style="width:<%= card[:pct] %>%"></div>
+            </div>
+
+            <div class="card-meta">
+              <span>Open: <strong><%= card[:open] %></strong> · Done: <strong><%= card[:done] %></strong></span>
+              <span style="<%= 'color:var(--primary);font-weight:700' if card[:overdue].positive? %>">Overdue: <%= card[:overdue] %></span>
+            </div>
+
+            <div class="card-meta">
+              <span>Critical Open: <strong><%= card[:critical] %></strong></span>
+              <span><%= card[:active_sprint] ? "Sprint: #{card[:active_sprint].name}" : "No active sprint" %></span>
+            </div>
+
+            <a href="<%= web_board_path(team_id: current_team.id, project_id: proj.id) %>" class="btn <%= proj.id == current_project&.id ? 'btn-primary' : 'btn-secondary' %> btn-sm btn-full">
+              <%= proj.id == current_project&.id ? "Active Board" : "Switch & Open Board" %> &rarr;
+            </a>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="panel"><p class="muted">No projects in this team yet. Use the workspace switcher to create one.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a team first.</p></div>
+  <% end %>
+</section>
