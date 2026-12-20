@@ -132,6 +132,8 @@ Rails.application.routes.draw do
     delete "invitations/:id/decline", to: "workflows#decline_invitation", as: :decline_invitation
     get "compare", to: "workflows#compare"
     post "compare/merge", to: "workflows#merge_issues", as: :merge_issues
+    get "critical_path", to: "workflows#critical_path"
+    get "members/:id", to: "workflows#member_spotlight", as: :member_spotlight
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
