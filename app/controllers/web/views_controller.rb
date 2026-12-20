@@ -57,11 +57,11 @@ class Web::ViewsController < Web::BaseController
     scope = scope.where(sprint_id: @sprint_filter) if @sprint_filter.present?
 
     @issues = case @sort
-    when "oldest" then scope.order(created_at: :asc)
-    when "due_date" then scope.order(Arel.sql("due_date ASC NULLS LAST"))
-    when "priority" then scope.order(priority: :desc, created_at: :desc)
-    when "title" then scope.order(title: :asc)
-    else scope.order(created_at: :desc)
+    when "oldest" then scope.reorder(created_at: :asc)
+    when "due_date" then scope.reorder(Arel.sql("issues.due_date ASC NULLS LAST, issues.created_at DESC"))
+    when "priority" then scope.by_severity
+    when "title" then scope.reorder(title: :asc)
+    else scope.reorder(created_at: :desc)
     end
   end
 
@@ -130,9 +130,9 @@ class Web::ViewsController < Web::BaseController
     @sprint = current_project.sprints.find(params[:id])
     @progress = @sprint.progress
     @columns = current_project.columns.order(:position)
-    @sprint_issues = @sprint.issues.includes(:column, :labels).order(priority: :desc, created_at: :desc)
+    @sprint_issues = @sprint.issues.includes(:column, :labels).by_severity
     @issues_by_column = @sprint_issues.group_by(&:column_id)
-    @backlog_issues = current_project.issues.where(sprint_id: nil).includes(:column).order(created_at: :desc)
+    @backlog_issues = current_project.issues.where(sprint_id: nil).includes(:column).reorder(created_at: :desc)
   end
 
   def assign_sprint_issue
@@ -265,10 +265,10 @@ class Web::ViewsController < Web::BaseController
     }
 
     @issues = case @tab
-    when "overdue" then base.where("due_date < ?", Time.current).order(:due_date)
-    when "urgent" then base.where(priority: %w[high critical]).order(priority: :desc, created_at: :desc)
-    when "week" then base.where(due_date: Time.current..7.days.from_now).order(:due_date)
-    else base.order(created_at: :desc)
+    when "overdue" then base.where("due_date < ?", Time.current).reorder(:due_date)
+    when "urgent" then base.where(priority: %w[high critical]).by_severity
+    when "week" then base.where(due_date: Time.current..7.days.from_now).reorder(:due_date)
+    else base.reorder(created_at: :desc)
     end
   end
 
@@ -296,7 +296,7 @@ class Web::ViewsController < Web::BaseController
     return unless current_project
 
     @columns = current_project.columns.order(:position)
-    @unassigned_issues = current_project.issues.where(assignee_id: nil).includes(:column, :labels).order(priority: :desc, created_at: :desc)
+    @unassigned_issues = current_project.issues.where(assignee_id: nil).includes(:column, :labels).by_severity
   end
 
   def claim_issue

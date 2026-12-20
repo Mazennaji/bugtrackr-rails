@@ -12,7 +12,7 @@ class Web::InsightsController < Web::BaseController
                                     .includes(:user, :issue)
                                     .recent
                                     .limit(25)
-    @in_progress_issues = current_project.issues.where(column_id: in_progress_cols.map(&:id)).includes(:column, :assignee).order(priority: :desc)
+    @in_progress_issues = current_project.issues.where(column_id: in_progress_cols.map(&:id)).includes(:column, :assignee).by_severity
     @blocked_deps = IssueDependency.joins(issue: :column)
                                    .where(columns: { project_id: current_project.id })
                                    .includes(issue: :column, blocker: :column)
@@ -25,7 +25,7 @@ class Web::InsightsController < Web::BaseController
     columns = current_project.columns.order(:position).to_a
     in_progress_cols = columns.size > 2 ? columns[1..-2] : columns.first(1)
     yesterday = Activity.joins(issue: :column).where(columns: { project_id: current_project.id }).where(created_at: 24.hours.ago..Time.current).includes(:user, :issue).recent.limit(25)
-    in_progress = current_project.issues.where(column_id: in_progress_cols.map(&:id)).includes(:column, :assignee).order(priority: :desc)
+    in_progress = current_project.issues.where(column_id: in_progress_cols.map(&:id)).includes(:column, :assignee).by_severity
     deps = IssueDependency.joins(issue: :column).where(columns: { project_id: current_project.id }).includes(:issue, :blocker)
 
     send_data build_standup_markdown(yesterday, in_progress, deps),
