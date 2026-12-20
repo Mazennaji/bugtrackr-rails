@@ -1,0 +1,98 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Capacity &amp; Scope Planner</h2>
+    <% if @sprint %>
+      <span class="status-pill online"><%= @sprint.name %> (<%= @utilization_pct %>% capacity)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_sprints_path %>" class="btn btn-secondary btn-sm">Manage Sprints</a>
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <% if @sprints.any? %>
+      <div class="panel" style="padding:12px 16px">
+        <%= form_with url: web_planner_path, method: :get, local: true, class: "inline-form", style: "margin-top:0;flex-wrap:wrap" do %>
+          <strong style="font-size:0.86rem">Target Sprint:</strong>
+          <select name="sprint_id">
+            <% @sprints.each do |sp| %>
+              <option value="<%= sp.id %>" <%= "selected" if sp.id == @sprint&.id %>><%= sp.name %> (<%= sp.status %>)</option>
+            <% end %>
+          </select>
+          <strong style="font-size:0.86rem">Hours / Member:</strong>
+          <input type="number" name="hours_per_member" min="4" max="80" value="<%= @hours_per_member %>" style="max-width:90px" />
+          <button type="submit" class="btn btn-secondary btn-sm">Recalculate Capacity</button>
+        <% end %>
+      </div>
+
+      <% bar_color = @utilization_pct > 100 ? "var(--primary)" : (@utilization_pct >= 80 ? "#f59e0b" : "#10b981") %>
+      <div class="panel stack">
+        <div class="panel-header" style="margin-bottom:4px">
+          <div>
+            <h3>Capacity Budget (<%= @member_count %> member<%= "s" if @member_count != 1 %> &times; <%= @hours_per_member %>h = <%= @capacity_hours %>h)</h3>
+            <p class="muted">Estimated Weights: Critical 8h · High 5h · Medium 3h · Low 1.5h</p>
+          </div>
+          <strong style="color:<%= bar_color %>"><%= @planned_hours %>h / <%= @capacity_hours %>h (<%= @utilization_pct %>%)</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:<%= [ @utilization_pct, 100 ].min %>%;background:<%= bar_color %>"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel stack">
+          <div class="panel-header">
+            <h3>Unscheduled Backlog</h3>
+            <span class="col-count"><%= @backlog_issues.size %></span>
+          </div>
+          <% @backlog_issues.each do |issue| %>
+            <% est = Web::WorkflowsController::PRIORITY_EFFORT_HOURS.fetch(issue.priority.to_s, 3.0) %>
+            <div class="row-item">
+              <div>
+                <a href="<%= web_issue_path(issue) %>" style="font-weight:700;text-decoration:none">#<%= issue.id %> <%= issue.title %></a>
+                <div class="muted"><%= issue.priority %> (~<%= est %>h) · <%= issue.assignee&.name || "Unassigned" %></div>
+              </div>
+              <% if @sprint %>
+                <%= form_with url: web_planner_schedule_path(issue, sprint_id: @sprint.id, view_sprint_id: @sprint.id, hours_per_member: @hours_per_member), method: :patch, local: true do %>
+                  <button type="submit" class="btn btn-primary btn-xs">+ Plan</button>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+          <% if @backlog_issues.empty? %>
+            <p class="muted">No unscheduled backlog items left.</p>
+          <% end %>
+        </div>
+
+        <div class="panel stack">
+          <div class="panel-header">
+            <h3>Planned in <%= @sprint&.name %></h3>
+            <span class="col-count"><%= @sprint_issues.size %></span>
+          </div>
+          <% @sprint_issues.each do |issue| %>
+            <% est = Web::WorkflowsController::PRIORITY_EFFORT_HOURS.fetch(issue.priority.to_s, 3.0) %>
+            <div class="row-item">
+              <div>
+                <a href="<%= web_issue_path(issue) %>" style="font-weight:700;text-decoration:none">#<%= issue.id %> <%= issue.title %></a>
+                <div class="muted"><%= issue.column.name %> · <%= issue.priority %> (~<%= est %>h)</div>
+              </div>
+              <%= form_with url: web_planner_schedule_path(issue, sprint_id: "", view_sprint_id: @sprint&.id, hours_per_member: @hours_per_member), method: :patch, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-xs">&larr; Backlog</button>
+              <% end %>
+            </div>
+          <% end %>
+          <% if @sprint_issues.empty? %>
+            <p class="muted">Add issues from the backlog on the left to build sprint scope.</p>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="panel"><p class="muted">Create an active or planned sprint first to plan capacity.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
