@@ -222,6 +222,37 @@ class Web::WorkflowsController < Web::BaseController
     end
   end
 
+  PRIORITY_EFFORT_HOURS = { "critical" => 8.0, "high" => 5.0, "medium" => 3.0, "low" => 1.5 }.freeze
+
+  def planner
+    return unless current_project
+
+    @sprints = current_project.sprints.where.not(status: "completed").order(created_at: :desc).to_a
+    @sprint = if params[:sprint_id].present?
+      @sprints.find { |s| s.id == params[:sprint_id].to_i }
+    else
+      @sprints.find { |s| s.status == "active" } || @sprints.first
+    end
+    @hours_per_member = params[:hours_per_member].to_i.positive? ? params[:hours_per_member].to_i.clamp(4, 80) : 20
+    @member_count = current_team ? [ current_team.team_members.count, 1 ].max : 1
+    @capacity_hours = @member_count * @hours_per_member
+
+    @backlog_issues = current_project.issues.where(sprint_id: nil).includes(:column, :assignee).by_severity
+    @sprint_issues = @sprint ? @sprint.issues.includes(:column, :assignee).by_severity.to_a : []
+    @planned_hours = @sprint_issues.sum { |i| PRIORITY_EFFORT_HOURS.fetch(i.priority.to_s, 3.0) }.round(1)
+    @utilization_pct = @capacity_hours.positive? ? ((@planned_hours / @capacity_hours) * 100).round : 0
+  end
+
+  def schedule_issue
+    return redirect_to web_planner_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    target_sprint = params[:sprint_id].present? ? current_project.sprints.find(params[:sprint_id]) : nil
+    issue.update!(sprint: target_sprint)
+    redirect_to web_planner_path(sprint_id: params[:view_sprint_id], hours_per_member: params[:hours_per_member]),
+                notice: target_sprint ? "Scheduled ##{issue.id} into #{target_sprint.name}." : "Moved ##{issue.id} back to Backlog."
+  end
+
   private
 
   def build_retro_markdown(sprint, shipped, carried, mins)
