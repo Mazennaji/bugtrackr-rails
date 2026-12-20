@@ -1,0 +1,13 @@
+Hi <%= @user.name %>,
+
+Here is your 7-day executive snapshot for <%= @project.name %>:
+
+- Created (7d): <%= @stats[:created].to_i %>
+- Completed (7d): <%= @stats[:completed].to_i %>
+- Overdue Open: <%= @stats[:overdue].to_i %>
+- Overall Progress: <%= @stats[:completion_pct].to_i %>%
+
+<% if Array(@stats[:urgent_issues]).any? %>Priority Focus Items:
+<% Array(@stats[:urgent_issues]).first(5).each do |item| %>- #<%= item.id %> <%= item.title %> (<%= item.priority.to_s.upcase %>)
+<% end %><% end %>
+View full digest: <%= @cta_url %>
