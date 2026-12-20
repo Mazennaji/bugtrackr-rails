@@ -107,6 +107,10 @@ Rails.application.routes.draw do
     get "swimlanes", to: "workflows#swimlanes"
     get "backlog", to: "workflows#backlog"
     patch "backlog/:id/groom", to: "workflows#groom_issue", as: :groom_issue
+    get "retro", to: "workflows#retro"
+    post "retro/rollover", to: "workflows#rollover_sprint", as: :retro_rollover
+    get "retro/download", to: "workflows#download_retro", as: :retro_download
+    get "sla", to: "workflows#sla"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
