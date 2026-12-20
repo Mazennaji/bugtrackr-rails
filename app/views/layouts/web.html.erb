@@ -11,7 +11,7 @@
 <body>
   <% if current_user %>
     <% insights_actions = %w[completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
-    <% config_actions = %w[import labels templates webhooks team settings admin] %>
+    <% config_actions = %w[import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
     <div class="app-shell">
@@ -155,6 +155,7 @@
               <li><a href="<%= web_templates_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'templates' %>">Templates</a></li>
               <li><a href="<%= web_webhooks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'webhooks' %>">Webhooks</a></li>
               <li><a href="<%= web_team_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'team' %>">Team &amp; Invites</a></li>
+              <li><a href="<%= web_invitations_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'invitations' %>">My Invitations</a></li>
               <li><a href="<%= web_settings_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'settings' %>">Settings</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
