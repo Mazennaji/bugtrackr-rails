@@ -1,0 +1,58 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Checklists &amp; Subtasks Hub</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @done_subtasks %>/<%= @total_subtasks %> done</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel stack">
+      <div class="panel-header" style="margin-bottom:4px">
+        <h3>Project Checklist Progress</h3>
+        <strong><%= @completion_pct %>% (<%= @done_subtasks %> of <%= @total_subtasks %>)</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:<%= @completion_pct %>%"></div>
+      </div>
+    </div>
+
+    <div class="pill-row" style="margin-top:0">
+      <a href="<%= web_checklists_path(filter: "open") %>" class="btn btn-sm <%= @filter == 'open' ? 'btn-primary' : 'btn-secondary' %>">Open (<%= @open_subtasks %>)</a>
+      <a href="<%= web_checklists_path(filter: "completed") %>" class="btn btn-sm <%= @filter == 'completed' ? 'btn-primary' : 'btn-secondary' %>">Completed (<%= @done_subtasks %>)</a>
+      <a href="<%= web_checklists_path(filter: "all") %>" class="btn btn-sm <%= @filter == 'all' ? 'btn-primary' : 'btn-secondary' %>">All (<%= @total_subtasks %>)</a>
+    </div>
+
+    <div class="panel">
+      <div class="stack">
+        <% @subtasks.each do |st| %>
+          <div class="row-item" style="flex-wrap:wrap">
+            <div style="flex:1;min-width:220px">
+              <strong style="<%= 'text-decoration:line-through;opacity:0.6' if st.completed? %>"><%= st.title %></strong>
+              <div class="muted">
+                Parent: <a href="<%= web_issue_path(st.issue) %>" style="color:var(--link-accent);font-weight:600">#<%= st.issue_id %> <%= st.issue.title %></a>
+                (<%= st.issue.column.name %>)
+              </div>
+            </div>
+
+            <%= form_with url: web_toggle_checklist_item_path(st, filter: @filter), method: :patch, local: true do %>
+              <button type="submit" class="btn <%= st.completed? ? 'btn-secondary' : 'btn-primary' %> btn-xs">
+                <%= st.completed? ? "Reopen" : "Mark Done" %>
+              </button>
+            <% end %>
+          </div>
+        <% end %>
+        <% if @subtasks.empty? %>
+          <p class="muted">No checklist subtasks match this filter. Open any issue to add subtasks.</p>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
