@@ -10,6 +10,7 @@ Rails.application.routes.draw do
     get "status", to: "home#status"
     get "docs", to: "docs#index"
     get "board", to: "boards#index"
+    post "board/density", to: "boards#toggle_density", as: :board_density
     get "login", to: "sessions#new"
     post "login", to: "sessions#create"
     get "register", to: "sessions#register"
@@ -129,6 +130,8 @@ Rails.application.routes.draw do
     get "completed/export_csv", to: "workflows#export_completed_csv", as: :completed_export_csv
     get "invitations", to: "workflows#invitations"
     delete "invitations/:id/decline", to: "workflows#decline_invitation", as: :decline_invitation
+    get "compare", to: "workflows#compare"
+    post "compare/merge", to: "workflows#merge_issues", as: :merge_issues
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
