@@ -52,6 +52,21 @@
         </div>
       <% end %>
     </div>
+
+    <div class="panel stack" style="max-width:760px">
+      <div class="panel-header" style="margin-bottom:4px">
+        <div>
+          <h3>Restore From JSON Project Backup</h3>
+          <p class="muted">Upload a BugTrackr <code>.json</code> backup file (exported from Settings) to import columns, color labels, sprints, issues, and subtasks.</p>
+        </div>
+        <a href="<%= web_export_json_path %>" class="btn btn-secondary btn-xs">Download Sample Backup</a>
+      </div>
+
+      <%= form_with url: web_import_json_path, method: :post, local: true, multipart: true, class: "inline-form", style: "margin-top:4px;flex-wrap:wrap" do %>
+        <input type="file" name="file" accept="application/json,.json" required />
+        <button type="submit" class="btn btn-primary btn-sm">Restore JSON Backup</button>
+      <% end %>
+    </div>
   <% else %>
     <div class="panel"><p class="muted">Select or create a project first.</p></div>
   <% end %>
