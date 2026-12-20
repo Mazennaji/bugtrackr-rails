@@ -99,6 +99,7 @@ Rails.application.routes.draw do
     get "digest/download", to: "insights#download_digest", as: :digest_download
     get "import", to: "insights#import"
     post "import", to: "insights#run_import"
+    post "import/json", to: "insights#import_json", as: :import_json
     get "portfolio", to: "insights#portfolio"
     get "throughput", to: "insights#throughput"
     get "duplicates", to: "insights#duplicates"
@@ -139,6 +140,8 @@ Rails.application.routes.draw do
     get "export_csv", to: "workspace#export_csv", as: :export_csv
     get "webhooks", to: "workspace#webhooks"
     post "webhooks", to: "workspace#create_webhook"
+    patch "webhooks/:id/toggle", to: "workspace#toggle_webhook", as: :toggle_webhook
+    post "webhooks/:id/test", to: "workspace#test_webhook", as: :test_webhook
     delete "webhooks/:id", to: "workspace#destroy_webhook", as: :destroy_webhook
     get "admin", to: "workspace#admin"
     patch "admin/users/:id/toggle_ban", to: "workspace#admin_toggle_ban", as: :admin_toggle_ban
