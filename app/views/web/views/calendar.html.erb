@@ -10,6 +10,7 @@
     <a href="<%= web_calendar_path %>" class="btn btn-secondary btn-sm">Today</a>
     <a href="<%= web_calendar_path(month: @next_month) %>" class="btn btn-secondary btn-sm">Next →</a>
     <% if current_project %>
+      <a href="<%= web_calendar_export_ics_path %>" class="btn btn-secondary btn-sm">Export .ics</a>
       <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm">+ New Issue</a>
     <% end %>
   </div>
