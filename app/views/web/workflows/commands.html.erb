@@ -1,0 +1,42 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Quick Command &amp; Feature Hub</h2>
+    <span class="status-pill online"><%= @grouped_commands.values.sum(&:size) %> tools</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <%= form_with url: web_commands_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+      <input type="search" name="q" value="<%= params[:q] %>" placeholder="Search any tool, report, or workflow (e.g. standup, sla, heatmap, import, calendar)..." autofocus />
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+      <% if params[:q].present? %>
+        <a href="<%= web_commands_path %>" class="btn btn-ghost btn-sm">Clear</a>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% @grouped_commands.each do |group_name, items| %>
+    <div class="panel stack">
+      <div class="panel-header" style="margin-bottom:4px">
+        <h3><%= group_name %></h3>
+        <span class="col-count"><%= items.size %></span>
+      </div>
+      <div class="card-grid">
+        <% items.each do |cmd| %>
+          <a href="<%= cmd[:path] %>" class="row-item" style="text-decoration:none;flex-direction:column;align-items:flex-start;gap:4px">
+            <strong><%= cmd[:title] %> &rarr;</strong>
+            <span class="muted"><%= cmd[:desc] %></span>
+          </a>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @grouped_commands.empty? %>
+    <div class="panel"><p class="muted">No tools matched "<%= params[:q] %>".</p></div>
+  <% end %>
+</section>
