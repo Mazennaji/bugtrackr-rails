@@ -6,6 +6,9 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_calendar_export_ics_path %>" class="btn btn-secondary btn-sm">Export .ics</a>
+    <% end %>
     <a href="<%= web_calendar_path %>" class="btn btn-secondary btn-sm">Calendar View</a>
     <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
   </div>

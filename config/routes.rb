@@ -50,6 +50,7 @@ Rails.application.routes.draw do
     get "issues_list", to: "views#issues_list"
     post "issues/bulk", to: "views#bulk_issues", as: :bulk_issues
     get "calendar", to: "views#calendar"
+    get "calendar/export_ics", to: "views#export_calendar_ics", as: :calendar_export_ics
     get "sprints/:id", to: "views#sprint_detail", as: :sprint_detail
     post "sprints/:id/issues", to: "views#assign_sprint_issue", as: :assign_sprint_issue
     delete "sprints/:id/issues/:issue_id", to: "views#remove_sprint_issue", as: :remove_sprint_issue
@@ -100,6 +101,9 @@ Rails.application.routes.draw do
     get "throughput", to: "insights#throughput"
     get "duplicates", to: "insights#duplicates"
     patch "duplicates/:id/close", to: "insights#close_duplicate", as: :close_duplicate
+    get "my_timesheet", to: "insights#my_timesheet"
+    post "my_timesheet/log", to: "insights#log_personal_time", as: :my_timesheet_log
+    get "my_timesheet/export_csv", to: "insights#export_my_timesheet_csv", as: :my_timesheet_export
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

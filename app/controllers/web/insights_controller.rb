@@ -282,6 +282,50 @@ class Web::InsightsController < Web::BaseController
     redirect_to web_duplicates_path, notice: "Closed Issue ##{dup_issue.id} as duplicate into #{done_col.name}."
   end
 
+  def my_timesheet
+    @logs = Worklog.where(user_id: current_user.id)
+                   .includes(issue: { column: :project })
+                   .recent
+                   .limit(60)
+    @week_days = (0..6).to_a.reverse.map do |days_ago|
+      day = days_ago.days.ago.to_date
+      mins = Worklog.where(user_id: current_user.id, logged_at: day.beginning_of_day..day.end_of_day).sum(:minutes)
+      { date: day, minutes: mins }
+    end
+    @week_total_minutes = @week_days.sum { |d| d[:minutes] }
+    @max_day_minutes = [ @week_days.map { |d| d[:minutes] }.max.to_i, 60 ].max
+
+    accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
+    @loggable_issues = Issue.joins(:column)
+                            .where(columns: { project_id: accessible_project_ids })
+                            .includes(column: :project)
+                            .reorder(updated_at: :desc)
+                            .limit(40)
+  end
+
+  def log_personal_time
+    accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
+    issue = Issue.joins(:column).where(columns: { project_id: accessible_project_ids }).find(params[:issue_id])
+    issue.worklogs.create!(user: current_user, minutes: params[:minutes], note: params[:note])
+    redirect_to web_my_timesheet_path, notice: "Logged #{params[:minutes]}m on Issue ##{issue.id}."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_my_timesheet_path, alert: e.message
+  end
+
+  def export_my_timesheet_csv
+    logs = Worklog.where(user_id: current_user.id).includes(issue: { column: :project }).recent
+    rows = logs.map do |w|
+      [ w.logged_at&.iso8601, w.issue.column.project.name, "##{w.issue_id}", w.issue.title, w.minutes, (w.minutes / 60.0).round(2), w.note ]
+    end
+    csv_data = CsvBuilder.generate(
+      headers: [ "Logged At", "Project", "Issue ID", "Issue Title", "Minutes", "Hours", "Note" ],
+      rows: rows
+    )
+    send_data csv_data,
+              filename: "my-timesheet-#{Date.current}.csv",
+              type: "text/csv; charset=utf-8"
+  end
+
   private
 
   STOP_WORDS = %w[the a an and or to in on of for with is are fix bug add update issue].freeze
