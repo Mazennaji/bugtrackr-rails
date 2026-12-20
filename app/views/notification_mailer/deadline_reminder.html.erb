@@ -1,0 +1,37 @@
+<%
+  accent = @overdue ? "#dc2626" : "#d97706"
+  banner_bg = @overdue ? "#fef2f2" : "#fffbeb"
+  banner_fg = @overdue ? "#991b1b" : "#92400e"
+%>
+<p style="margin:0 0 14px 0;color:#1e293b;">Hi <strong><%= @user.name %></strong>,</p>
+
+<p style="margin:0 0 18px 0;color:#475569;">
+  <%= @overdue ? "This assigned issue has passed its scheduled due date:" : "This assigned issue has an upcoming due date:" %>
+</p>
+
+<div style="background-color:<%= banner_bg %>;border:1px solid #e2e8f0;border-left:4px solid <%= accent %>;border-radius:10px;padding:18px;margin:0 0 20px 0;">
+  <div style="margin-bottom:8px;">
+    <span style="display:inline-block;padding:3px 10px;border-radius:999px;background-color:#ffffff;color:<%= banner_fg %>;font-size:11px;font-weight:700;text-transform:uppercase;border:1px solid <%= accent %>;">
+      <%= @overdue ? "Overdue" : "Due Soon" %> · <%= @issue.priority.to_s.upcase %>
+    </span>
+  </div>
+
+  <h2 style="margin:0 0 8px 0;color:#0f172a;font-size:18px;line-height:1.4;">
+    #<%= @issue.id %> <%= @issue.title %>
+  </h2>
+
+  <div style="font-size:13px;color:#334155;">
+    <strong>Project:</strong> <%= @project.name %> · <strong>Stage:</strong> <%= @issue.column.name %>
+    <% if @issue.due_date.present? %>
+      <br><strong>Scheduled Due:</strong> <%= @issue.due_date.strftime("%b %d, %Y at %H:%M") %>
+    <% end %>
+  </div>
+</div>
+
+<% if @cta_url.present? %>
+  <div style="margin:22px 0 8px 0;">
+    <a href="<%= @cta_url %>" style="display:inline-block;padding:11px 22px;background-color:<%= accent %>;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Update Issue #<%= @issue.id %> &rarr;
+    </a>
+  </div>
+<% end %>
