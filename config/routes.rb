@@ -169,6 +169,9 @@ Rails.application.routes.draw do
     get "feeds/project.atom", to: "operations#atom_feed", as: :project_atom_feed
     get "playbooks", to: "operations#playbooks"
     post "playbooks/launch", to: "operations#launch_playbook", as: :launch_playbook
+    get "my_review", to: "operations#my_review"
+    get "my_review/download", to: "operations#download_my_review", as: :download_my_review
+    get "benchmarks", to: "operations#benchmarks"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
