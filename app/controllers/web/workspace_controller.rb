@@ -172,6 +172,13 @@ class Web::WorkspaceController < Web::BaseController
       email: params[:email],
       role: params[:role].presence || "developer"
     )
+    if ENV["GMAIL_USERNAME"].present? && ENV["GMAIL_PASSWORD"].present?
+      begin
+        NotificationMailer.team_invitation(inv).deliver_now
+      rescue StandardError => e
+        Rails.logger.warn("[TeamInvitation] Email delivery skipped: #{e.message}")
+      end
+    end
     redirect_to web_team_path, notice: "Invitation created! Token: #{inv.token}"
   rescue ActiveRecord::RecordInvalid => e
     redirect_to web_team_path, alert: e.message
@@ -245,24 +252,57 @@ class Web::WorkspaceController < Web::BaseController
     redirect_to web_templates_path, notice: added.positive? ? "Added #{added} starter template(s)!" : "All starter templates already exist."
   end
 
+  def saved_views
+    return unless current_project
+
+    @my_filters = current_project.saved_filters.where(user_id: current_user.id).order(:name)
+    @shared_filters = current_project.saved_filters.where(shared: true).where.not(user_id: current_user.id).includes(:user).order(:name)
+    @labels = current_project.labels.order(:name)
+    @sprints = current_project.sprints.order(created_at: :desc)
+    @team_users = current_team ? current_team.users.order(:name) : []
+  end
+
   def create_saved_filter
     return redirect_to root_path, alert: "Select a project first." unless current_project
+
+    criteria = {
+      q: params[:q],
+      priority: params[:priority],
+      label_id: params[:label_id],
+      sprint_id: params[:sprint_id],
+      assignee_id: params[:assignee_id],
+      sort: params[:sort]
+    }.compact_blank
 
     current_project.saved_filters.create!(
       user: current_user,
       name: params[:name],
-      query_params: { q: params[:q], priority: params[:priority], label_id: params[:label_id] }.compact_blank,
+      query_params: criteria,
       shared: params[:shared] == "1"
     )
-    redirect_to root_path(q: params[:q], priority: params[:priority], label_id: params[:label_id]), notice: "Filter saved."
+
+    if params[:return_to] == "saved_views"
+      redirect_to web_saved_views_path, notice: "Saved view '#{params[:name]}' created."
+    else
+      redirect_to web_board_path(criteria), notice: "Filter saved."
+    end
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to root_path, alert: e.message
+    redirect_back fallback_location: web_board_path, alert: e.message
+  end
+
+  def toggle_saved_filter_share
+    return redirect_to web_saved_views_path, alert: "Select a project first." unless current_project
+
+    filter = current_project.saved_filters.where(user_id: current_user.id).find(params[:id])
+    filter.update!(shared: !filter.shared)
+    status_label = filter.shared? ? "shared with team" : "set to private"
+    redirect_to web_saved_views_path, notice: "View '#{filter.name}' is now #{status_label}."
   end
 
   def destroy_saved_filter
-    filter = current_project.saved_filters.find(params[:id])
+    filter = current_project.saved_filters.where(user_id: current_user.id).find(params[:id])
     filter.destroy
-    redirect_to root_path, notice: "Saved filter deleted."
+    redirect_back fallback_location: web_board_path, notice: "Saved view deleted."
   end
 
   def export_csv
