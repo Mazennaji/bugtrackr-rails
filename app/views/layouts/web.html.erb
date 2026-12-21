@@ -10,7 +10,7 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -116,6 +116,7 @@
               <li><a href="<%= web_duplicates_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'duplicates' %>">Duplicate Finder</a></li>
               <li><a href="<%= web_compare_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'compare' %>">Compare &amp; Merge</a></li>
               <li><a href="<%= web_retro_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'retro' %>">Sprint Retro</a></li>
+              <li><a href="<%= web_sprint_composer_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sprint_composer' %>">Sprint Auto-Composer</a></li>
               <li><a href="<%= web_sla_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sla' %>">SLA Monitor</a></li>
               <li><a href="<%= web_checklists_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'checklists' %>">Checklists Hub</a></li>
               <li><a href="<%= web_completed_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'completed' %>">Completed Archive</a></li>
@@ -149,6 +150,7 @@
               <li><a href="<%= web_my_timesheet_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'my_timesheet' %>">My Timesheet</a></li>
               <li><a href="<%= web_time_reports_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'time_reports' %>">Time Reports</a></li>
               <li><a href="<%= web_status_report_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'status_report' %>">Status Report</a></li>
+              <li><a href="<%= web_dossier_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'dossier' %>">Project Dossier</a></li>
               <li><a href="<%= web_search_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'search' %>">Global Search</a></li>
               <li><a href="<%= web_query_console_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'query_console' %>">Query Console</a></li>
               <li><a href="<%= web_saved_views_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'saved_views' %>">Saved Views</a></li>
