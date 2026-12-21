@@ -162,6 +162,9 @@ Rails.application.routes.draw do
     get "collaboration", to: "intelligence#collaboration"
     get "budget", to: "intelligence#budget"
     get "budget/export_csv", to: "intelligence#export_budget_csv", as: :export_budget_csv
+    get "cycle_time", to: "operations#cycle_time"
+    get "incidents", to: "operations#incidents"
+    post "incidents/declare", to: "operations#declare_incident", as: :declare_incident
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

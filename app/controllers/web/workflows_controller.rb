@@ -276,6 +276,8 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Analytics & Quality", title: "Project Risk Register", desc: "Score open issues across severity, schedule, ownership, and blocker risk", path: web_risks_path },
       { group: "Analytics & Quality", title: "Project Health Score", desc: "0 to 100 risk grade based on overdue, critical, and blocked items", path: web_health_path },
       { group: "Analytics & Quality", title: "SLA Monitor", desc: "Track open issue elapsed time against priority SLA budgets", path: web_sla_path },
+      { group: "Analytics & Quality", title: "Cycle-Time Percentiles", desc: "P50/P85/P95 delivery percentiles and lead-time distribution histogram", path: web_cycle_time_path },
+      { group: "Analytics & Quality", title: "Incident War Room", desc: "Declare P0 incidents with 4-step response playbooks and track MTTR", path: web_incidents_path },
       { group: "Analytics & Quality", title: "Flow & Throughput", desc: "8-week created vs. completed chart and average cycle time", path: web_throughput_path },
       { group: "Analytics & Quality", title: "Column Bottlenecks", desc: "Inspect WIP saturation and oldest waiting items per column", path: web_bottlenecks_path },
       { group: "Analytics & Quality", title: "Activity Heatmap", desc: "12-week daily contribution intensity grid", path: web_heatmap_path },

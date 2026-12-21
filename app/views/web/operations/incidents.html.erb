@@ -1,0 +1,96 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Critical Incident War Room</h2>
+    <% if @war_room %>
+      <span class="status-pill <%= @war_room[:active_count].zero? ? 'online' : '' %>">
+        <%= @war_room[:active_count].zero? ? "All Systems Nominal" : "#{@war_room[:active_count]} Active P0" %>
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_sla_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">SLA Monitor</a>
+    <a href="<%= web_risks_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Risk Register</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @war_room %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Active Critical Incidents</small>
+        <h2 style="margin:6px 0 2px 0;color:<%= @war_room[:active_count].positive? ? '#ef4444' : '#22c55e' %>">
+          <%= @war_room[:active_count] %>
+        </h2>
+        <small class="muted"><%= @war_room[:unowned_active_count] %> unowned</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Mean Time to Resolve (MTTR)</small>
+        <h2 style="margin:6px 0 2px 0"><%= @war_room[:mttr_hours] %>h</h2>
+        <small class="muted">Across <%= @war_room[:resolved_count] %> resolved incidents</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Response Playbook</small>
+        <h2 style="margin:6px 0 2px 0">4-Step Checklist</h2>
+        <small class="muted">Auto-attached on declaration</small>
+      </div>
+    </div>
+
+    <div class="panel stack" style="border-left:4px solid #ef4444">
+      <h3>Declare Critical Incident</h3>
+      <%= form_with url: web_declare_incident_path, method: :post, local: true, class: "stack" do %>
+        <div class="two-col">
+          <label>Incident Title
+            <input type="text" name="title" placeholder="e.g. Payment webhook latency spike in EU region" required />
+          </label>
+          <label>Incident Lead
+            <select name="lead_id">
+              <% @team_users.each do |u| %>
+                <option value="<%= u.id %>" <%= "selected" if u.id == current_user.id %>><%= u.name %></option>
+              <% end %>
+            </select>
+          </label>
+        </div>
+        <label>Customer Impact &amp; Initial Triage Notes
+          <textarea name="summary" rows="2" placeholder="Affected endpoints, symptoms, and immediate mitigation plan..."></textarea>
+        </label>
+        <div>
+          <button type="submit" class="btn btn-danger btn-sm">Declare P0 Incident &amp; Launch Playbook</button>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <div class="panel-header">
+        <h3>Active War Room Queue</h3>
+        <span class="col-count"><%= @war_room[:active_incidents].size %></span>
+      </div>
+      <% if @war_room[:active_incidents].any? %>
+        <% @war_room[:active_incidents].each do |row| %>
+          <% issue = row[:issue] %>
+          <div class="row-item" style="border-left:4px solid #ef4444;flex-wrap:wrap;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  #<%= issue.id %> <%= issue.title %>
+                </a>
+                <span class="col-count">Open <%= row[:elapsed_hours] %>h</span>
+                <span class="col-count">Playbook <%= row[:checklist_done] %>/<%= row[:checklist_total] %> (<%= row[:checklist_pct] %>%)</span>
+              </div>
+              <small class="muted">
+                Lead: <strong><%= issue.assignee&.name || "Unassigned" %></strong>
+                · Stage: <%= issue.column.name %>
+                · Last update: <%= row[:stale_update_hours] %>h ago
+                · <%= row[:comment_count] %> updates
+              </small>
+            </div>
+            <a href="<%= web_issue_path(issue) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Command Room &rarr;</a>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">Zero open critical incidents in <%= current_project.name %>.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
