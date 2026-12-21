@@ -1,0 +1,48 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Cross-Project Benchmark Scorecard</h2>
+    <% if @benchmarks %>
+      <span class="status-pill online">Team Avg <%= @benchmarks[:team_average] %>/100</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_portfolio_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Projects Portfolio</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_team && @benchmarks && @benchmarks[:rows].any? %>
+    <% @benchmarks[:rows].each do |row| %>
+      <% proj = row[:project] %>
+      <% badge_col = row[:composite_score] >= 80 ? "#22c55e" : (row[:composite_score] >= 60 ? "#3b82f6" : "#f59e0b") %>
+      <div class="panel stack" style="border-left:4px solid <%= badge_col %>">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="color-pill" style="background:<%= badge_col %>">#<%= row[:rank] %> · Grade <%= row[:grade] %> (<%= row[:composite_score] %>/100)</span>
+            <a href="<%= web_board_path(team_id: proj.team_id, project_id: proj.id) %>" style="color:#93c5fd;text-decoration:none;font-size:1.05rem;font-weight:700">
+              <%= proj.name %>
+            </a>
+          </div>
+          <small class="muted"><%= row[:done_count] %> shipped · <%= row[:open_count] %> open · <%= row[:total_issues] %> total</small>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+          <% @benchmarks[:dimensions].each do |dim| %>
+            <% val = row[dim[:key]] %>
+            <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
+                <span class="muted"><%= dim[:label] %></span>
+                <strong><%= val %>%</strong>
+              </div>
+              <div style="height:6px;background:rgba(148,163,184,0.18);border-radius:999px;overflow:hidden">
+                <div style="width:<%= val %>%;height:100%;background:<%= badge_col %>"></div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Create or select a team with projects to view comparative benchmarks.</p></div>
+  <% end %>
+</section>
