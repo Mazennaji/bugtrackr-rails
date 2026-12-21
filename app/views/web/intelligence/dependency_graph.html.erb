@@ -1,0 +1,87 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Visual Dependency Graph</h2>
+    <% if @graph %>
+      <span class="status-pill online"><%= @graph[:node_count] %> nodes · <%= @graph[:edge_count] %> links</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_critical_path_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Critical Path</a>
+    <a href="<%= web_blockers_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Blockers List</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @graph %>
+    <div class="panel stack">
+      <h3>Link Blocking Dependency</h3>
+      <%= form_with url: web_link_dependency_graph_path, method: :post, local: true, class: "inline-form", style: "margin:0;flex-wrap:wrap" do %>
+        <select name="blocker_id" required style="min-width:220px">
+          <option value="">Select blocking upstream issue...</option>
+          <% @project_issues.each do |i| %>
+            <option value="<%= i.id %>">#<%= i.id %> <%= truncate(i.title, length: 42) %></option>
+          <% end %>
+        </select>
+        <span class="muted" style="align-self:center;font-weight:700">blocks &rarr;</span>
+        <select name="issue_id" required style="min-width:220px">
+          <option value="">Select dependent downstream issue...</option>
+          <% @project_issues.each do |i| %>
+            <option value="<%= i.id %>">#<%= i.id %> <%= truncate(i.title, length: 42) %></option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">+ Add Link</button>
+      <% end %>
+    </div>
+
+    <% if @graph[:nodes].any? %>
+      <div class="panel stack">
+        <div class="panel-header">
+          <h3>Topological Blocker Map (Left Unlocks Right)</h3>
+          <div style="display:flex;gap:12px;font-size:0.8rem">
+            <span style="color:#f87171;font-weight:700">&rarr; Active Blocker</span>
+            <span style="color:#22c55e;font-weight:700">&rarr; Resolved Blocker</span>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <svg viewBox="0 0 <%= @graph[:svg_width] %> <%= @graph[:svg_height] %>"
+               style="width:100%;min-width:<%= [ @graph[:svg_width], 580 ].min %>px;max-height:460px;background:rgba(15,23,42,0.38);border-radius:12px;border:1px solid var(--border)">
+            <% @graph[:edges].each do |edge| %>
+              <path d="<%= edge[:path] %>" fill="none" stroke="<%= edge[:color] %>" stroke-width="2.4" />
+              <polygon points="<%= edge[:arrow_points] %>" fill="<%= edge[:color] %>" />
+            <% end %>
+
+            <% @graph[:nodes].each do |node| %>
+              <% issue = node[:issue] %>
+              <a href="<%= web_issue_path(issue) %>">
+                <rect x="<%= node[:x] %>"
+                      y="<%= node[:y] %>"
+                      width="<%= node[:w] %>"
+                      height="<%= node[:h] %>"
+                      rx="10"
+                      fill="#0f172a"
+                      stroke="<%= node[:stroke] %>"
+                      stroke-width="2.2" />
+                <text x="<%= node[:x] + 12 %>" y="<%= node[:y] + 22 %>" fill="#f8fafc" font-size="12.5" font-weight="700">
+                  #<%= issue.id %> · <%= issue.priority.to_s.upcase %>
+                </text>
+                <text x="<%= node[:x] + 12 %>" y="<%= node[:y] + 41 %>" fill="#cbd5e1" font-size="11.5">
+                  <%= node[:short_title] %>
+                </text>
+                <text x="<%= node[:x] + 12 %>" y="<%= node[:y] + 57 %>" fill="#94a3b8" font-size="10">
+                  <%= issue.column.name %><%= node[:done] ? " (Resolved)" : "" %>
+                </text>
+              </a>
+            <% end %>
+          </svg>
+        </div>
+      </div>
+    <% else %>
+      <div class="panel">
+        <p class="muted">No issue dependencies are linked in <%= current_project.name %> yet. Use the form above to connect upstream blockers to downstream tasks and render the topological map.</p>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
