@@ -148,6 +148,10 @@ Rails.application.routes.draw do
     get "rebalance", to: "intelligence#rebalance"
     post "rebalance/apply_plan", to: "intelligence#apply_rebalance_plan", as: :apply_rebalance_plan
     patch "rebalance/:id/transfer", to: "intelligence#execute_transfer", as: :execute_transfer
+    get "query", to: "intelligence#query_console", as: :query_console
+    get "query/export_csv", to: "intelligence#export_query_csv", as: :export_query_csv
+    get "dependency_graph", to: "intelligence#dependency_graph"
+    post "dependency_graph/link", to: "intelligence#link_dependency", as: :link_dependency_graph
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

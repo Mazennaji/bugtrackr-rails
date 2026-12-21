@@ -1,0 +1,91 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Structured Query Console</h2>
+    <% if @result %>
+      <span class="status-pill online"><%= @result[:total_matched] %> matched</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project && @result %>
+      <a href="<%= web_export_query_csv_path(q: @raw_query) %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Export Results CSV</a>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @result %>
+    <div class="panel stack">
+      <%= form_with url: web_query_console_path, method: :get, local: true, class: "inline-form", style: "margin:0" do %>
+        <input type="text"
+               name="q"
+               value="<%= @raw_query %>"
+               placeholder='e.g. is:open priority:critical,high assignee:me -label:docs sort:due "login"'
+               style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" />
+        <button type="submit" class="btn btn-primary btn-sm">Run Query</button>
+        <a href="<%= web_query_console_path(q: '') %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Clear</a>
+      <% end %>
+
+      <div class="pill-row" style="gap:6px;flex-wrap:wrap">
+        <small class="muted" style="align-self:center;margin-right:4px">Presets:</small>
+        <% @presets.each do |preset| %>
+          <a href="<%= web_query_console_path(q: preset[:q]) %>" class="btn btn-secondary btn-xs" style="text-decoration:none"><%= preset[:label] %></a>
+        <% end %>
+      </div>
+
+      <% if @result[:tokens].any? %>
+        <div class="pill-row" style="gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border)">
+          <small class="muted" style="align-self:center;margin-right:4px">Parsed AST:</small>
+          <% @result[:tokens].each do |tok| %>
+            <span class="col-count" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
+              <%= tok[:negated] ? "NOT " : "" %><%= tok[:field] ? "#{tok[:field]}=#{tok[:value]}" : "text~\"#{tok[:value]}\"" %>
+            </span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <details class="panel">
+      <summary style="cursor:pointer;font-weight:600">Query Syntax Reference</summary>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;font-size:0.82rem">
+        <div><code>is:open</code>, <code>is:closed</code>, <code>is:overdue</code>, <code>is:blocked</code>, <code>is:unassigned</code></div>
+        <div><code>priority:critical,high</code> or negate with <code>-priority:low</code></div>
+        <div><code>assignee:me</code>, <code>assignee:unassigned</code>, <code>assignee:name</code></div>
+        <div><code>stage:progress</code>, <code>label:bug</code>, <code>sprint:none</code></div>
+        <div><code>has:due</code>, <code>has:subtasks</code>, <code>has:comments</code></div>
+        <div><code>sort:priority</code>, <code>sort:due</code>, <code>sort:newest</code>, <code>sort:updated</code></div>
+      </div>
+    </details>
+
+    <div class="panel stack">
+      <% if @result[:issues].any? %>
+        <% @result[:issues].each do |i| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:10px">
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <a href="<%= web_issue_path(i) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  #<%= i.id %> <%= i.title %>
+                </a>
+                <span class="prio prio-<%= i.priority %>"><%= i.priority %></span>
+                <% i.labels.each do |lbl| %>
+                  <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.7rem;padding:1px 7px"><%= lbl.name %></span>
+                <% end %>
+              </div>
+              <small class="muted">
+                Stage: <strong><%= i.column.name %></strong>
+                · Owner: <%= i.assignee&.name || "Unassigned" %>
+                <% if i.due_date %>
+                  · Due: <%= i.due_date.strftime("%b %d") %>
+                <% end %>
+              </small>
+            </div>
+            <a href="<%= web_issue_path(i) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Inspect &rarr;</a>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No issues matched <code><%= @raw_query %></code>.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
