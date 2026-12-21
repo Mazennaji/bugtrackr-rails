@@ -159,6 +159,9 @@ Rails.application.routes.draw do
     post "sprint_composer/commit", to: "intelligence#commit_composed_sprint", as: :commit_sprint_composer
     get "dossier", to: "intelligence#dossier"
     get "dossier/download", to: "intelligence#download_dossier", as: :download_dossier
+    get "collaboration", to: "intelligence#collaboration"
+    get "budget", to: "intelligence#budget"
+    get "budget/export_csv", to: "intelligence#export_budget_csv", as: :export_budget_csv
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
