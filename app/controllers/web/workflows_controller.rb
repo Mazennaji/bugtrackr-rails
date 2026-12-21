@@ -266,6 +266,8 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Core & Planning", title: "Sprint Capacity Planner", desc: "Balance team hour budgets against planned sprint scope", path: web_planner_path },
       { group: "Core & Planning", title: "Saved Views Hub", desc: "Build, share, and launch multi-criteria Kanban filter presets", path: web_saved_views_path },
       { group: "Core & Planning", title: "Completed Archive", desc: "Browse, filter, reopen, or export completed project issues", path: web_completed_path },
+      { group: "Analytics & Quality", title: "Delivery Forecast Simulator", desc: "Statistical ship-date scenarios and What-If scope simulation", path: web_forecast_path },
+      { group: "Analytics & Quality", title: "Sprint Burndown Studio", desc: "Ideal vs. actual daily sprint burndown curve and required burn rate", path: web_burndown_path },
       { group: "Analytics & Quality", title: "Projects Portfolio", desc: "Compare all team projects side-by-side", path: web_portfolio_path },
       { group: "Analytics & Quality", title: "Project Risk Register", desc: "Score open issues across severity, schedule, ownership, and blocker risk", path: web_risks_path },
       { group: "Analytics & Quality", title: "Project Health Score", desc: "0 to 100 risk grade based on overdue, critical, and blocked items", path: web_health_path },
