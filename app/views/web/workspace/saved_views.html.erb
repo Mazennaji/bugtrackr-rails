@@ -1,0 +1,145 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Saved Views &amp; Smart Filters</h2>
+    <% if current_project %>
+      <span class="status-pill online"><%= @my_filters.size + @shared_filters.size %> views</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_board_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">&larr; Back to Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel stack">
+      <h3>Create Multi-Criteria Board View</h3>
+      <%= form_with url: web_saved_filters_path, method: :post, local: true, class: "stack" do %>
+        <input type="hidden" name="return_to" value="saved_views" />
+        <div class="two-col">
+          <label>View Name
+            <input type="text" name="name" placeholder="e.g. My Critical Sprint Bugs" required />
+          </label>
+          <label>Keyword Filter (optional)
+            <input type="text" name="q" placeholder="Match issue title or description..." />
+          </label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+          <label>Priority
+            <select name="priority">
+              <option value="">Any Priority</option>
+              <% Issue::PRIORITIES.each do |prio| %>
+                <option value="<%= prio %>"><%= prio.capitalize %></option>
+              <% end %>
+            </select>
+          </label>
+
+          <label>Label
+            <select name="label_id">
+              <option value="">Any Label</option>
+              <% @labels.each do |lbl| %>
+                <option value="<%= lbl.id %>"><%= lbl.name %></option>
+              <% end %>
+            </select>
+          </label>
+
+          <label>Sprint
+            <select name="sprint_id">
+              <option value="">Any Sprint</option>
+              <% @sprints.each do |sp| %>
+                <option value="<%= sp.id %>"><%= sp.name %></option>
+              <% end %>
+            </select>
+          </label>
+
+          <label>Assignee
+            <select name="assignee_id">
+              <option value="">Any Assignee</option>
+              <option value="unassigned">Unassigned Only</option>
+              <% @team_users.each do |u| %>
+                <option value="<%= u.id %>"><%= u.name %></option>
+              <% end %>
+            </select>
+          </label>
+
+          <label>Sort Order
+            <select name="sort">
+              <option value="">Default Order</option>
+              <option value="priority">Highest Priority</option>
+              <option value="due_soon">Due Soonest</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </label>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <label style="display:inline-flex;align-items:center;gap:8px;margin:0;cursor:pointer">
+            <input type="checkbox" name="shared" value="1" style="width:auto;margin:0" />
+            <span>Share this view with everyone in <strong><%= current_project.name %></strong></span>
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">+ Save Board View</button>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <div class="panel-header">
+        <h3>My Saved Views</h3>
+        <span class="col-count"><%= @my_filters.size %></span>
+      </div>
+      <% if @my_filters.any? %>
+        <% @my_filters.each do |sf| %>
+          <% qp = sf.query_params || {} %>
+          <div class="row-item" style="flex-wrap:wrap;gap:10px">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <strong><%= sf.name %></strong>
+                <span class="col-count"><%= sf.shared? ? "Team Shared" : "Private" %></span>
+              </div>
+              <small class="muted">
+                <% if qp.any? %>
+                  <%= qp.map { |k, v| "#{k}: #{v}" }.join(" · ") %>
+                <% else %>
+                  All board issues (no active filters)
+                <% end %>
+              </small>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <a href="<%= web_board_path(qp) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Launch Board &rarr;</a>
+              <%= form_with url: web_toggle_saved_filter_share_path(sf), method: :patch, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-sm"><%= sf.shared? ? "Make Private" : "Share" %></button>
+              <% end %>
+              <%= form_with url: web_destroy_saved_filter_path(sf), method: :delete, local: true do %>
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">You have no saved views yet. Create your first preset above to jump into filtered Kanban boards in one click.</p>
+      <% end %>
+    </div>
+
+    <% if @shared_filters.any? %>
+      <div class="panel stack">
+        <div class="panel-header">
+          <h3>Shared by Teammates</h3>
+          <span class="col-count"><%= @shared_filters.size %></span>
+        </div>
+        <% @shared_filters.each do |sf| %>
+          <% qp = sf.query_params || {} %>
+          <div class="row-item">
+            <div>
+              <strong><%= sf.name %></strong>
+              <small class="muted" style="display:block">By <%= sf.user.name %> · <%= qp.map { |k, v| "#{k}: #{v}" }.join(" · ").presence || "All issues" %></small>
+            </div>
+            <a href="<%= web_board_path(qp) %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Launch Board &rarr;</a>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
