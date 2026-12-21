@@ -1,0 +1,64 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Engineering Playbooks &amp; Initiative Launcher</h2>
+    <% if @playbooks %>
+      <span class="status-pill online"><%= @playbooks.size %> blueprints</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_templates_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Single-Issue Templates</a>
+    <a href="<%= web_dependency_graph_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Dependency Graph</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @playbooks %>
+    <div class="panel">
+      <small class="muted">
+        Launch multi-stage engineering initiatives in one click. Each playbook creates sequential issues with pre-populated subtask checklists and automatic upstream-to-downstream dependency links.
+      </small>
+    </div>
+
+    <div class="two-col">
+      <% @playbooks.each do |pb| %>
+        <div class="panel stack" style="justify-content:space-between">
+          <div class="stack">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <h3 style="margin:0"><%= pb[:name] %></h3>
+              <span class="col-count"><%= pb[:category] %> · <%= pb[:steps].size %> stages</span>
+            </div>
+            <small class="muted"><%= pb[:summary] %></small>
+
+            <div class="stack" style="margin-top:6px">
+              <% pb[:steps].each_with_index do |step, idx| %>
+                <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.84rem">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <strong><%= idx + 1 %>. <%= step[:title] %></strong>
+                    <span class="prio prio-<%= step[:priority] %>"><%= step[:priority] %></span>
+                  </div>
+                  <small class="muted"><%= step[:subtasks].size %> subtasks<%= idx.positive? ? " · Waits on Step #{idx}" : " · Entry stage" %></small>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <%= form_with url: web_launch_playbook_path, method: :post, local: true, class: "inline-form", style: "margin-top:12px;flex-wrap:wrap" do %>
+            <input type="hidden" name="playbook_key" value="<%= pb[:key] %>" />
+            <input type="text" name="prefix" placeholder="Tag prefix (e.g. Q1, v2.4)..." style="max-width:170px" />
+            <% if @open_sprints.any? %>
+              <select name="sprint_id" style="max-width:170px">
+                <option value="">Backlog (No sprint)</option>
+                <% @open_sprints.each do |sp| %>
+                  <option value="<%= sp.id %>"><%= sp.name %></option>
+                <% end %>
+              </select>
+            <% end %>
+            <button type="submit" class="btn btn-primary btn-sm">Launch Playbook &rarr;</button>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
