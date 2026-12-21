@@ -10,8 +10,8 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
-    <% config_actions = %w[emails import invitations labels templates webhooks team settings admin] %>
+    <% insights_actions = %w[risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% config_actions = %w[audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
     <div class="app-shell">
@@ -121,6 +121,7 @@
               <li><a href="<%= web_critical_path_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'critical_path' %>">Critical Path</a></li>
               <li><a href="<%= web_leaderboard_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'leaderboard' %>">Leaderboard</a></li>
               <li><a href="<%= web_health_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'health' %>">Project Health</a></li>
+              <li><a href="<%= web_risks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'risks' %>">Risk Register</a></li>
               <li><a href="<%= web_roadmap_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'roadmap' %>">Roadmap</a></li>
               <li><a href="<%= web_stale_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'stale' %>">Stale Issues</a></li>
               <li><a href="<%= web_files_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'files' %>">Files Gallery</a></li>
@@ -158,6 +159,7 @@
               <li><a href="<%= web_templates_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'templates' %>">Templates</a></li>
               <li><a href="<%= web_webhooks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'webhooks' %>">Webhooks</a></li>
               <li><a href="<%= web_emails_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'emails' %>">Email Studio</a></li>
+              <li><a href="<%= web_audit_log_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'audit_log' %>">Audit Log</a></li>
               <li><a href="<%= web_team_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'team' %>">Team &amp; Invites</a></li>
               <li><a href="<%= web_invitations_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'invitations' %>">My Invitations</a></li>
               <li><a href="<%= web_settings_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'settings' %>">Settings</a></li>
