@@ -161,4 +161,55 @@ class Web::IntelligenceController < Web::BaseController
     @days = params[:days].present? ? params[:days].to_i.clamp(7, 30) : 14
     @cfd = CumulativeFlowCalculator.new(project: current_project, days_window: @days).call
   end
+
+  def sprint_composer
+    return unless current_project
+
+    @budget_hours = params[:budget_hours].present? ? params[:budget_hours].to_f.clamp(4.0, 400.0) : 32.0
+    @open_sprints = current_project.sprints.where.not(status: "completed").order(created_at: :desc).to_a
+    @composition = SprintAutoComposer.new(
+      project: current_project,
+      team: current_team,
+      budget_hours: @budget_hours
+    ).call
+  end
+
+  def commit_composed_sprint
+    return redirect_to web_sprint_composer_path, alert: "Select a project first." unless current_project
+
+    budget = params[:budget_hours].present? ? params[:budget_hours].to_f : 32.0
+    sprint = if params[:new_sprint_name].to_s.strip.present?
+      current_project.sprints.create!(
+        name: params[:new_sprint_name].to_s.strip,
+        status: "planned",
+        starts_at: Time.current,
+        ends_at: 14.days.from_now
+      )
+    elsif params[:sprint_id].present?
+      current_project.sprints.find(params[:sprint_id])
+    end
+
+    return redirect_to web_sprint_composer_path(budget_hours: budget), alert: "Choose a target sprint or enter a new sprint name." unless sprint
+
+    scheduled = SprintAutoComposer.new(project: current_project, team: current_team, budget_hours: budget)
+                                  .commit!(sprint: sprint, actor: current_user, assign_owners: params[:assign_owners] == "1")
+    redirect_to web_sprint_detail_path(sprint), notice: "Scheduled #{scheduled} optimized backlog issues into '#{sprint.name}'!"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_sprint_composer_path(budget_hours: budget), alert: e.message
+  end
+
+  def dossier
+    return unless current_project
+
+    @dossier = ProjectDossierExporter.new(project: current_project, team: current_team).call
+  end
+
+  def download_dossier
+    return redirect_to web_dossier_path, alert: "Select a project first." unless current_project
+
+    data = ProjectDossierExporter.new(project: current_project, team: current_team).call
+    send_data data[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-dossier.md",
+              type: "text/markdown; charset=utf-8"
+  end
 end
