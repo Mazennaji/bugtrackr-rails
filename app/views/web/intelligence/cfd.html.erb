@@ -1,0 +1,82 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Cumulative Flow Diagram</h2>
+    <% if @cfd %>
+      <span class="status-pill online"><%= @cfd[:days_window] %>-day window</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:6px">
+    <% [ 7, 14, 30 ].each do |d| %>
+      <a href="<%= web_cfd_path(days: d) %>"
+         class="btn <%= @days == d ? 'btn-primary' : 'btn-secondary' %> btn-sm"
+         style="text-decoration:none"><%= d %>d</a>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @cfd && @cfd[:columns].any? %>
+    <% chart = @cfd[:chart] %>
+    <div class="panel stack">
+      <div class="panel-header" style="flex-wrap:wrap;gap:10px">
+        <h3>Stacked Stage Accumulation</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.8rem">
+          <% @cfd[:bands].each do |band| %>
+            <span style="color:<%= band[:color] %>;font-weight:700">
+              &#9632; <%= band[:column].name %> (<%= band[:latest_count] %>)
+            </span>
+          <% end %>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 <%= chart[:width] %> <%= chart[:height] %>"
+           style="width:100%;max-height:270px;background:rgba(15,23,42,0.38);border-radius:12px;border:1px solid var(--border)">
+        <line x1="<%= chart[:pad_x] %>" y1="<%= chart[:pad_y] %>" x2="<%= chart[:width] - chart[:pad_x] %>" y2="<%= chart[:pad_y] %>" stroke="rgba(148,163,184,0.2)" />
+        <line x1="<%= chart[:pad_x] %>" y1="<%= chart[:baseline_y] %>" x2="<%= chart[:width] - chart[:pad_x] %>" y2="<%= chart[:baseline_y] %>" stroke="rgba(148,163,184,0.4)" />
+
+        <% @cfd[:bands].reverse_each do |band| %>
+          <polygon points="<%= band[:polygon_points] %>" fill="<%= band[:color] %>" fill-opacity="0.32" />
+          <polyline points="<%= band[:top_line_points] %>" fill="none" stroke="<%= band[:color] %>" stroke-width="2.2" />
+        <% end %>
+
+        <text x="10" y="<%= chart[:pad_y] + 4 %>" fill="#94a3b8" font-size="10"><%= chart[:max_y] %></text>
+        <text x="10" y="<%= (chart[:height] / 2) + 4 %>" fill="#94a3b8" font-size="10"><%= chart[:mid_y] %></text>
+        <text x="16" y="<%= chart[:baseline_y] + 4 %>" fill="#94a3b8" font-size="10">0</text>
+
+        <% chart[:x_ticks].each do |tick| %>
+          <text x="<%= tick[:x] %>" y="<%= chart[:height] - 5 %>" text-anchor="middle" fill="#94a3b8" font-size="10"><%= tick[:label] %></text>
+        <% end %>
+      </svg>
+    </div>
+
+    <div class="panel stack">
+      <h3>Daily Stage Distribution</h3>
+      <div style="overflow-x:auto">
+        <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.85rem">
+          <thead>
+            <tr style="text-align:left;border-bottom:1px solid var(--border)">
+              <th style="padding:8px">Date</th>
+              <% @cfd[:columns].each do |col| %>
+                <th style="padding:8px"><%= col.name %></th>
+              <% end %>
+              <th style="padding:8px">Total Scope</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @cfd[:daily_rows].reverse_each do |row| %>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:8px"><strong><%= row[:label] %></strong></td>
+                <% @cfd[:columns].each do |col| %>
+                  <td style="padding:8px"><%= row[:counts][col.id].to_i %></td>
+                <% end %>
+                <td style="padding:8px"><strong><%= row[:total] %></strong></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project with columns first.</p></div>
+  <% end %>
+</section>
