@@ -1,0 +1,62 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Activity Syndication &amp; Atom Feed</h2>
+    <% if @feed %>
+      <span class="status-pill online"><%= @feed[:entries].size %> entries</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_project_atom_feed_path(kind: @kind) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Open Atom XML Feed</a>
+    <% end %>
+    <a href="<%= web_webhooks_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Webhooks</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @feed %>
+    <div class="panel stack">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div class="pill-row" style="gap:6px">
+          <% [ [ "all", "All Updates" ], [ "issues", "Issues Only" ], [ "comments", "Comments Only" ], [ "activities", "Events Only" ] ].each do |val, label| %>
+            <a href="<%= web_feeds_path(kind: val) %>"
+               class="btn <%= @kind == val ? 'btn-primary' : 'btn-secondary' %> btn-sm"
+               style="text-decoration:none"><%= label %></a>
+          <% end %>
+        </div>
+        <code style="font-size:0.78rem;padding:6px 10px;border-radius:6px;border:1px solid var(--border)">
+          <%= "#{request.base_url}#{web_project_atom_feed_path(kind: @kind)}" %>
+        </code>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Live Syndicated Stream</h3>
+      <% if @feed[:entries].any? %>
+        <% @feed[:entries].each do |entry| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:10px">
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="col-count"><%= entry[:badge] %></span>
+                <a href="<%= web_jump_path(id: entry[:issue_id]) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  <%= entry[:title] %>
+                </a>
+              </div>
+              <small class="muted"><%= entry[:summary] %></small>
+            </div>
+            <small class="muted"><%= entry[:author] %> · <%= entry[:updated_at].strftime("%b %d %H:%M") %></small>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No feed entries recorded yet.</p>
+      <% end %>
+    </div>
+
+    <details class="panel">
+      <summary style="cursor:pointer;font-weight:600">Inspect RFC-4287 Atom 1.0 XML Source</summary>
+      <pre style="margin-top:10px;white-space:pre-wrap;max-height:280px;overflow:auto;font-size:0.76rem;color:var(--text-muted)"><%= @feed[:xml] %></pre>
+    </details>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
