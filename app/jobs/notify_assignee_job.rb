@@ -11,6 +11,10 @@ class NotifyAssigneeJob < ApplicationJob
       read_at: nil
     )
 
+    return unless ENV["GMAIL_USERNAME"].present? && ENV["GMAIL_PASSWORD"].present?
+
     NotificationMailer.issue_assigned(issue, issue.assignee).deliver_now
+  rescue StandardError => e
+    Rails.logger.warn("[NotifyAssigneeJob] Email delivery skipped: #{e.message}")
   end
 end

@@ -1,0 +1,25 @@
+<p style="margin:0 0 14px 0;color:#1e293b;">Hello,</p>
+
+<p style="margin:0 0 18px 0;color:#475569;">
+  <strong><%= @inviter.name %></strong> (<%= @inviter.email %>) invited you to join <strong><%= @team.name %></strong> as a <strong><%= @invitation.role.capitalize %></strong>.
+</p>
+
+<div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #ef4444;border-radius:10px;padding:18px;margin:0 0 20px 0;">
+  <div style="font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;margin-bottom:6px;">
+    Invitation Token
+  </div>
+  <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:700;color:#0f172a;background-color:#ffffff;border:1px solid #cbd5e1;border-radius:6px;padding:10px 12px;word-break:break-all;">
+    <%= @invitation.token %>
+  </div>
+  <div style="font-size:12px;color:#64748b;margin-top:10px;">
+    Role: <strong><%= @invitation.role.capitalize %></strong> · Expires: <strong><%= @invitation.expires_at.strftime("%b %d, %Y %H:%M") %></strong>
+  </div>
+</div>
+
+<% if @cta_url.present? %>
+  <div style="margin:22px 0 8px 0;">
+    <a href="<%= @cta_url %>" style="display:inline-block;padding:11px 22px;background-color:#ef4444;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">
+      Review &amp; Accept Invitation &rarr;
+    </a>
+  </div>
+<% end %>

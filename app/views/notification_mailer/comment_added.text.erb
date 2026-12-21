@@ -1,10 +1,7 @@
 Hi <%= @user.name %>,
 
-A new comment was added to: <%= @issue.title %>
+<%= @comment.user.name %> posted a new comment on #<%= @issue.id %> <%= @issue.title %> (<%= @project.name %>):
 
-<%= @comment.user.name %> said:
-<%= @comment.body %>
+"<%= @comment.body %>"
 
-Project: <%= @project.name %>
-
-You are receiving this email because you are assigned to this issue on BugTrackr.
+Open discussion: <%= @cta_url %>

@@ -1,0 +1,55 @@
+<%
+  created_count = @stats[:created].to_i
+  completed_count = @stats[:completed].to_i
+  overdue_count = @stats[:overdue].to_i
+  completion_pct = @stats[:completion_pct].to_i
+  urgent_items = Array(@stats[:urgent_issues])
+%>
+<p style="margin:0 0 14px 0;color:#1e293b;">Hi <strong><%= @user.name %></strong>,</p>
+
+<p style="margin:0 0 18px 0;color:#475569;">
+  Here is your 7-day executive snapshot for <strong><%= @project.name %></strong>:
+</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;border-collapse:separate;border-spacing:8px 0;">
+  <tr>
+    <td width="25%" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center;">
+      <div style="font-size:20px;font-weight:800;color:#0f172a;"><%= created_count %></div>
+      <div style="font-size:11px;color:#64748b;text-transform:uppercase;">Created</div>
+    </td>
+    <td width="25%" style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;text-align:center;">
+      <div style="font-size:20px;font-weight:800;color:#166534;"><%= completed_count %></div>
+      <div style="font-size:11px;color:#166534;text-transform:uppercase;">Completed</div>
+    </td>
+    <td width="25%" style="background-color:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;text-align:center;">
+      <div style="font-size:20px;font-weight:800;color:#991b1b;"><%= overdue_count %></div>
+      <div style="font-size:11px;color:#991b1b;text-transform:uppercase;">Overdue</div>
+    </td>
+    <td width="25%" style="background-color:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;text-align:center;">
+      <div style="font-size:20px;font-weight:800;color:#1e40af;"><%= completion_pct %>%</div>
+      <div style="font-size:11px;color:#1e40af;text-transform:uppercase;">Progress</div>
+    </td>
+  </tr>
+</table>
+
+<% if urgent_items.any? %>
+  <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px;margin:0 0 20px 0;">
+    <div style="font-size:12px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">
+      Priority Focus Items
+    </div>
+    <% urgent_items.first(5).each do |item| %>
+      <div style="padding:6px 0;border-top:1px solid #e2e8f0;font-size:13px;color:#1e293b;">
+        <strong>#<%= item.id %></strong> <%= item.title %>
+        <span style="color:#dc2626;font-weight:700;font-size:11px;text-transform:uppercase;margin-left:6px;"><%= item.priority %></span>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @cta_url.present? %>
+  <div style="margin:22px 0 8px 0;">
+    <a href="<%= @cta_url %>" style="display:inline-block;padding:11px 22px;background-color:#0f172a;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">
+      View Full Weekly Digest &rarr;
+    </a>
+  </div>
+<% end %>

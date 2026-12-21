@@ -1,0 +1,10 @@
+Hi <%= @user.name %>,
+
+<%= @overdue ? "This assigned issue is past its scheduled due date:" : "This assigned issue has an upcoming due date:" %>
+
+Issue: #<%= @issue.id %> <%= @issue.title %>
+Project: <%= @project.name %> (<%= @issue.column.name %>)
+Priority: <%= @issue.priority.to_s.upcase %>
+<% if @issue.due_date.present? %>Scheduled Due: <%= @issue.due_date.strftime("%b %d, %Y at %H:%M") %>
+<% end %>
+Open issue: <%= @cta_url %>
