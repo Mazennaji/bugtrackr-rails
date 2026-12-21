@@ -155,6 +155,10 @@ Rails.application.routes.draw do
     get "hygiene", to: "intelligence#hygiene"
     post "hygiene/fix", to: "intelligence#fix_hygiene_rule", as: :fix_hygiene_rule
     get "cfd", to: "intelligence#cfd"
+    get "sprint_composer", to: "intelligence#sprint_composer"
+    post "sprint_composer/commit", to: "intelligence#commit_composed_sprint", as: :commit_sprint_composer
+    get "dossier", to: "intelligence#dossier"
+    get "dossier/download", to: "intelligence#download_dossier", as: :download_dossier
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
