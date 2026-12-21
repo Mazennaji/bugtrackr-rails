@@ -1,0 +1,76 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Board Hygiene &amp; Policy Scanner</h2>
+    <% if @hygiene %>
+      <span class="status-pill <%= @hygiene[:total_violations].zero? ? 'online' : '' %>">
+        Grade <%= @hygiene[:grade] %> (<%= @hygiene[:compliance_score] %>/100)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_health_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Project Health</a>
+    <a href="<%= web_risks_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Risk Register</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @hygiene %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Policy Compliance Score</small>
+        <h2 style="margin:6px 0 2px 0"><%= @hygiene[:compliance_score] %> / 100</h2>
+        <small class="muted">Grade <%= @hygiene[:grade] %> across <%= @hygiene[:total_issues] %> issues</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Active Rule Violations</small>
+        <h2 style="margin:6px 0 2px 0"><%= @hygiene[:total_violations] %></h2>
+        <small class="muted">Across 5 automated workflow checks</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Passing Policies</small>
+        <h2 style="margin:6px 0 2px 0;color:#22c55e"><%= @hygiene[:rules].count { |r| r[:issues].empty? } %> / <%= @hygiene[:rules].size %></h2>
+        <small class="muted">Clean workflow invariants</small>
+      </div>
+    </div>
+
+    <% @hygiene[:rules].each do |rule| %>
+      <% count = rule[:issues].size %>
+      <% border_col = count.zero? ? "#22c55e" : (rule[:severity] == "high" ? "#ef4444" : "#f59e0b") %>
+      <div class="panel stack" style="border-left:4px solid <%= border_col %>">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <h3 style="margin:0"><%= rule[:title] %></h3>
+              <span class="col-count"><%= count.zero? ? "Passing" : "#{count} violations" %></span>
+            </div>
+            <small class="muted"><%= rule[:description] %></small>
+          </div>
+
+          <% if count.positive? %>
+            <%= form_with url: web_fix_hygiene_rule_path(rule_key: rule[:key]), method: :post, local: true do %>
+              <button type="submit" class="btn btn-primary btn-sm"><%= rule[:fix_label] %></button>
+            <% end %>
+          <% end %>
+        </div>
+
+        <% if rule[:issues].any? %>
+          <div class="stack" style="margin-top:4px">
+            <% rule[:issues].first(10).each do |issue| %>
+              <div class="row-item">
+                <div>
+                  <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                    #<%= issue.id %> <%= issue.title %>
+                  </a>
+                  <span class="prio prio-<%= issue.priority %>" style="margin-left:6px"><%= issue.priority %></span>
+                </div>
+                <small class="muted"><%= issue.column.name %> · <%= issue.assignee&.name || "Unassigned" %></small>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
