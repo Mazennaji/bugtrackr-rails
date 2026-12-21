@@ -1,0 +1,96 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Smart Sprint Auto-Composer</h2>
+    <% if @composition %>
+      <span class="status-pill online"><%= @composition[:selected].size %> selected · <%= @composition[:used_hours] %>h / <%= @composition[:budget_hours] %>h</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_planner_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Manual Capacity Planner</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @composition %>
+    <div class="panel stack">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap">
+        <%= form_with url: web_sprint_composer_path, method: :get, local: true, class: "inline-form", style: "margin:0" do %>
+          <label style="margin:0;min-width:210px">Target Sprint Effort Budget (Hours)
+            <input type="number" step="2" min="4" max="400" name="budget_hours" value="<%= @composition[:budget_hours] %>" />
+          </label>
+          <button type="submit" class="btn btn-secondary btn-sm" style="align-self:flex-end">Recompute Bundle</button>
+        <% end %>
+
+        <% if @composition[:selected].any? %>
+          <%= form_with url: web_commit_sprint_composer_path, method: :post, local: true, class: "inline-form", style: "margin:0;flex-wrap:wrap" do %>
+            <input type="hidden" name="budget_hours" value="<%= @composition[:budget_hours] %>" />
+            <% if @open_sprints.any? %>
+              <select name="sprint_id" style="max-width:190px">
+                <option value="">Existing sprint...</option>
+                <% @open_sprints.each do |sp| %>
+                  <option value="<%= sp.id %>"><%= sp.name %> (<%= sp.status %>)</option>
+                <% end %>
+              </select>
+            <% end %>
+            <input type="text" name="new_sprint_name" placeholder="Or new sprint name..." style="max-width:190px" />
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:0.82rem;cursor:pointer">
+              <input type="checkbox" name="assign_owners" value="1" checked style="width:auto;margin:0" />
+              <span>Assign owners</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">Commit Bundle to Sprint</button>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Capacity Utilization</small>
+        <h2 style="margin:6px 0 2px 0"><%= @composition[:utilization_pct] %>%</h2>
+        <small class="muted"><%= @composition[:used_hours] %>h planned of <%= @composition[:budget_hours] %>h budget</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Recommended Bundle</small>
+        <h2 style="margin:6px 0 2px 0"><%= @composition[:selected].size %> issues</h2>
+        <small class="muted">Unblocked highest value-density items</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Composite Impact Score</small>
+        <h2 style="margin:6px 0 2px 0;color:#22c55e"><%= @composition[:total_impact] %> pts</h2>
+        <small class="muted"><%= @composition[:deferred].size %> backlog items deferred</small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <div class="panel-header">
+        <h3>Recommended Sprint Scope</h3>
+        <span class="col-count"><%= @composition[:selected].size %></span>
+      </div>
+      <% if @composition[:selected].any? %>
+        <% @composition[:selected].each do |row| %>
+          <% issue = row[:issue] %>
+          <div class="row-item" style="border-left:4px solid #22c55e;flex-wrap:wrap;gap:10px">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  #<%= issue.id %> <%= issue.title %>
+                </a>
+                <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+                <span class="col-count"><%= row[:hours] %>h est</span>
+                <span class="col-count">Score <%= row[:impact] %></span>
+              </div>
+              <small class="muted">
+                Suggested Owner: <strong><%= row[:suggested_owner]&.name || "Unassigned" %></strong>
+                · <%= row[:reasons].join(" · ") %>
+              </small>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No unscheduled, unblocked backlog issues fit within this hour budget.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
