@@ -140,6 +140,8 @@ Rails.application.routes.draw do
     get "audit_log/export_csv", to: "workflows#export_audit_csv", as: :export_audit_csv
     get "risks", to: "workflows#risks"
     patch "risks/:id/mitigate", to: "workflows#mitigate_risk", as: :mitigate_risk
+    get "forecast", to: "intelligence#forecast"
+    get "burndown", to: "intelligence#burndown"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

@@ -1,0 +1,105 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Delivery Forecast &amp; Scope Simulator</h2>
+    <% if current_project && @report %>
+      <span class="status-pill online"><%= @report[:simulated_remaining] %> remaining</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_burndown_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Sprint Burndown</a>
+    <a href="<%= web_throughput_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Throughput</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @report %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Open Backlog + Simulated Buffer</small>
+        <h2 style="margin:6px 0 2px 0"><%= @report[:simulated_remaining] %> issues</h2>
+        <small class="muted"><%= @report[:open_count] %> open + <%= @report[:extra_scope] %> buffer</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Rolling Mean Throughput</small>
+        <h2 style="margin:6px 0 2px 0"><%= @report[:mean_velocity] %> / wk</h2>
+        <small class="muted">Std dev: &plusmn;<%= @report[:std_deviation] %> issues/wk</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Scope Arrival Rate</small>
+        <h2 style="margin:6px 0 2px 0"><%= @report[:scope_growth_rate] %> / wk</h2>
+        <small class="muted">Net burn: <%= @report[:net_flow_rate].positive? ? "+#{@report[:net_flow_rate]}" : @report[:net_flow_rate] %> / wk</small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>What-If Scope &amp; Pace Simulator</h3>
+      <%= form_with url: web_forecast_path, method: :get, local: true, class: "inline-form", style: "margin:0;flex-wrap:wrap" do %>
+        <label style="margin:0;min-width:190px">Custom Weekly Pace (issues/wk)
+          <input type="number" step="0.5" min="0.5" max="200" name="velocity" value="<%= params[:velocity] %>" placeholder="Use historical median" />
+        </label>
+        <label style="margin:0;min-width:190px">Extra Scope Buffer (+issues)
+          <input type="number" min="0" max="500" name="extra_scope" value="<%= @report[:extra_scope] %>" />
+        </label>
+        <label style="margin:0;min-width:160px">Sample Window
+          <select name="weeks">
+            <% [ 4, 8, 12 ].each do |wk| %>
+              <option value="<%= wk %>" <%= "selected" if (params[:weeks].presence || "8").to_i == wk %>>Last <%= wk %> weeks</option>
+            <% end %>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end">Run Simulation</button>
+        <% if params[:velocity].present? || @report[:extra_scope].positive? %>
+          <a href="<%= web_forecast_path %>" class="btn btn-ghost btn-sm" style="align-self:flex-end;text-decoration:none">Reset</a>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3>Projected Completion Scenarios</h3>
+      <% @report[:scenarios].each do |sc| %>
+        <div class="row-item" style="border-left:4px solid <%= sc[:color] %>;flex-wrap:wrap;gap:12px">
+          <div>
+            <strong><%= sc[:title] %></strong>
+            <div class="muted" style="font-size:0.83rem"><%= sc[:note] %> (<%= sc[:velocity] %> issues/week)</div>
+          </div>
+          <div style="text-align:right">
+            <strong style="font-size:1.05rem"><%= sc[:eta_date].strftime("%b %d, %Y") %></strong>
+            <div class="muted" style="font-size:0.8rem"><%= sc[:weeks_needed] %> weeks</div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% chart = @report[:chart] %>
+    <div class="panel stack">
+      <div class="panel-header">
+        <h3>Weekly Created vs. Completed Trend</h3>
+        <div style="display:flex;gap:12px;font-size:0.8rem">
+          <span style="color:#22c55e;font-weight:700">&#9679; Completed</span>
+          <span style="color:#f97316;font-weight:700">&#9679; Created</span>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 <%= chart[:width] %> <%= chart[:height] %>" style="width:100%;max-height:240px;background:rgba(15,23,42,0.35);border-radius:10px;border:1px solid var(--border)">
+        <line x1="<%= chart[:pad_x] %>" y1="<%= chart[:pad_y] %>" x2="<%= chart[:width] - chart[:pad_x] %>" y2="<%= chart[:pad_y] %>" stroke="rgba(148,163,184,0.2)" stroke-dasharray="4 4" />
+        <line x1="<%= chart[:pad_x] %>" y1="<%= chart[:height] / 2 %>" x2="<%= chart[:width] - chart[:pad_x] %>" y2="<%= chart[:height] / 2 %>" stroke="rgba(148,163,184,0.2)" stroke-dasharray="4 4" />
+        <line x1="<%= chart[:pad_x] %>" y1="<%= chart[:height] - chart[:pad_y] %>" x2="<%= chart[:width] - chart[:pad_x] %>" y2="<%= chart[:height] - chart[:pad_y] %>" stroke="rgba(148,163,184,0.35)" />
+
+        <text x="8" y="<%= chart[:pad_y] + 4 %>" fill="#94a3b8" font-size="10"><%= chart[:max_val] %></text>
+        <text x="8" y="<%= (chart[:height] / 2) + 4 %>" fill="#94a3b8" font-size="10"><%= chart[:mid_val] %></text>
+        <text x="14" y="<%= chart[:height] - chart[:pad_y] + 4 %>" fill="#94a3b8" font-size="10">0</text>
+
+        <polyline fill="none" stroke="#f97316" stroke-width="2.5" points="<%= chart[:created_points] %>" />
+        <polyline fill="none" stroke="#22c55e" stroke-width="3" points="<%= chart[:completed_points] %>" />
+
+        <% chart[:dots].each do |d| %>
+          <circle cx="<%= d[:x] %>" cy="<%= d[:y_created] %>" r="3.5" fill="#f97316" />
+          <circle cx="<%= d[:x] %>" cy="<%= d[:y_completed] %>" r="4" fill="#22c55e" />
+          <text x="<%= d[:x] %>" y="<%= chart[:height] - 5 %>" text-anchor="middle" fill="#94a3b8" font-size="9.5"><%= d[:label] %></text>
+        <% end %>
+      </svg>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
