@@ -142,6 +142,12 @@ Rails.application.routes.draw do
     patch "risks/:id/mitigate", to: "workflows#mitigate_risk", as: :mitigate_risk
     get "forecast", to: "intelligence#forecast"
     get "burndown", to: "intelligence#burndown"
+    get "auto_triage", to: "intelligence#auto_triage"
+    post "auto_triage/apply_all", to: "intelligence#apply_all_triage", as: :apply_all_triage
+    post "auto_triage/:id/apply", to: "intelligence#apply_triage", as: :apply_triage
+    get "rebalance", to: "intelligence#rebalance"
+    post "rebalance/apply_plan", to: "intelligence#apply_rebalance_plan", as: :apply_rebalance_plan
+    patch "rebalance/:id/transfer", to: "intelligence#execute_transfer", as: :execute_transfer
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
