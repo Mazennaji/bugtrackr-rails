@@ -1,0 +1,77 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Cycle-Time &amp; Lead-Time Percentiles</h2>
+    <% if @cycle %>
+      <span class="status-pill online"><%= @cycle[:sample_count] %> completed samples</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_sla_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">SLA Monitor</a>
+    <a href="<%= web_throughput_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Throughput</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @cycle %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Median Lead Time (P50)</small>
+        <h2 style="margin:6px 0 2px 0"><%= @cycle[:p50_lead_hours] %>h</h2>
+        <small class="muted">50% of completed issues ship faster</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Service Expectation (P85)</small>
+        <h2 style="margin:6px 0 2px 0;color:#3b82f6"><%= @cycle[:p85_lead_hours] %>h</h2>
+        <small class="muted">85% confidence delivery threshold</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Tail Latency (P95)</small>
+        <h2 style="margin:6px 0 2px 0;color:#f59e0b"><%= @cycle[:p95_lead_hours] %>h</h2>
+        <small class="muted">Active cycle P50: <%= @cycle[:p50_cycle_hours] %>h</small>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel stack">
+        <h3>Lead-Time Distribution Histogram</h3>
+        <svg viewBox="0 0 620 185" style="width:100%;max-height:210px;background:rgba(15,23,42,0.38);border-radius:10px;border:1px solid var(--border)">
+          <line x1="28" y1="150" x2="596" y2="150" stroke="rgba(148,163,184,0.4)" />
+          <% @cycle[:histogram].each do |bar| %>
+            <rect x="<%= bar[:x] %>" y="<%= bar[:y] %>" width="72" height="<%= bar[:bar_height] %>" rx="6" fill="<%= bar[:color] %>" fill-opacity="0.85" />
+            <text x="<%= bar[:x] + 36 %>" y="<%= bar[:y] - 6 %>" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700"><%= bar[:count] %></text>
+            <text x="<%= bar[:x] + 36 %>" y="168" text-anchor="middle" fill="#94a3b8" font-size="10.5"><%= bar[:label] %></text>
+          <% end %>
+        </svg>
+      </div>
+
+      <div class="panel stack">
+        <h3>Percentiles by Priority Tier</h3>
+        <% @cycle[:by_priority].each do |row| %>
+          <div class="row-item">
+            <div>
+              <span class="prio prio-<%= row[:priority] %>"><%= row[:priority] %></span>
+              <small class="muted" style="margin-left:8px">(<%= row[:count] %> shipped)</small>
+            </div>
+            <span class="muted">P50: <strong><%= row[:p50_hours] %>h</strong> · P85: <strong><%= row[:p85_hours] %>h</strong></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @cycle[:recent_samples].any? %>
+      <div class="panel stack">
+        <h3>Recent Completed Cycle Samples</h3>
+        <% @cycle[:recent_samples].each do |s| %>
+          <div class="row-item">
+            <a href="<%= web_issue_path(s[:issue]) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+              #<%= s[:issue].id %> <%= s[:issue].title %>
+            </a>
+            <small class="muted">Lead: <strong><%= s[:lead_hours] %>h</strong> · Active cycle: <strong><%= s[:cycle_hours] %>h</strong></small>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
