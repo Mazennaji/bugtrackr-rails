@@ -140,4 +140,25 @@ class Web::IntelligenceController < Web::BaseController
   rescue ActiveRecord::RecordInvalid => e
     redirect_to web_dependency_graph_path, alert: e.message
   end
+
+  def hygiene
+    return unless current_project
+
+    @hygiene = WorkflowHygieneEngine.new(project: current_project, team: current_team).call
+  end
+
+  def fix_hygiene_rule
+    return redirect_to web_hygiene_path, alert: "Select a project first." unless current_project
+
+    fixed = WorkflowHygieneEngine.new(project: current_project, team: current_team)
+                                 .auto_fix!(params[:rule_key], actor: current_user)
+    redirect_to web_hygiene_path, notice: "Auto-remediated #{fixed} policy violation(s)."
+  end
+
+  def cfd
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 30) : 14
+    @cfd = CumulativeFlowCalculator.new(project: current_project, days_window: @days).call
+  end
 end
