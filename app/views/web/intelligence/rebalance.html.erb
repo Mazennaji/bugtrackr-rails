@@ -1,0 +1,96 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Team Workload Rebalancer</h2>
+    <% if @plan %>
+      <% total_moves = @plan[:transfers].size + @plan[:unassigned_assignments].size %>
+      <span class="status-pill online"><%= total_moves %> suggested moves</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:8px;align-items:center">
+    <% if @plan && (@plan[:transfers].any? || @plan[:unassigned_assignments].any?) %>
+      <%= form_with url: web_apply_rebalance_plan_path, method: :post, local: true do %>
+        <button type="submit" class="btn btn-primary btn-sm">Auto-Balance All</button>
+      <% end %>
+    <% end %>
+    <a href="<%= web_workload_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Workload Overview</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && current_team && @plan %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Effort Spread (Before)</small>
+        <h2 style="margin:6px 0 2px 0"><%= @plan[:spread_before] %> pts</h2>
+        <small class="muted">Max minus min weighted load</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Effort Spread (Projected)</small>
+        <h2 style="margin:6px 0 2px 0;color:#22c55e"><%= @plan[:spread_after] %> pts</h2>
+        <small class="muted">After applying proposed moves</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Unassigned Queue</small>
+        <h2 style="margin:6px 0 2px 0"><%= @plan[:unassigned_assignments].size %> issues</h2>
+        <small class="muted">Matched to lightest queues</small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Before vs. Projected Member Load (Weighted Effort Points)</h3>
+      <% @plan[:snapshots].each do |snap| %>
+        <% before_pct = ((snap[:before_points].to_f / @plan[:max_points]) * 100).round %>
+        <% after_pct = ((snap[:after_points].to_f / @plan[:max_points]) * 100).round %>
+        <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.88rem">
+            <strong><%= snap[:user].name %></strong>
+            <span class="muted">
+              <%= snap[:before_points] %> pts (<%= snap[:before_count] %> issues) &rarr;
+              <strong style="color:var(--text)"><%= snap[:after_points] %> pts (<%= snap[:after_count] %> issues)</strong>
+            </span>
+          </div>
+          <div style="display:grid;gap:4px">
+            <div style="height:7px;background:rgba(148,163,184,0.15);border-radius:999px;overflow:hidden">
+              <div style="width:<%= before_pct %>%;height:100%;background:#f97316"></div>
+            </div>
+            <div style="height:7px;background:rgba(148,163,184,0.15);border-radius:999px;overflow:hidden">
+              <div style="width:<%= after_pct %>%;height:100%;background:#22c55e"></div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% all_moves = @plan[:transfers] + @plan[:unassigned_assignments] %>
+    <div class="panel stack">
+      <div class="panel-header">
+        <h3>Recommended Reassignment Plan</h3>
+        <span class="col-count"><%= all_moves.size %></span>
+      </div>
+      <% if all_moves.any? %>
+        <% all_moves.each do |mv| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <div>
+              <div>
+                <a href="<%= web_issue_path(mv[:issue]) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  #<%= mv[:issue].id %> <%= mv[:issue].title %>
+                </a>
+                <span class="prio prio-<%= mv[:issue].priority %>" style="margin-left:6px"><%= mv[:issue].priority %></span>
+              </div>
+              <small class="muted">
+                <%= mv[:from_user]&.name || "Unassigned" %> &rarr; <strong><%= mv[:to_user].name %></strong> · <%= mv[:reason] %>
+              </small>
+            </div>
+            <%= form_with url: web_execute_transfer_path(mv[:issue], to_user_id: mv[:to_user].id), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-sm">Assign to <%= mv[:to_user].name %></button>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">Team workload is already well-balanced across all members.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select a team and project first.</p></div>
+  <% end %>
+</section>
