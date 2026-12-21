@@ -290,6 +290,8 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Analytics & Quality", title: "Team Workload", desc: "Capacity bars and urgent load across every team member", path: web_workload_path },
       { group: "Analytics & Quality", title: "Workload Rebalancer", desc: "Compute and execute min-variance issue transfers across busy teammates", path: web_rebalance_path },
       { group: "Analytics & Quality", title: "Contributor Leaderboard", desc: "Rank contributors by completed work, comments, and logged hours", path: web_leaderboard_path },
+      { group: "Analytics & Quality", title: "Collaboration & Bus-Factor Radar", desc: "Circular team interaction network and single-owner knowledge silo alerts", path: web_collaboration_path },
+      { group: "Analytics & Quality", title: "Effort Budget & Variance", desc: "Compare estimated hour budgets against actual logged worklogs with CSV export", path: web_budget_path },
       { group: "Personal & Daily", title: "My Dashboard", desc: "Personal overview of deadlines, watched issues, and recent activity", path: web_dashboard_path },
       { group: "Personal & Daily", title: "My Tasks", desc: "All issues assigned to you across every team and project", path: web_my_tasks_path },
       { group: "Personal & Daily", title: "Focus Mode", desc: "Single-task spotlight with one-click 25m Pomodoro logging", path: web_focus_path },
