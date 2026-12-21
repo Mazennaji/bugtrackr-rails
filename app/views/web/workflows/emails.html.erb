@@ -1,0 +1,73 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Email &amp; Notification Studio</h2>
+    <% if @smtp_ready %>
+      <span class="status-pill online">SMTP Ready</span>
+    <% else %>
+      <span class="col-count">Preview Mode</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_notifications_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Notifications Center</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0 0 4px 0">Transactional Email Templates</h3>
+        <small class="muted">Select any template below to inspect its live inline-styled HTML and plain-text output rendered with your workspace context.</small>
+      </div>
+      <%= form_with url: web_send_test_email_path, method: :post, local: true, class: "inline-form", style: "margin:0" do %>
+        <input type="hidden" name="template" value="<%= @template_key %>" />
+        <input type="email" name="recipient_email" value="<%= current_user.email %>" placeholder="Recipient email..." required style="min-width:210px" />
+        <button type="submit" class="btn btn-primary btn-sm">Send Test Email</button>
+      <% end %>
+    </div>
+
+    <div class="pill-row" style="gap:8px;flex-wrap:wrap">
+      <% @templates_list.each do |tpl| %>
+        <a href="<%= web_emails_path(template: tpl[:key]) %>"
+           class="btn <%= @template_key == tpl[:key] ? 'btn-primary' : 'btn-secondary' %> btn-sm"
+           style="text-decoration:none">
+          <%= tpl[:label] %>
+        </a>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="panel stack">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+      <div>
+        <small class="muted" style="display:block">From</small>
+        <strong><%= @sender_address %></strong>
+      </div>
+      <div>
+        <small class="muted" style="display:block">To</small>
+        <strong><%= @mail_to %></strong>
+      </div>
+      <div style="grid-column:span 2">
+        <small class="muted" style="display:block">Subject</small>
+        <strong><%= @mail_subject %></strong>
+      </div>
+    </div>
+
+    <iframe title="Email HTML Preview"
+            sandbox=""
+            srcdoc="<%= @preview_html %>"
+            style="width:100%;height:560px;border:1px solid var(--border);border-radius:12px;background:#f1f5f9;"></iframe>
+
+    <div class="two-col" style="margin-top:8px">
+      <details class="panel" style="margin:0">
+        <summary style="cursor:pointer;font-weight:600">Plain-Text Multipart Fallback</summary>
+        <pre style="margin-top:10px;white-space:pre-wrap;font-size:0.8rem;color:var(--text-muted)"><%= @preview_text %></pre>
+      </details>
+
+      <details class="panel" style="margin:0">
+        <summary style="cursor:pointer;font-weight:600">Compiled Inline HTML Source</summary>
+        <pre style="margin-top:10px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;font-size:0.76rem;color:var(--text-muted)"><%= @preview_html %></pre>
+      </details>
+    </div>
+  </div>
+</section>

@@ -134,6 +134,8 @@ Rails.application.routes.draw do
     post "compare/merge", to: "workflows#merge_issues", as: :merge_issues
     get "critical_path", to: "workflows#critical_path"
     get "members/:id", to: "workflows#member_spotlight", as: :member_spotlight
+    get "emails", to: "workflows#emails"
+    post "emails/send_test", to: "workflows#send_test_email", as: :send_test_email
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
@@ -156,7 +158,9 @@ Rails.application.routes.draw do
     post "templates/seed_defaults", to: "workspace#seed_default_templates", as: :seed_templates
     patch "templates/:id", to: "workspace#update_template", as: :update_template
     delete "templates/:id", to: "workspace#destroy_template", as: :destroy_template
+    get "saved_views", to: "workspace#saved_views"
     post "saved_filters", to: "workspace#create_saved_filter", as: :saved_filters
+    patch "saved_filters/:id/toggle_share", to: "workspace#toggle_saved_filter_share", as: :toggle_saved_filter_share
     delete "saved_filters/:id", to: "workspace#destroy_saved_filter", as: :destroy_saved_filter
     get "export_csv", to: "workspace#export_csv", as: :export_csv
     get "webhooks", to: "workspace#webhooks"
