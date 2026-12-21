@@ -264,6 +264,7 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Core & Planning", title: "Due-Date Calendar", desc: "Monthly schedule grid with .ics calendar feed export", path: web_calendar_path },
       { group: "Core & Planning", title: "Sprints", desc: "Create, start, and complete project sprints", path: web_sprints_path },
       { group: "Core & Planning", title: "Sprint Capacity Planner", desc: "Balance team hour budgets against planned sprint scope", path: web_planner_path },
+      { group: "Core & Planning", title: "Saved Views Hub", desc: "Build, share, and launch multi-criteria Kanban filter presets", path: web_saved_views_path },
       { group: "Core & Planning", title: "Completed Archive", desc: "Browse, filter, reopen, or export completed project issues", path: web_completed_path },
       { group: "Analytics & Quality", title: "Projects Portfolio", desc: "Compare all team projects side-by-side", path: web_portfolio_path },
       { group: "Analytics & Quality", title: "Project Health Score", desc: "0 to 100 risk grade based on overdue, critical, and blocked items", path: web_health_path },
@@ -295,6 +296,7 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Weekly Digest", desc: "7-day executive summary with Markdown download", path: web_digest_path },
       { group: "Exports, Files & Config", title: "Printable Status Report", desc: "PDF-ready executive summary", path: web_status_report_path },
       { group: "Exports, Files & Config", title: "Bulk & JSON Import", desc: "Paste multi-line issues or restore a full JSON project backup", path: web_import_path },
+      { group: "Exports, Files & Config", title: "Email & Notification Studio", desc: "Live-preview HTML and plain-text email templates and test SMTP delivery", path: web_emails_path },
       { group: "Exports, Files & Config", title: "Labels, Templates & Webhooks", desc: "Configure color labels, issue templates, and signed webhooks", path: web_settings_path }
     ]
 
@@ -478,7 +480,114 @@ class Web::WorkflowsController < Web::BaseController
                           .sum(:minutes)
   end
 
+  EMAIL_TEMPLATES = [
+    { key: "issue_assigned", label: "Issue Assigned", desc: "Sent when a team member is assigned to an issue" },
+    { key: "comment_added", label: "New Comment", desc: "Sent when a new discussion comment is posted" },
+    { key: "team_invitation", label: "Team Invitation", desc: "Sent with an invite token and role details" },
+    { key: "deadline_reminder", label: "Deadline Alert", desc: "Sent for upcoming or overdue issue deadlines" },
+    { key: "weekly_digest", label: "Weekly Digest", desc: "7-day executive summary of project progress" }
+  ].freeze
+
+  def emails
+    @templates_list = EMAIL_TEMPLATES
+    valid_keys = EMAIL_TEMPLATES.map { |t| t[:key] }
+    @template_key = valid_keys.include?(params[:template]) ? params[:template] : "issue_assigned"
+    @smtp_ready = ENV["GMAIL_USERNAME"].present? && ENV["GMAIL_PASSWORD"].present?
+    @sender_address = ENV["GMAIL_USERNAME"].presence || "notifications@bugtrackr.local"
+
+    message = build_sample_email(@template_key)
+    @mail_subject = message.subject
+    @mail_to = Array(message.to).join(", ")
+    @preview_html = message.html_part ? message.html_part.body.decoded : message.body.decoded
+    @preview_text = message.text_part ? message.text_part.body.decoded : ""
+  end
+
+  def send_test_email
+    valid_keys = EMAIL_TEMPLATES.map { |t| t[:key] }
+    template_key = valid_keys.include?(params[:template]) ? params[:template] : "issue_assigned"
+
+    unless ENV["GMAIL_USERNAME"].present? && ENV["GMAIL_PASSWORD"].present?
+      return redirect_to web_emails_path(template: template_key),
+                         alert: "SMTP credentials are not configured yet. Set GMAIL_USERNAME and GMAIL_PASSWORD to enable live email delivery."
+    end
+
+    recipient = params[:recipient_email].to_s.strip.presence || current_user.email
+    message = build_sample_email(template_key)
+    message.to = recipient
+    message.deliver_now
+    redirect_to web_emails_path(template: template_key), notice: "Sent '#{template_key.humanize}' test email to #{recipient}!"
+  rescue StandardError => e
+    redirect_to web_emails_path(template: template_key), alert: "Email delivery failed: #{e.message}"
+  end
+
   private
+
+  def build_sample_email(template_key)
+    sample_team = current_team || Team.new(id: 1, name: "Product Engineering", owner: current_user)
+    sample_project = current_project || Project.new(id: 1, team_id: sample_team.id || 1, name: "Core Platform", team: sample_team)
+    sample_col = current_project&.columns&.order(:position)&.first || Column.new(id: 1, name: "In Progress", project: sample_project)
+    sample_issue = current_project&.issues&.includes(column: { project: :team })&.last ||
+                   Issue.new(
+                     id: 101,
+                     title: "Harden webhook signature verification and retry policy",
+                     description: "Ensure signed payloads include timestamp headers and exponential retry backoff.",
+                     priority: "critical",
+                     due_date: 2.days.from_now,
+                     column: sample_col
+                   )
+
+    case template_key
+    when "comment_added"
+      sample_comment = if current_project
+        Comment.joins(issue: :column).where(columns: { project_id: current_project.id }).includes(:user, issue: { column: :project }).last
+      end
+      sample_comment ||= Comment.new(
+        id: 12,
+        body: "Completed the payload verification checks and verified all edge cases. Ready for final sign-off.",
+        user: current_user,
+        issue: sample_issue,
+        created_at: Time.current
+      )
+      NotificationMailer.comment_added(sample_comment, current_user)
+    when "team_invitation"
+      sample_inv = current_team&.team_invitations&.last ||
+                   TeamInvitation.new(
+                     email: current_user.email,
+                     role: "developer",
+                     token: "bt_invite_preview_9a8b7c6d5e4f3210",
+                     expires_at: 7.days.from_now,
+                     team: sample_team,
+                     invited_by: current_user
+                   )
+      NotificationMailer.team_invitation(sample_inv)
+    when "deadline_reminder"
+      NotificationMailer.deadline_reminder(sample_issue, current_user)
+    when "weekly_digest"
+      stats = compute_digest_preview_stats(sample_project, sample_issue)
+      NotificationMailer.weekly_digest(current_user, sample_project, stats)
+    else
+      NotificationMailer.issue_assigned(sample_issue, current_user)
+    end
+  end
+
+  def compute_digest_preview_stats(sample_project, fallback_issue)
+    if current_project
+      cols = current_project.columns.order(:position).to_a
+      done_id = cols.size > 1 ? cols.last.id : nil
+      all_issues = current_project.issues.to_a
+      done_count = done_id ? all_issues.count { |i| i.column_id == done_id } : 0
+      total = all_issues.size
+      {
+        created: all_issues.count { |i| i.created_at >= 7.days.ago },
+        completed: done_count,
+        overdue: all_issues.count { |i| i.due_date && i.due_date < Time.current && i.column_id != done_id },
+        completion_pct: total.positive? ? ((done_count.to_f / total) * 100).round : 0,
+        urgent_issues: current_project.issues.where(priority: %w[critical high]).by_severity.limit(5).to_a
+      }
+    else
+      { created: 8, completed: 6, overdue: 1, completion_pct: 75, urgent_issues: [ fallback_issue ] }
+    end
+  end
 
   def build_retro_markdown(sprint, shipped, carried, mins)
     total = shipped.size + carried.size
