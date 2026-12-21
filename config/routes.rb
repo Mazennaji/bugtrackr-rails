@@ -136,6 +136,10 @@ Rails.application.routes.draw do
     get "members/:id", to: "workflows#member_spotlight", as: :member_spotlight
     get "emails", to: "workflows#emails"
     post "emails/send_test", to: "workflows#send_test_email", as: :send_test_email
+    get "audit_log", to: "workflows#audit_log"
+    get "audit_log/export_csv", to: "workflows#export_audit_csv", as: :export_audit_csv
+    get "risks", to: "workflows#risks"
+    patch "risks/:id/mitigate", to: "workflows#mitigate_risk", as: :mitigate_risk
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
