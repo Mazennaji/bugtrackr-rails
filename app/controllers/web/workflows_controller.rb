@@ -270,6 +270,8 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Analytics & Quality", title: "Delivery Forecast Simulator", desc: "Statistical ship-date scenarios and What-If scope simulation", path: web_forecast_path },
       { group: "Analytics & Quality", title: "Sprint Burndown Studio", desc: "Ideal vs. actual daily sprint burndown curve and required burn rate", path: web_burndown_path },
       { group: "Analytics & Quality", title: "Projects Portfolio", desc: "Compare all team projects side-by-side", path: web_portfolio_path },
+      { group: "Analytics & Quality", title: "Board Hygiene Scanner", desc: "Audit 5 workflow invariants with one-click policy auto-remediation", path: web_hygiene_path },
+      { group: "Analytics & Quality", title: "Cumulative Flow Diagram", desc: "Stacked 14-day stage accumulation chart and daily scope ledger", path: web_cfd_path },
       { group: "Analytics & Quality", title: "Project Risk Register", desc: "Score open issues across severity, schedule, ownership, and blocker risk", path: web_risks_path },
       { group: "Analytics & Quality", title: "Project Health Score", desc: "0 to 100 risk grade based on overdue, critical, and blocked items", path: web_health_path },
       { group: "Analytics & Quality", title: "SLA Monitor", desc: "Track open issue elapsed time against priority SLA budgets", path: web_sla_path },
