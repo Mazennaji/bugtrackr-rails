@@ -152,6 +152,9 @@ Rails.application.routes.draw do
     get "query/export_csv", to: "intelligence#export_query_csv", as: :export_query_csv
     get "dependency_graph", to: "intelligence#dependency_graph"
     post "dependency_graph/link", to: "intelligence#link_dependency", as: :link_dependency_graph
+    get "hygiene", to: "intelligence#hygiene"
+    post "hygiene/fix", to: "intelligence#fix_hygiene_rule", as: :fix_hygiene_rule
+    get "cfd", to: "intelligence#cfd"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
