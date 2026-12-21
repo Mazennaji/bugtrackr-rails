@@ -30,4 +30,53 @@ class Web::OperationsController < Web::BaseController
   rescue ActiveRecord::RecordInvalid, ArgumentError => e
     redirect_to web_incidents_path, alert: e.message
   end
+
+  def feeds
+    return unless current_project
+
+    @kind = %w[all issues comments activities].include?(params[:kind]) ? params[:kind] : "all"
+    @feed = AtomFeedBuilder.new(
+      project: current_project,
+      base_url: request.base_url,
+      kind: @kind
+    ).call
+  end
+
+  def atom_feed
+    return redirect_to web_feeds_path, alert: "Select a project first." unless current_project
+
+    feed = AtomFeedBuilder.new(
+      project: current_project,
+      base_url: request.base_url,
+      kind: params[:kind]
+    ).call
+
+    send_data feed[:xml],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-feed.atom",
+              type: "application/atom+xml; charset=utf-8",
+              disposition: "inline"
+  end
+
+  def playbooks
+    return unless current_project
+
+    @playbooks = PlaybookLauncher.new(project: current_project).catalog
+    @open_sprints = current_project.sprints.where.not(status: "completed").order(created_at: :desc).to_a
+  end
+
+  def launch_playbook
+    return redirect_to web_playbooks_path, alert: "Select a project first." unless current_project
+
+    target_sprint = params[:sprint_id].present? ? current_project.sprints.find_by(id: params[:sprint_id]) : nil
+    created = PlaybookLauncher.new(project: current_project).launch!(
+      playbook_key: params[:playbook_key],
+      actor: current_user,
+      prefix: params[:prefix],
+      sprint: target_sprint
+    )
+    redirect_to web_dependency_graph_path,
+                notice: "Launched #{created.size} linked playbook issues with checklists and dependencies!"
+  rescue ActiveRecord::RecordInvalid, ArgumentError => e
+    redirect_to web_playbooks_path, alert: e.message
+  end
 end
