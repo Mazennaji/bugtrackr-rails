@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :teams, through: :team_members
   has_many :owned_teams, class_name: "Team", foreign_key: "owner_id"
   has_many :comments, dependent: :destroy
+  has_many :worklogs, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :bookmarks, dependent: :destroy
   has_many :bookmarked_issues, through: :bookmarks, source: :issue

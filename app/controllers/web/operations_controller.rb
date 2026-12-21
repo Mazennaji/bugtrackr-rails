@@ -79,4 +79,23 @@ class Web::OperationsController < Web::BaseController
   rescue ActiveRecord::RecordInvalid, ArgumentError => e
     redirect_to web_playbooks_path, alert: e.message
   end
+
+  def my_review
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 180) : 30
+    @review = PersonalReviewCompiler.new(user: current_user, days_window: @days).call
+  end
+
+  def download_my_review
+    days = params[:days].present? ? params[:days].to_i.clamp(7, 180) : 30
+    review = PersonalReviewCompiler.new(user: current_user, days_window: days).call
+    send_data review[:markdown],
+              filename: "impact-review-#{days}d-#{Date.current.iso8601}.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def benchmarks
+    return unless current_team
+
+    @benchmarks = ProjectBenchmarker.new(team: current_team).call
+  end
 end

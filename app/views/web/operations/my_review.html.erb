@@ -1,0 +1,71 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Personal 1:1 &amp; Impact Review</h2>
+    <span class="status-pill online">Last <%= @review[:days_window] %> days</span>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:6px;align-items:center">
+    <% [ 7, 30, 90 ].each do |d| %>
+      <a href="<%= web_my_review_path(days: d) %>"
+         class="btn <%= @days == d ? 'btn-primary' : 'btn-secondary' %> btn-sm"
+         style="text-decoration:none"><%= d %>d</a>
+    <% end %>
+    <a href="<%= web_download_my_review_path(days: @days) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download (.md)</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="card-grid">
+    <div class="panel">
+      <small class="muted">Shipped Deliverables</small>
+      <h2 style="margin:6px 0 2px 0"><%= @review[:shipped].size %></h2>
+      <small class="muted"><%= @review[:high_impact].size %> high/critical priority</small>
+    </div>
+    <div class="panel">
+      <small class="muted">Logged Hours</small>
+      <h2 style="margin:6px 0 2px 0"><%= @review[:logged_hours] %>h</h2>
+      <small class="muted"><%= @review[:checked_subtasks] %> subtasks completed</small>
+    </div>
+    <div class="panel">
+      <small class="muted">Collaboration &amp; Activity</small>
+      <h2 style="margin:6px 0 2px 0"><%= @review[:comment_count] %> comments</h2>
+      <small class="muted"><%= @review[:event_count] %> total workflow actions</small>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel stack">
+      <h3>Completed Deliverables (<%= @review[:shipped].size %>)</h3>
+      <% if @review[:shipped].any? %>
+        <% @review[:shipped].first(12).each do |issue| %>
+          <div class="row-item">
+            <a href="<%= web_jump_path(id: issue.id) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+              #<%= issue.id %> <%= issue.title %>
+            </a>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No completed issues recorded in this window yet.</p>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3>Contribution by Project</h3>
+      <% if @review[:by_project].any? %>
+        <% @review[:by_project].each do |row| %>
+          <div class="row-item">
+            <strong><%= row[:project].name %></strong>
+            <small class="muted"><%= row[:shipped_count] %> shipped · <%= row[:open_count] %> active · <%= row[:hours] %>h</small>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No project activity recorded in this window.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="panel stack">
+    <h3>Copy-Ready 1:1 Self-Review Markdown</h3>
+    <pre style="margin:0;padding:14px;border-radius:10px;background:rgba(15,23,42,0.45);border:1px solid var(--border);white-space:pre-wrap;font-size:0.82rem;line-height:1.55"><%= @review[:markdown] %></pre>
+  </div>
+</section>
