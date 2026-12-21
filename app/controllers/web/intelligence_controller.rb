@@ -212,4 +212,42 @@ class Web::IntelligenceController < Web::BaseController
               filename: "#{current_project.name.parameterize.presence || 'project'}-dossier.md",
               type: "text/markdown; charset=utf-8"
   end
+
+  def collaboration
+    return unless current_project && current_team
+
+    @collab = CollaborationAnalyzer.new(project: current_project, team: current_team).call
+  end
+
+  def budget
+    return unless current_project
+
+    @multiplier = params[:multiplier].present? ? params[:multiplier].to_f.clamp(0.25, 5.0) : 1.0
+    @budget_report = TimeBudgetAnalyzer.new(project: current_project, multiplier: @multiplier).call
+  end
+
+  def export_budget_csv
+    return redirect_to web_budget_path, alert: "Select a project first." unless current_project
+
+    mult = params[:multiplier].present? ? params[:multiplier].to_f.clamp(0.25, 5.0) : 1.0
+    report = TimeBudgetAnalyzer.new(project: current_project, multiplier: mult).call
+    headers = %w[issue_id title priority stage assignee budget_hours actual_hours variance_hours burn_pct status]
+    rows = report[:issue_rows].map do |r|
+      i = r[:issue]
+      [
+        i.id,
+        i.title,
+        i.priority,
+        i.column.name,
+        i.assignee&.name || "Unassigned",
+        r[:budget_hours],
+        r[:actual_hours],
+        r[:variance_hours],
+        r[:burn_pct],
+        r[:status]
+      ]
+    end
+    csv_data = CsvBuilder.generate(headers: headers, rows: rows)
+    send_data csv_data, filename: "project-#{current_project.id}-effort-budget.csv", type: "text/csv; charset=utf-8"
+  end
 end

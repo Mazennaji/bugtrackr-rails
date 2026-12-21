@@ -1,0 +1,85 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Collaboration Network &amp; Bus-Factor Radar</h2>
+    <% if @collab %>
+      <span class="status-pill <%= @collab[:silo_count].zero? ? 'online' : '' %>">
+        <%= @collab[:active_links_count] %> links · <%= @collab[:silo_count] %> silos
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_directory_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Team Directory</a>
+    <a href="<%= web_leaderboard_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Leaderboard</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && current_team && @collab %>
+    <div class="two-col">
+      <div class="panel stack">
+        <h3>Team Interaction Graph</h3>
+        <% net = @collab[:network] %>
+        <svg viewBox="0 0 <%= net[:width] %> <%= net[:height] %>"
+             style="width:100%;max-height:320px;background:rgba(15,23,42,0.38);border-radius:12px;border:1px solid var(--border)">
+          <% net[:chords].each do |ch| %>
+            <line x1="<%= ch[:x1] %>" y1="<%= ch[:y1] %>" x2="<%= ch[:x2] %>" y2="<%= ch[:y2] %>"
+                  stroke="#3b82f6" stroke-opacity="0.55" stroke-width="<%= ch[:stroke_width] %>" />
+          <% end %>
+
+          <% net[:nodes].each do |node| %>
+            <a href="<%= web_member_spotlight_path(node[:user]) %>">
+              <circle cx="<%= node[:x] %>" cy="<%= node[:y] %>" r="22" fill="#0f172a" stroke="#ef4444" stroke-width="2.5" />
+              <text x="<%= node[:x] %>" y="<%= node[:y] + 4 %>" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">
+                <%= node[:initials] %>
+              </text>
+              <text x="<%= node[:x] %>" y="<%= node[:y] + 37 %>" text-anchor="middle" fill="#cbd5e1" font-size="10.5">
+                <%= truncate(node[:user].name, length: 14) %>
+              </text>
+            </a>
+          <% end %>
+        </svg>
+      </div>
+
+      <div class="panel stack">
+        <div class="panel-header">
+          <h3>Knowledge Silos (Bus-Factor &le; 1)</h3>
+          <span class="col-count"><%= @collab[:silos].size %></span>
+        </div>
+        <% if @collab[:silos].any? %>
+          <% @collab[:silos].each do |silo| %>
+            <div class="row-item" style="border-left:4px solid #f59e0b;flex-wrap:wrap;gap:8px">
+              <div>
+                <span class="color-pill" style="background:<%= silo[:label].color %>"><%= silo[:label].name %></span>
+                <small class="muted" style="margin-left:6px"><%= silo[:issue_count] %> issues</small>
+                <div class="muted" style="font-size:0.8rem;margin-top:4px">
+                  Sole contributor: <strong><%= silo[:sole_expert]&.name || "No active contributor" %></strong>
+                </div>
+              </div>
+              <a href="<%= web_board_path(label_id: silo[:label].id) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Pair Review &rarr;</a>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="muted">Every active project label has cross-member coverage (bus-factor &ge; 2).</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Strongest Cross-Member Collaboration Pairs</h3>
+      <% if @collab[:top_pairs].any? %>
+        <% @collab[:top_pairs].first(12).each do |pair| %>
+          <div class="row-item">
+            <div>
+              <strong><%= pair[:user_a].name %></strong> &harr; <strong><%= pair[:user_b].name %></strong>
+            </div>
+            <span class="col-count">Synergy score: <%= pair[:weight] %></span>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">Cross-member collaboration pairs appear automatically as teammates comment and log time across shared issues.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select a team and project first.</p></div>
+  <% end %>
+</section>
