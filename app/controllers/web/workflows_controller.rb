@@ -267,6 +267,7 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Core & Planning", title: "Saved Views Hub", desc: "Build, share, and launch multi-criteria Kanban filter presets", path: web_saved_views_path },
       { group: "Core & Planning", title: "Completed Archive", desc: "Browse, filter, reopen, or export completed project issues", path: web_completed_path },
       { group: "Analytics & Quality", title: "Projects Portfolio", desc: "Compare all team projects side-by-side", path: web_portfolio_path },
+      { group: "Analytics & Quality", title: "Project Risk Register", desc: "Score open issues across severity, schedule, ownership, and blocker risk", path: web_risks_path },
       { group: "Analytics & Quality", title: "Project Health Score", desc: "0 to 100 risk grade based on overdue, critical, and blocked items", path: web_health_path },
       { group: "Analytics & Quality", title: "SLA Monitor", desc: "Track open issue elapsed time against priority SLA budgets", path: web_sla_path },
       { group: "Analytics & Quality", title: "Flow & Throughput", desc: "8-week created vs. completed chart and average cycle time", path: web_throughput_path },
@@ -296,6 +297,7 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Weekly Digest", desc: "7-day executive summary with Markdown download", path: web_digest_path },
       { group: "Exports, Files & Config", title: "Printable Status Report", desc: "PDF-ready executive summary", path: web_status_report_path },
       { group: "Exports, Files & Config", title: "Bulk & JSON Import", desc: "Paste multi-line issues or restore a full JSON project backup", path: web_import_path },
+      { group: "Exports, Files & Config", title: "Workspace Audit Log", desc: "Filterable team compliance and activity ledger with CSV export", path: web_audit_log_path },
       { group: "Exports, Files & Config", title: "Email & Notification Studio", desc: "Live-preview HTML and plain-text email templates and test SMTP delivery", path: web_emails_path },
       { group: "Exports, Files & Config", title: "Labels, Templates & Webhooks", desc: "Configure color labels, issue templates, and signed webhooks", path: web_settings_path }
     ]
@@ -520,7 +522,169 @@ class Web::WorkflowsController < Web::BaseController
     redirect_to web_emails_path(template: template_key), alert: "Email delivery failed: #{e.message}"
   end
 
+  def audit_log
+    return unless current_team
+
+    @team_projects = current_team.projects.order(:name)
+    @team_users = current_team.users.order(:name)
+    @action_filter = Activity::ACTIONS.include?(params[:action_type]) ? params[:action_type] : ""
+    @actor_filter = params[:actor_id].to_s.strip
+    @project_filter = params[:scope_project_id].to_s.strip
+    @query = params[:q].to_s.strip
+
+    scope = filtered_audit_scope
+    @action_counts = scope.reorder(nil).group(:action).count
+    @activities = scope.limit(150)
+  end
+
+  def export_audit_csv
+    return redirect_to web_audit_log_path, alert: "Select a team first." unless current_team
+
+    records = filtered_audit_scope.limit(1000)
+    headers = %w[id timestamp actor_name actor_email action project issue_id issue_title details]
+    rows = records.map do |a|
+      meta = (a.metadata || {}).map { |k, v| "#{k}=#{v}" }.join("; ")
+      [
+        a.id,
+        a.created_at.iso8601,
+        a.user.name,
+        a.user.email,
+        a.action,
+        a.issue.column.project.name,
+        a.issue_id,
+        a.issue.title,
+        meta
+      ]
+    end
+    csv_data = CsvBuilder.generate(headers: headers, rows: rows)
+    send_data csv_data, filename: "team-#{current_team.id}-audit-log.csv", type: "text/csv; charset=utf-8"
+  end
+
+  def risks
+    return unless current_project
+
+    columns = current_project.columns.order(:position).to_a
+    done_col_id = columns.size > 1 ? columns.last.id : nil
+    open_issues = current_project.issues.includes(:column, :assignee, :labels).to_a
+    open_issues.reject! { |i| done_col_id && i.column_id == done_col_id }
+
+    deps = IssueDependency.joins(issue: :column)
+                          .where(columns: { project_id: current_project.id })
+                          .includes(:blocker)
+                          .to_a
+    unresolved_blockers_by_issue = Hash.new(0)
+    blocking_count_by_issue = Hash.new(0)
+    deps.each do |d|
+      blocker_open = !(done_col_id && d.blocker.column_id == done_col_id)
+      unresolved_blockers_by_issue[d.issue_id] += 1 if blocker_open
+      blocking_count_by_issue[d.blocker_id] += 1
+    end
+
+    @risk_rows = open_issues.map do |issue|
+      score_issue_risk(
+        issue,
+        blocked_by: unresolved_blockers_by_issue[issue.id],
+        blocking_others: blocking_count_by_issue[issue.id]
+      )
+    end.sort_by { |r| [ -r[:score], r[:issue].id ] }
+
+    @tier_filter = %w[severe elevated low].include?(params[:tier]) ? params[:tier] : "all"
+    @filtered_risks = @tier_filter == "all" ? @risk_rows : @risk_rows.select { |r| r[:tier] == @tier_filter }
+  end
+
+  def mitigate_risk
+    return redirect_to web_risks_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    case params[:strategy]
+    when "claim"
+      issue.update!(assignee: current_user)
+      issue.record_activity!(user: current_user, action: "assigned", metadata: { assignee: current_user.name })
+      redirect_to web_risks_path, notice: "Claimed ownership of Issue ##{issue.id}."
+    when "extend_48h"
+      base = [ issue.due_date || Time.current, Time.current ].max
+      issue.update!(due_date: base + 2.days)
+      issue.record_activity!(user: current_user, action: "updated", metadata: { due_date: issue.due_date.strftime("%Y-%m-%d") })
+      redirect_to web_risks_path, notice: "Scheduled due date +48h for Issue ##{issue.id}."
+    when "escalate"
+      issue.update!(priority: "critical")
+      issue.record_activity!(user: current_user, action: "updated", metadata: { priority: "critical" })
+      redirect_to web_risks_path, notice: "Escalated Issue ##{issue.id} to critical priority."
+    else
+      redirect_to web_risks_path, alert: "Unknown mitigation action."
+    end
+  end
+
   private
+
+  def filtered_audit_scope
+    project_ids = current_team.projects.select(:id)
+    scope = Activity.joins(issue: { column: :project })
+                    .where(columns: { project_id: project_ids })
+                    .includes(:user, issue: { column: :project })
+                    .recent
+    scope = scope.where(action: params[:action_type]) if Activity::ACTIONS.include?(params[:action_type])
+    scope = scope.where(user_id: params[:actor_id]) if params[:actor_id].present?
+    scope = scope.where(columns: { project_id: params[:scope_project_id] }) if params[:scope_project_id].present?
+    if params[:q].present?
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
+      scope = scope.where("issues.title ILIKE ?", pattern)
+    end
+    scope
+  end
+
+  def score_issue_risk(issue, blocked_by:, blocking_others:)
+    score = 0
+    factors = []
+
+    case issue.priority
+    when "critical"
+      score += 35
+      factors << "Critical severity"
+    when "high"
+      score += 22
+      factors << "High severity"
+    when "medium"
+      score += 10
+    end
+
+    if issue.due_date.present? && issue.due_date < Time.current
+      score += 35
+      factors << "Past due"
+    elsif issue.due_date.present? && issue.due_date <= 48.hours.from_now
+      score += 20
+      factors << "Due within 48h"
+    elsif issue.due_date.nil? && issue.priority.in?(%w[critical high])
+      score += 10
+      factors << "Unscheduled deadline"
+    end
+
+    if issue.assignee_id.nil?
+      score += 15
+      factors << "Unassigned owner"
+    end
+
+    if blocked_by.positive?
+      score += 20
+      factors << "Blocked (#{blocked_by})"
+    end
+
+    if blocking_others.positive?
+      score += 15
+      factors << "Blocks #{blocking_others} downstream"
+    end
+
+    clamped = score.clamp(0, 100)
+    tier = if clamped >= 60
+      "severe"
+    elsif clamped >= 35
+      "elevated"
+    else
+      "low"
+    end
+
+    { issue: issue, score: clamped, tier: tier, factors: factors }
+  end
 
   def build_sample_email(template_key)
     sample_team = current_team || Team.new(id: 1, name: "Product Engineering", owner: current_user)
