@@ -1,0 +1,65 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project Engineering Dossier</h2>
+    <% if @dossier %>
+      <span class="status-pill online"><%= @dossier[:completion_pct] %>% complete</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_download_dossier_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download Dossier (.md)</a>
+    <% end %>
+    <a href="<%= web_status_report_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Printable Report</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @dossier %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Total Scope</small>
+        <h2 style="margin:6px 0 2px 0"><%= @dossier[:total_issues] %> issues</h2>
+        <small class="muted"><%= @dossier[:done_count] %> shipped · <%= @dossier[:open_count] %> open</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Logged Engineering Effort</small>
+        <h2 style="margin:6px 0 2px 0"><%= @dossier[:logged_hours] %>h</h2>
+        <small class="muted">Across all project worklogs</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Team &amp; Sprints</small>
+        <h2 style="margin:6px 0 2px 0"><%= @dossier[:members].size %> members</h2>
+        <small class="muted"><%= @dossier[:sprints].size %> total sprints</small>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel stack">
+        <h3>Workflow Stage Distribution</h3>
+        <% @dossier[:columns].each do |col| %>
+          <div class="row-item">
+            <strong><%= col[:name] %></strong>
+            <span class="col-count"><%= col[:count] %> issues</span>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <h3>Team Roster</h3>
+        <% @dossier[:members].each do |tm| %>
+          <div class="row-item">
+            <a href="<%= web_member_spotlight_path(tm.user) %>" style="color:#93c5fd;text-decoration:none;font-weight:700"><%= tm.user.name %></a>
+            <span class="col-count"><%= tm.role %></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Compiled Markdown Handbook Preview</h3>
+      <pre style="margin:0;padding:14px;border-radius:10px;background:rgba(15,23,42,0.45);border:1px solid var(--border);white-space:pre-wrap;font-size:0.82rem;line-height:1.55"><%= @dossier[:markdown] %></pre>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
