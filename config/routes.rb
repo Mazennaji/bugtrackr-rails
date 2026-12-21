@@ -165,6 +165,10 @@ Rails.application.routes.draw do
     get "cycle_time", to: "operations#cycle_time"
     get "incidents", to: "operations#incidents"
     post "incidents/declare", to: "operations#declare_incident", as: :declare_incident
+    get "feeds", to: "operations#feeds"
+    get "feeds/project.atom", to: "operations#atom_feed", as: :project_atom_feed
+    get "playbooks", to: "operations#playbooks"
+    post "playbooks/launch", to: "operations#launch_playbook", as: :launch_playbook
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
