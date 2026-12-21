@@ -10,7 +10,7 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -107,6 +107,8 @@
             </summary>
             <ul class="nav-list compact-list">
               <li><a href="<%= web_portfolio_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'portfolio' %>">Projects Portfolio</a></li>
+              <li><a href="<%= web_forecast_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'forecast' %>">Delivery Forecast</a></li>
+              <li><a href="<%= web_burndown_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'burndown' %>">Sprint Burndown</a></li>
               <li><a href="<%= web_throughput_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'throughput' %>">Throughput</a></li>
               <li><a href="<%= web_heatmap_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'heatmap' %>">Activity Heatmap</a></li>
               <li><a href="<%= web_bottlenecks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'bottlenecks' %>">Column Bottlenecks</a></li>
