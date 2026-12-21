@@ -1,0 +1,64 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Smart Auto-Triage Assistant</h2>
+    <% if @triage_report %>
+      <span class="status-pill online"><%= @triage_report[:untriaged_count] %> candidates</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:8px;align-items:center">
+    <% if @triage_report && @triage_report[:recommendations].any? %>
+      <%= form_with url: web_apply_all_triage_path, method: :post, local: true do %>
+        <button type="submit" class="btn btn-primary btn-sm">Apply All (<%= @triage_report[:recommendations].size %>)</button>
+      <% end %>
+    <% end %>
+    <a href="<%= web_triage_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Manual Triage</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @triage_report %>
+    <div class="panel">
+      <small class="muted">
+        Analyzes unassigned or unlabeled open issues using keyword signals, label affinity, and current team member queue depth.
+      </small>
+    </div>
+
+    <div class="panel stack">
+      <% if @triage_report[:recommendations].any? %>
+        <% @triage_report[:recommendations].each do |rec| %>
+          <% issue = rec[:issue] %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px;border-left:4px solid #3b82f6">
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  #<%= issue.id %> <%= issue.title %>
+                </a>
+                <span class="col-count"><%= rec[:confidence] %>% match</span>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.83rem">
+                <span>Priority: <span class="prio prio-<%= rec[:suggested_priority] %>"><%= rec[:suggested_priority] %></span></span>
+                <% if rec[:suggested_assignee] %>
+                  <span>&middot; Owner: <strong><%= rec[:suggested_assignee].name %></strong></span>
+                <% end %>
+                <% rec[:suggested_labels].each do |lbl| %>
+                  <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.72rem;padding:2px 8px">+ <%= lbl.name %></span>
+                <% end %>
+              </div>
+
+              <small class="muted"><%= rec[:reasons].join(" · ") %></small>
+            </div>
+
+            <%= form_with url: web_apply_triage_path(issue), method: :post, local: true do %>
+              <button type="submit" class="btn btn-primary btn-sm">Apply Recommendation</button>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">Every open issue in <%= current_project.name %> already has an owner and classification labels!</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
