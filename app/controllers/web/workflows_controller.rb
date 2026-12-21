@@ -257,6 +257,7 @@ class Web::WorkflowsController < Web::BaseController
     @query = params[:q].to_s.strip.downcase
     catalog = [
       { group: "Core & Planning", title: "Kanban Board", desc: "Drag-and-drop issue board with WIP badges and quick-add", path: web_board_path },
+      { group: "Core & Planning", title: "Engineering Playbooks", desc: "Launch multi-issue initiatives with checklists and dependency chains", path: web_playbooks_path },
       { group: "Core & Planning", title: "New Issue", desc: "Create a new issue from scratch or from a template", path: new_web_issue_path },
       { group: "Core & Planning", title: "Kanban Swimlanes", desc: "Group board columns horizontally by Assignee, Priority, or Sprint", path: web_swimlanes_path },
       { group: "Core & Planning", title: "Backlog Grooming Studio", desc: "Triage unscheduled issues with inline owner and sprint controls", path: web_backlog_path },
@@ -311,6 +312,7 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Project Engineering Dossier", desc: "Compile architecture, sprints, roster, and risks into a Markdown handbook", path: web_dossier_path },
       { group: "Exports, Files & Config", title: "Printable Status Report", desc: "PDF-ready executive summary", path: web_status_report_path },
       { group: "Exports, Files & Config", title: "Bulk & JSON Import", desc: "Paste multi-line issues or restore a full JSON project backup", path: web_import_path },
+      { group: "Exports, Files & Config", title: "Atom Activity Syndication", desc: "Subscribe to RFC-4287 XML project feeds for issues, comments, and events", path: web_feeds_path },
       { group: "Exports, Files & Config", title: "Workspace Audit Log", desc: "Filterable team compliance and activity ledger with CSV export", path: web_audit_log_path },
       { group: "Exports, Files & Config", title: "Email & Notification Studio", desc: "Live-preview HTML and plain-text email templates and test SMTP delivery", path: web_emails_path },
       { group: "Exports, Files & Config", title: "Labels, Templates & Webhooks", desc: "Configure color labels, issue templates, and signed webhooks", path: web_settings_path }
