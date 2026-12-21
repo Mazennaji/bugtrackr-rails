@@ -1,0 +1,101 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Effort Budget &amp; Variance Analyzer</h2>
+    <% if @budget_report %>
+      <span class="status-pill <%= @budget_report[:over_budget_count].zero? ? 'online' : '' %>">
+        <%= @budget_report[:overall_burn_pct] %>% of budget burned
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_export_budget_csv_path(multiplier: @multiplier) %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Export Variance CSV</a>
+    <% end %>
+    <a href="<%= web_time_reports_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Time Reports</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @budget_report %>
+    <div class="panel">
+      <%= form_with url: web_budget_path, method: :get, local: true, class: "inline-form", style: "margin:0;flex-wrap:wrap" do %>
+        <label style="margin:0;min-width:240px">Budget Baseline Multiplier (1.0x = Critical 8h, High 5h, Medium 3h, Low 1.5h)
+          <select name="multiplier">
+            <% [ 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 ].each do |m| %>
+              <option value="<%= m %>" <%= "selected" if @multiplier == m %>><%= m %>x Baseline Budget</option>
+            <% end %>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end">Recalculate</button>
+      <% end %>
+    </div>
+
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Total Estimated Budget</small>
+        <h2 style="margin:6px 0 2px 0"><%= @budget_report[:total_budget_hours] %>h</h2>
+        <small class="muted">At <%= @budget_report[:multiplier] %>x baseline</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Actual Logged Hours</small>
+        <h2 style="margin:6px 0 2px 0"><%= @budget_report[:total_actual_hours] %>h</h2>
+        <small class="muted"><%= @budget_report[:overall_burn_pct] %>% budget utilization</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Over-Budget Outliers</small>
+        <h2 style="margin:6px 0 2px 0;color:<%= @budget_report[:over_budget_count].positive? ? '#ef4444' : '#22c55e' %>">
+          <%= @budget_report[:over_budget_count] %> issues
+        </h2>
+        <small class="muted">Net variance: <%= @budget_report[:total_variance_hours] %>h</small>
+      </div>
+    </div>
+
+    <% if @budget_report[:sprint_rows].any? %>
+      <div class="panel stack">
+        <h3>Sprint Budget Rollup</h3>
+        <% @budget_report[:sprint_rows].each do |sr| %>
+          <div class="row-item">
+            <div>
+              <strong><%= sr[:sprint].name %></strong>
+              <small class="muted" style="margin-left:6px">(<%= sr[:issue_count] %> issues)</small>
+            </div>
+            <span class="muted">
+              Logged <strong><%= sr[:actual_hours] %>h</strong> / <%= sr[:budget_hours] %>h budget (<%= sr[:burn_pct] %>%)
+            </span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="panel stack">
+      <h3>Issue-Level Effort Variance</h3>
+      <% if @budget_report[:issue_rows].any? %>
+        <% @budget_report[:issue_rows].first(40).each do |row| %>
+          <% issue = row[:issue] %>
+          <% border = row[:status] == "over_budget" ? "#ef4444" : (row[:status] == "within_budget" ? "#22c55e" : "#64748b") %>
+          <div class="row-item" style="border-left:4px solid <%= border %>;flex-wrap:wrap;gap:10px">
+            <div>
+              <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                #<%= issue.id %> <%= issue.title %>
+              </a>
+              <span class="prio prio-<%= issue.priority %>" style="margin-left:6px"><%= issue.priority %></span>
+              <div class="muted" style="font-size:0.8rem">
+                <%= issue.column.name %> · <%= issue.assignee&.name || "Unassigned" %>
+              </div>
+            </div>
+            <div style="text-align:right;font-size:0.86rem">
+              <strong><%= row[:actual_hours] %>h</strong> / <%= row[:budget_hours] %>h
+              <div class="muted" style="font-size:0.78rem">
+                Variance: <%= row[:variance_hours].positive? ? "+#{row[:variance_hours]}h" : "#{row[:variance_hours]}h" %> (<%= row[:burn_pct] %>%)
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No issues recorded in this project yet.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
