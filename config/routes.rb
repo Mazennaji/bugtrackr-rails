@@ -172,6 +172,10 @@ Rails.application.routes.draw do
     get "my_review", to: "operations#my_review"
     get "my_review/download", to: "operations#download_my_review", as: :download_my_review
     get "benchmarks", to: "operations#benchmarks"
+    get "gantt", to: "operations#gantt"
+    get "decisions", to: "operations#decisions"
+    post "decisions", to: "operations#record_decision"
+    get "decisions/download", to: "operations#download_decisions", as: :download_decisions
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

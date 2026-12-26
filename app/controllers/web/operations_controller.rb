@@ -98,4 +98,43 @@ class Web::OperationsController < Web::BaseController
 
     @benchmarks = ProjectBenchmarker.new(team: current_team).call
   end
+
+  def gantt
+    return unless current_project
+
+    @horizon = params[:days].present? ? params[:days].to_i.clamp(14, 90) : 28
+    @gantt = GanttTimelineBuilder.new(project: current_project, horizon_days: @horizon).call
+  end
+
+  def decisions
+    return unless current_project
+
+    @query = params[:q].to_s.strip
+    @project_issues = current_project.issues.reorder(id: :desc).limit(100).to_a
+    @decision_log = DecisionLogExtractor.new(project: current_project, query: @query).call
+  end
+
+  def record_decision
+    return redirect_to web_decisions_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:issue_id])
+    DecisionLogExtractor.new(project: current_project).record!(
+      issue: issue,
+      author: current_user,
+      summary: params[:summary],
+      rationale: params[:rationale]
+    )
+    redirect_to web_decisions_path, notice: "Recorded engineering decision on Issue ##{issue.id}."
+  rescue ActiveRecord::RecordInvalid, ArgumentError => e
+    redirect_to web_decisions_path, alert: e.message
+  end
+
+  def download_decisions
+    return redirect_to web_decisions_path, alert: "Select a project first." unless current_project
+
+    log = DecisionLogExtractor.new(project: current_project, query: params[:q]).call
+    send_data log[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-decisions-adr.md",
+              type: "text/markdown; charset=utf-8"
+  end
 end
