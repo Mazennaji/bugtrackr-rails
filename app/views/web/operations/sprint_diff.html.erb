@@ -1,0 +1,76 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint-to-Sprint Velocity &amp; Scope Diff</h2>
+    <% if @diff %>
+      <span class="status-pill online"><%= @left_sprint.name %> vs. <%= @right_sprint.name %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_velocity_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Velocity Chart</a>
+    <a href="<%= web_sprints_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Manage Sprints</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @sprints.size >= 2 && @diff %>
+    <div class="panel">
+      <%= form_with url: web_sprint_diff_path, method: :get, local: true, class: "inline-form", style: "margin:0;flex-wrap:wrap" do %>
+        <label style="margin:0;min-width:210px">Baseline Sprint (Left)
+          <select name="left_id">
+            <% @sprints.each do |sp| %>
+              <option value="<%= sp.id %>" <%= "selected" if sp.id == @left_sprint.id %>><%= sp.name %> (<%= sp.status %>)</option>
+            <% end %>
+          </select>
+        </label>
+        <label style="margin:0;min-width:210px">Target Sprint (Right)
+          <select name="right_id">
+            <% @sprints.each do |sp| %>
+              <option value="<%= sp.id %>" <%= "selected" if sp.id == @right_sprint.id %>><%= sp.name %> (<%= sp.status %>)</option>
+            <% end %>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-end">Compare Sprints</button>
+      <% end %>
+    </div>
+
+    <% left = @diff[:left]; right = @diff[:right]; d = @diff[:deltas] %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Completed Deliverables</small>
+        <h2 style="margin:6px 0 2px 0"><%= left[:completed_issues] %> &rarr; <%= right[:completed_issues] %></h2>
+        <small class="muted">Delta: <%= d[:completed_issues].positive? ? "+#{d[:completed_issues]}" : d[:completed_issues] %> issues</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Weighted Effort Points</small>
+        <h2 style="margin:6px 0 2px 0"><%= left[:completed_points] %> &rarr; <%= right[:completed_points] %> pts</h2>
+        <small class="muted">Delta: <%= d[:completed_points].positive? ? "+#{d[:completed_points]}" : d[:completed_points] %> pts</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Logged Hours &amp; Completion</small>
+        <h2 style="margin:6px 0 2px 0"><%= left[:logged_hours] %>h &rarr; <%= right[:logged_hours] %>h</h2>
+        <small class="muted">Rate: <%= left[:completion_pct] %>% &rarr; <%= right[:completion_pct] %>%</small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Priority Mix Shift</h3>
+      <% @diff[:priority_comparison].each do |row| %>
+        <div class="row-item">
+          <span class="prio prio-<%= row[:priority] %>"><%= row[:priority] %></span>
+          <span class="muted">
+            <%= @left_sprint.name %>: <strong><%= row[:left_count] %></strong> &rarr;
+            <%= @right_sprint.name %>: <strong><%= row[:right_count] %></strong>
+            (<%= row[:delta].positive? ? "+#{row[:delta]}" : row[:delta] %>)
+          </span>
+        </div>
+      <% end %>
+    </div>
+  <% elsif current_project %>
+    <div class="panel stack">
+      <p class="muted">Create at least 2 sprints in <%= current_project.name %> to compare velocity, priority mix, and logged hours side-by-side.</p>
+      <div><a href="<%= web_sprints_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">+ Manage Sprints</a></div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

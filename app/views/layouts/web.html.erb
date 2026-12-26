@@ -10,7 +10,7 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -140,6 +140,7 @@
               <li><a href="<%= web_files_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'files' %>">Files Gallery</a></li>
               <li><a href="<%= web_label_insights_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'label_insights' %>">Label Analytics</a></li>
               <li><a href="<%= web_digest_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'digest' %>">Weekly Digest</a></li>
+              <li><a href="<%= web_stakeholder_brief_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'stakeholder_brief' %>">Stakeholder Brief</a></li>
               <li><a href="<%= web_focus_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'focus' %>">Focus Mode</a></li>
               <li><a href="<%= web_release_notes_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'release_notes' %>">Release Notes</a></li>
               <li><a href="<%= web_triage_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'triage' %>">Triage Queue</a></li>
@@ -152,6 +153,7 @@
               <li><a href="<%= web_directory_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'directory' %>">Member Directory</a></li>
               <li><a href="<%= web_collaboration_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'collaboration' %>">Collaboration Radar</a></li>
               <li><a href="<%= web_velocity_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'velocity' %>">Sprint Velocity</a></li>
+              <li><a href="<%= web_sprint_diff_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sprint_diff' %>">Sprint Diff</a></li>
               <li><a href="<%= web_watchlist_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'watchlist' %>">Watchlist</a></li>
               <li><a href="<%= web_activity_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'activity' %>">Activity Feed</a></li>
               <li><a href="<%= web_analytics_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'analytics' %>">Analytics</a></li>

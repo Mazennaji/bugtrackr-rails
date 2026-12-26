@@ -181,6 +181,41 @@ class Web::OperationsController < Web::BaseController
     redirect_to web_grid_edit_path, alert: e.message
   end
 
+  def sprint_diff
+    return unless current_project
+
+    @sprints = current_project.sprints.order(created_at: :desc).to_a
+    return if @sprints.size < 2
+
+    @left_sprint = params[:left_id].present? ? @sprints.find { |s| s.id == params[:left_id].to_i } : @sprints[1]
+    @right_sprint = params[:right_id].present? ? @sprints.find { |s| s.id == params[:right_id].to_i } : @sprints[0]
+    @left_sprint ||= @sprints.last
+    @right_sprint ||= @sprints.first
+
+    @diff = MilestoneComparator.new(
+      project: current_project,
+      sprint_a: @left_sprint,
+      sprint_b: @right_sprint
+    ).call
+  end
+
+  def stakeholder_brief
+    return unless current_project
+
+    @audience = StakeholderBriefBuilder::AUDIENCES.include?(params[:audience]) ? params[:audience] : "executive"
+    @brief = StakeholderBriefBuilder.new(project: current_project, audience: @audience).call
+  end
+
+  def download_stakeholder_brief
+    return redirect_to web_stakeholder_brief_path, alert: "Select a project first." unless current_project
+
+    audience = StakeholderBriefBuilder::AUDIENCES.include?(params[:audience]) ? params[:audience] : "executive"
+    brief = StakeholderBriefBuilder.new(project: current_project, audience: audience).call
+    send_data brief[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-#{audience}-brief.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
   private
 
   def extract_permitted_grid_rows

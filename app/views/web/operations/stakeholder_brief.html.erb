@@ -1,0 +1,68 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Stakeholder &amp; Client Brief Generator</h2>
+    <% if @brief %>
+      <span class="color-pill" style="background:<%= @brief[:rag_color] %>">RAG: <%= @brief[:rag_status] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_download_stakeholder_brief_path(audience: @audience) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download Brief (.md)</a>
+    <% end %>
+    <a href="<%= web_digest_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Weekly Digest</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @brief %>
+    <div class="panel stack">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div class="pill-row" style="gap:8px">
+          <% [ [ "executive", "Executive Summary" ], [ "client", "Client Update" ], [ "engineering", "Engineering Sync" ] ].each do |key, label| %>
+            <a href="<%= web_stakeholder_brief_path(audience: key) %>"
+               class="btn <%= @audience == key ? 'btn-primary' : 'btn-secondary' %> btn-sm"
+               style="text-decoration:none"><%= label %></a>
+          <% end %>
+        </div>
+        <small class="muted"><%= @brief[:rag_summary] %></small>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="panel" style="border-left:4px solid <%= @brief[:rag_color] %>">
+        <small class="muted">Delivery RAG Status</small>
+        <h2 style="margin:6px 0 2px 0;color:<%= @brief[:rag_color] %>"><%= @brief[:rag_status] %></h2>
+        <small class="muted"><%= @brief[:completion_pct] %>% overall completion</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Shipped Last 7 Days</small>
+        <h2 style="margin:6px 0 2px 0"><%= @brief[:recent_wins].size %> wins</h2>
+        <small class="muted"><%= @brief[:shipped_total] %> total shipped</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Upcoming Next 7 Days</small>
+        <h2 style="margin:6px 0 2px 0"><%= @brief[:upcoming].size %> scheduled</h2>
+        <small class="muted"><%= @brief[:overdue].size %> overdue open</small>
+      </div>
+    </div>
+
+    <% if @brief[:workstreams].any? %>
+      <div class="panel stack">
+        <h3>Workstream Progress by Label</h3>
+        <% @brief[:workstreams].each do |ws| %>
+          <div class="row-item">
+            <span class="color-pill" style="background:<%= ws[:label].color %>"><%= ws[:label].name %></span>
+            <span class="muted"><strong><%= ws[:pct] %>%</strong> (<%= ws[:shipped] %> / <%= ws[:total] %> shipped)</span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="panel stack">
+      <h3>Copy-Ready <%= @audience.capitalize %> Markdown Brief</h3>
+      <pre style="margin:0;padding:14px;border-radius:10px;background:rgba(15,23,42,0.45);border:1px solid var(--border);white-space:pre-wrap;font-size:0.82rem;line-height:1.55"><%= @brief[:markdown] %></pre>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
