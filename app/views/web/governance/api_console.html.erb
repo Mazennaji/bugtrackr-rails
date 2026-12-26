@@ -1,0 +1,45 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Personal API Token &amp; cURL Request Builder</h2>
+    <span class="status-pill online">Expires in <%= @api_pack[:ttl_hours] %>h</span>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:6px;align-items:center">
+    <% [ [ 1, "1h Token" ], [ 24, "24h Token" ], [ 168, "7d Token" ] ].each do |hrs, label| %>
+      <a href="<%= web_api_console_path(ttl: hrs) %>"
+         class="btn <%= @api_pack[:ttl_hours] == hrs ? 'btn-primary' : 'btn-secondary' %> btn-sm"
+         style="text-decoration:none"><%= label %></a>
+    <% end %>
+    <a href="<%= web_docs_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Full API Docs</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0 0 4px 0">Bearer JWT Access Token</h3>
+        <small class="muted">Valid until <%= @api_pack[:expires_at].strftime("%Y-%m-%d %H:%M UTC") %> · Masked preview: <code><%= @api_pack[:masked_token] %></code></small>
+      </div>
+    </div>
+
+    <details>
+      <summary style="cursor:pointer;font-size:0.86rem;font-weight:600;color:#93c5fd">Reveal Full Bearer Token</summary>
+      <pre style="margin-top:8px;padding:10px 12px;border-radius:8px;background:rgba(15,23,42,0.5);border:1px solid var(--border);word-break:break-all;white-space:pre-wrap;font-size:0.78rem"><%= @api_pack[:token] %></pre>
+    </details>
+  </div>
+
+  <div class="panel stack">
+    <h3>Workspace-Scoped cURL Requests</h3>
+    <small class="muted">Pre-filled with your active Team (<%= current_team&.name || "Default" %>) and Project (<%= current_project&.name || "Default" %>) identifiers.</small>
+
+    <% @api_pack[:snippets].each do |snip| %>
+      <div class="stack" style="padding:12px;border-radius:10px;border:1px solid var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <strong><%= snip[:title] %></strong>
+          <code style="font-size:0.78rem"><%= snip[:method] %> <%= snip[:endpoint] %></code>
+        </div>
+        <pre style="margin:0;padding:10px 12px;border-radius:8px;background:rgba(15,23,42,0.45);white-space:pre-wrap;word-break:break-all;font-size:0.78rem"><%= snip[:curl] %></pre>
+      </div>
+    <% end %>
+  </div>
+</section>
