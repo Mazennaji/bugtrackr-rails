@@ -1,0 +1,77 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Engineering Decision Log (ADR Hub)</h2>
+    <% if @decision_log %>
+      <span class="status-pill online"><%= @decision_log[:count] %> decisions</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_download_decisions_path(q: @query) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Export ADR (.md)</a>
+    <% end %>
+    <a href="<%= web_dossier_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Project Dossier</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @decision_log %>
+    <div class="panel stack">
+      <h3>Record Technical or Product Decision</h3>
+      <%= form_with url: web_decisions_path, method: :post, local: true, class: "stack" do %>
+        <div class="two-col">
+          <label>Linked Issue
+            <select name="issue_id" required>
+              <% @project_issues.each do |i| %>
+                <option value="<%= i.id %>">#<%= i.id %> <%= truncate(i.title, length: 48) %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>Decision Statement
+            <input type="text" name="summary" placeholder="e.g. Use exponential backoff with 5 max webhook retries" required />
+          </label>
+        </div>
+        <label>Context &amp; Rationale (optional)
+          <input type="text" name="rationale" placeholder="Why this option was chosen and key trade-offs..." />
+        </label>
+        <div>
+          <button type="submit" class="btn btn-primary btn-sm">+ Record Decision</button>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="panel">
+      <%= form_with url: web_decisions_path, method: :get, local: true, class: "inline-form", style: "margin:0" do %>
+        <input type="search" name="q" value="<%= @query %>" placeholder="Filter recorded decisions by keyword, issue, or author..." />
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        <% if @query.present? %>
+          <a href="<%= web_decisions_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Clear</a>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3>Recorded Decisions</h3>
+      <% if @decision_log[:decisions].any? %>
+        <% @decision_log[:decisions].each_with_index do |d, idx| %>
+          <div class="row-item" style="border-left:4px solid #3b82f6;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="col-count">ADR-<%= format("%03d", @decision_log[:count] - idx) %></span>
+                <a href="<%= web_issue_path(d[:issue]) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  #<%= d[:issue].id %> <%= d[:issue].title %>
+                </a>
+              </div>
+              <span style="white-space:pre-line;font-size:0.9rem"><%= d[:summary] %></span>
+              <small class="muted">Recorded by <strong><%= d[:author].name %></strong> · <%= d[:recorded_at].strftime("%b %d, %Y %H:%M") %></small>
+            </div>
+            <a href="<%= web_issue_path(d[:issue]) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open Issue &rarr;</a>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No decisions recorded yet. Add one above or prefix any issue comment with <code>[DECISION]</code> or <code>Decision:</code>.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
