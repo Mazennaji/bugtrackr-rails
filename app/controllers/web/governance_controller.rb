@@ -93,4 +93,42 @@ class Web::GovernanceController < Web::BaseController
   rescue ActiveRecord::RecordInvalid => e
     redirect_to web_markdown_import_path, alert: e.message
   end
+
+  def questions
+    return unless current_project
+
+    @radar = QuestionRadarScanner.new(project: current_project, current_user: current_user).call
+  end
+
+  def reply_question
+    return redirect_to web_questions_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:issue_id])
+    body = params[:body].to_s.strip
+    return redirect_to web_questions_path, alert: "Reply body cannot be empty." if body.blank?
+
+    comment = issue.comments.create!(user: current_user, body: body)
+    issue.record_activity!(user: current_user, action: "commented", metadata: { quick_reply: true })
+    NotifyMentionsJob.perform_later(comment.id)
+    redirect_to web_questions_path, notice: "Posted reply on Issue ##{issue.id}!"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_questions_path, alert: e.message
+  end
+
+  def cleanup
+    @cleanup = WorkspaceCleanupAssistant.new(
+      project: current_project,
+      team: current_team,
+      user: current_user
+    ).call
+  end
+
+  def run_cleanup
+    removed = WorkspaceCleanupAssistant.new(
+      project: current_project,
+      team: current_team,
+      user: current_user
+    ).execute!(params[:category])
+    redirect_to web_cleanup_path, notice: "Cleaned up #{removed} stale record(s)."
+  end
 end
