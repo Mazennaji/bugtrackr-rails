@@ -184,6 +184,10 @@ Rails.application.routes.draw do
     get "stakeholder_brief/download", to: "operations#download_stakeholder_brief", as: :download_stakeholder_brief
     get "delivery_pulse", to: "governance#delivery_pulse"
     get "okrs", to: "governance#okrs"
+    get "complexity", to: "governance#complexity"
+    post "complexity/:id/split", to: "governance#split_epic", as: :split_epic
+    get "handoff", to: "governance#handoff"
+    get "handoff/download", to: "governance#download_handoff", as: :download_handoff
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
