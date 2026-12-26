@@ -1,0 +1,89 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Markdown Spec &amp; Nested Checklist Importer</h2>
+    <% if @preview_items %>
+      <span class="status-pill online"><%= @preview_items.size %> parsed tasks</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_import_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Line &amp; JSON Import</a>
+    <a href="<%= web_board_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project %>
+    <div class="panel">
+      <small class="muted">
+        Paste any Markdown checklist (<code>- [ ] Task [high] #Label</code>) with indented sub-bullets (<code>  - [ ] Subtask</code>). Top-level bullets become board issues and indented bullets become native subtasks!
+      </small>
+    </div>
+
+    <div class="two-col">
+      <div class="panel stack">
+        <h3>Markdown Checklist Source</h3>
+        <%= form_with url: web_run_markdown_import_path, method: :post, local: true, class: "stack" do %>
+          <textarea name="markdown_text" rows="11" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.82rem" required><%= @markdown_input %></textarea>
+
+          <div class="two-col">
+            <label>Target Entry Stage
+              <select name="column_id" required>
+                <% @columns.each do |col| %>
+                  <option value="<%= col.id %>"><%= col.name %></option>
+                <% end %>
+              </select>
+            </label>
+
+            <label>Target Sprint (optional)
+              <select name="sprint_id">
+                <option value="">Backlog (No sprint)</option>
+                <% @sprints.each do |sp| %>
+                  <option value="<%= sp.id %>"><%= sp.name %></option>
+                <% end %>
+              </select>
+            </label>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-primary btn-sm">Import Issues &amp; Subtasks</button>
+            <button type="submit" formaction="<%= web_markdown_import_path %>" formmethod="get" class="btn btn-secondary btn-sm">Preview Parse</button>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <div class="panel-header">
+          <h3>Parsed Structure Preview</h3>
+          <span class="col-count"><%= @preview_items.size %></span>
+        </div>
+        <% if @preview_items.any? %>
+          <% @preview_items.each do |item| %>
+            <div style="padding:10px;border-radius:8px;border:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong><%= item[:title] %></strong>
+                <span class="prio prio-<%= item[:priority] %>"><%= item[:priority] %></span>
+                <% item[:labels].each do |lbl| %>
+                  <span class="color-pill" style="background:<%= lbl.color %>;font-size:0.7rem;padding:1px 7px"><%= lbl.name %></span>
+                <% end %>
+              </div>
+              <% if item[:section].present? %>
+                <small class="muted" style="display:block">Section: <%= item[:section] %></small>
+              <% end %>
+              <% if item[:subtasks].any? %>
+                <ul style="margin:6px 0 0 18px;padding:0;font-size:0.82rem;color:var(--text-muted)">
+                  <% item[:subtasks].each do |st| %>
+                    <li><%= st[:completed] ? "[x]" : "[ ]" %> <%= st[:title] %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="muted">No Markdown bullet tasks detected yet.</p>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
