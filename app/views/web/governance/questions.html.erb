@@ -1,0 +1,73 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Unanswered Questions Radar</h2>
+    <% if @radar %>
+      <span class="status-pill <%= @radar[:total_count].zero? ? 'online' : '' %>">
+        <%= @radar[:total_count] %> open questions
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_mentions_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Mentions</a>
+    <a href="<%= web_handoff_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Shift Handoff</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @radar %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Awaiting Your Answer</small>
+        <h2 style="margin:6px 0 2px 0;color:<%= @radar[:awaiting_me_count].positive? ? '#f59e0b' : '#22c55e' %>">
+          <%= @radar[:awaiting_me_count] %>
+        </h2>
+        <small class="muted">Assigned to you or @mentioned</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Total Open Questions</small>
+        <h2 style="margin:6px 0 2px 0"><%= @radar[:total_count] %></h2>
+        <small class="muted">Unanswered discussion threads</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Waiting Over 24h</small>
+        <h2 style="margin:6px 0 2px 0"><%= @radar[:older_than_24h_count] %></h2>
+        <small class="muted">Oldest unanswered inquiries</small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Open Discussion Questions</h3>
+      <% if @radar[:items].any? %>
+        <% @radar[:items].each do |item| %>
+          <% issue = item[:issue]; comment = item[:comment] %>
+          <div class="stack" style="padding:12px;border-radius:10px;border:1px solid var(--border);border-left:4px solid <%= item[:awaiting_me] ? '#f59e0b' : '#3b82f6' %>">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  #<%= issue.id %> <%= issue.title %>
+                </a>
+                <% if item[:awaiting_me] %>
+                  <span class="color-pill" style="background:#f59e0b;font-size:0.7rem">Awaiting You</span>
+                <% end %>
+              </div>
+              <small class="muted">Asked by <strong><%= item[:asker].name %></strong> · Waiting <%= item[:wait_hours] %>h</small>
+            </div>
+
+            <div style="padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.4);font-size:0.88rem">
+              <%= comment.body %>
+            </div>
+
+            <%= form_with url: web_reply_question_path(issue_id: issue.id), method: :post, local: true, class: "inline-form", style: "margin:0" do %>
+              <input type="text" name="body" placeholder="Write a direct answer to unblock <%= item[:asker].name %>..." required />
+              <button type="submit" class="btn btn-primary btn-sm">Post Answer</button>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">Zero unanswered questions across open issues in <%= current_project.name %>!</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
