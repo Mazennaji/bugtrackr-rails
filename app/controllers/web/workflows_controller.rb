@@ -324,6 +324,8 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Project Engineering Dossier", desc: "Compile architecture, sprints, roster, and risks into a Markdown handbook", path: web_dossier_path },
       { group: "Exports, Files & Config", title: "Printable Status Report", desc: "PDF-ready executive summary", path: web_status_report_path },
       { group: "Exports, Files & Config", title: "Bulk & JSON Import", desc: "Paste multi-line issues or restore a full JSON project backup", path: web_import_path },
+      { group: "Exports, Files & Config", title: "Markdown Checklist Importer", desc: "Convert nested Markdown task lists into issues with subtasks and labels", path: web_markdown_import_path },
+      { group: "Exports, Files & Config", title: "API Token & cURL Builder", desc: "Generate JWT bearer tokens and workspace-scoped cURL API commands", path: web_api_console_path },
       { group: "Exports, Files & Config", title: "Atom Activity Syndication", desc: "Subscribe to RFC-4287 XML project feeds for issues, comments, and events", path: web_feeds_path },
       { group: "Exports, Files & Config", title: "Workspace Audit Log", desc: "Filterable team compliance and activity ledger with CSV export", path: web_audit_log_path },
       { group: "Exports, Files & Config", title: "Email & Notification Studio", desc: "Live-preview HTML and plain-text email templates and test SMTP delivery", path: web_emails_path },
