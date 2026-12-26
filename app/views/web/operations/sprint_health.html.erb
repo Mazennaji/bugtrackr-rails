@@ -1,0 +1,79 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Scope-Creep &amp; Readiness Inspector</h2>
+    <% if @health %>
+      <span class="status-pill <%= @health[:readiness_score] >= 75 ? 'online' : '' %>">
+        Grade <%= @health[:grade] %> (<%= @health[:readiness_score] %>/100)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_burndown_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Burndown</a>
+    <a href="<%= web_retro_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Retrospective</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @sprints.any? && @health %>
+    <div class="panel">
+      <%= form_with url: web_sprint_health_path, method: :get, local: true, class: "inline-form", style: "margin:0" do %>
+        <select name="sprint_id">
+          <% @sprints.each do |sp| %>
+            <option value="<%= sp.id %>" <%= "selected" if sp.id == @sprint.id %>><%= sp.name %> (<%= sp.status %>)</option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Inspect Sprint</button>
+      <% end %>
+    </div>
+
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Readiness &amp; Stability Score</small>
+        <h2 style="margin:6px 0 2px 0"><%= @health[:readiness_score] %> / 100</h2>
+        <small class="muted">Grade <%= @health[:grade] %> · <%= @health[:days_remaining] %> days left</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Mid-Sprint Scope Creep</small>
+        <h2 style="margin:6px 0 2px 0"><%= @health[:scope_creep_pct] %>%</h2>
+        <small class="muted"><%= @health[:scope_creep_issues].size %> added after kickoff</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Execution Progress</small>
+        <h2 style="margin:6px 0 2px 0"><%= @health[:done_count] %> / <%= @health[:total_count] %></h2>
+        <small class="muted"><%= @health[:open_count] %> remaining open</small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>5-Signal Execution Diagnostics</h3>
+      <% @health[:signals].each do |sig| %>
+        <% border = sig[:status] == "risk" ? "#ef4444" : (sig[:status] == "warning" ? "#f59e0b" : "#22c55e") %>
+        <div class="row-item" style="border-left:4px solid <%= border %>;flex-wrap:wrap;gap:10px">
+          <div>
+            <strong><%= sig[:title] %></strong>
+            <div class="muted" style="font-size:0.82rem"><%= sig[:advice] %></div>
+          </div>
+          <span class="col-count"><%= sig[:value] %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @health[:scope_creep_issues].any? %>
+      <div class="panel stack">
+        <h3>Late Mid-Sprint Additions (<%= @health[:scope_creep_issues].size %>)</h3>
+        <% @health[:scope_creep_issues].each do |issue| %>
+          <div class="row-item">
+            <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+              #<%= issue.id %> <%= issue.title %>
+            </a>
+            <small class="muted"><%= issue.column.name %> · Added <%= issue.created_at.strftime("%b %d %H:%M") %></small>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% elsif current_project %>
+    <div class="panel"><p class="muted">Create a sprint first to inspect scope-creep and readiness diagnostics.</p></div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
