@@ -1,0 +1,103 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Spreadsheet Grid Batch Editor</h2>
+    <% if @grid_issues %>
+      <span class="status-pill online"><%= @grid_issues.size %> rows loaded</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_issues_list_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">List View</a>
+    <a href="<%= web_board_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Kanban Board</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @grid_issues %>
+    <div class="panel">
+      <%= form_with url: web_grid_edit_path, method: :get, local: true, class: "inline-form", style: "margin:0" do %>
+        <select name="column_id" style="max-width:240px">
+          <option value="">All Board Stages (Top 30)</option>
+          <% @columns.each do |col| %>
+            <option value="<%= col.id %>" <%= "selected" if @column_filter == col.id.to_s %>><%= col.name %> Only</option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter Stage</button>
+      <% end %>
+    </div>
+
+    <% if @grid_issues.any? %>
+      <%= form_with url: web_save_grid_edit_path, method: :patch, local: true, class: "panel stack" do %>
+        <input type="hidden" name="column_filter" value="<%= @column_filter %>" />
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <small class="muted">Edit any combination of cells below and save all modified rows in one atomic update.</small>
+          <button type="submit" class="btn btn-primary btn-sm">Save All Modified Rows</button>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="data-table" style="width:100%;border-collapse:collapse;font-size:0.84rem">
+            <thead>
+              <tr style="text-align:left;border-bottom:1px solid var(--border)">
+                <th style="padding:8px">ID</th>
+                <th style="padding:8px;min-width:210px">Title</th>
+                <th style="padding:8px;min-width:130px">Stage</th>
+                <th style="padding:8px;min-width:115px">Priority</th>
+                <th style="padding:8px;min-width:140px">Owner</th>
+                <th style="padding:8px;min-width:135px">Sprint</th>
+                <th style="padding:8px;min-width:135px">Due Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @grid_issues.each do |issue| %>
+                <tr style="border-bottom:1px solid var(--border)">
+                  <td style="padding:6px 8px">
+                    <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">#<%= issue.id %></a>
+                  </td>
+                  <td style="padding:6px">
+                    <input type="text" name="rows[<%= issue.id %>][title]" value="<%= issue.title %>" required style="padding:5px 8px;font-size:0.82rem" />
+                  </td>
+                  <td style="padding:6px">
+                    <select name="rows[<%= issue.id %>][column_id]" style="padding:5px 8px;font-size:0.82rem">
+                      <% @columns.each do |col| %>
+                        <option value="<%= col.id %>" <%= "selected" if col.id == issue.column_id %>><%= col.name %></option>
+                      <% end %>
+                    </select>
+                  </td>
+                  <td style="padding:6px">
+                    <select name="rows[<%= issue.id %>][priority]" style="padding:5px 8px;font-size:0.82rem">
+                      <% Issue::PRIORITIES.each do |prio| %>
+                        <option value="<%= prio %>" <%= "selected" if prio == issue.priority %>><%= prio.capitalize %></option>
+                      <% end %>
+                    </select>
+                  </td>
+                  <td style="padding:6px">
+                    <select name="rows[<%= issue.id %>][assignee_id]" style="padding:5px 8px;font-size:0.82rem">
+                      <option value="">Unassigned</option>
+                      <% @team_users.each do |u| %>
+                        <option value="<%= u.id %>" <%= "selected" if u.id == issue.assignee_id %>><%= u.name %></option>
+                      <% end %>
+                    </select>
+                  </td>
+                  <td style="padding:6px">
+                    <select name="rows[<%= issue.id %>][sprint_id]" style="padding:5px 8px;font-size:0.82rem">
+                      <option value="">Backlog</option>
+                      <% @sprints.each do |sp| %>
+                        <option value="<%= sp.id %>" <%= "selected" if sp.id == issue.sprint_id %>><%= sp.name %></option>
+                      <% end %>
+                    </select>
+                  </td>
+                  <td style="padding:6px">
+                    <input type="date" name="rows[<%= issue.id %>][due_date]" value="<%= issue.due_date&.strftime('%Y-%m-%d') %>" style="padding:5px 8px;font-size:0.82rem" />
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="panel"><p class="muted">No issues found in this stage.</p></div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
