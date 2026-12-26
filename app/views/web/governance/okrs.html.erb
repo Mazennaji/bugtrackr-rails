@@ -1,0 +1,73 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>OKR &amp; Strategic Objectives Tracker</h2>
+    <% if @okr_report %>
+      <span class="status-pill online"><%= @okr_report[:overall_progress_pct] %>% avg progress</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_sprints_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Sprints</a>
+    <a href="<%= web_labels_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Labels Studio</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @okr_report %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Tracked Objectives</small>
+        <h2 style="margin:6px 0 2px 0"><%= @okr_report[:objective_count] %></h2>
+        <small class="muted">Sprints + tagged workstreams</small>
+      </div>
+      <div class="panel">
+        <small class="muted">On-Track Confidence</small>
+        <h2 style="margin:6px 0 2px 0;color:#22c55e"><%= @okr_report[:on_track_count] %></h2>
+        <small class="muted"><%= @okr_report[:at_risk_count] %> needing attention</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Portfolio Objective Completion</small>
+        <h2 style="margin:6px 0 2px 0"><%= @okr_report[:overall_progress_pct] %>%</h2>
+        <small class="muted">Mean key-result progress</small>
+      </div>
+    </div>
+
+    <% all_objs = @okr_report[:milestone_objectives] + @okr_report[:workstream_objectives] %>
+    <% if all_objs.any? %>
+      <% all_objs.each do |obj| %>
+        <div class="panel stack" style="border-left:4px solid <%= obj[:color] %>">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h3 style="margin:0"><%= obj[:title] %></h3>
+                <span class="col-count"><%= obj[:badge] %></span>
+                <span class="color-pill" style="background:<%= obj[:confidence_color] %>;font-size:0.72rem"><%= obj[:confidence] %></span>
+              </div>
+              <small class="muted"><%= obj[:subtitle] %> · <%= obj[:hours_logged] %>h logged</small>
+            </div>
+            <strong style="font-size:1.15rem"><%= obj[:progress_pct] %>%</strong>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+            <% obj[:key_results].each do |kr| %>
+              <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px">
+                  <span class="muted"><%= kr[:label] %></span>
+                  <strong><%= kr[:current] %>/<%= kr[:target] %> (<%= kr[:pct] %>%)</strong>
+                </div>
+                <div style="height:6px;background:rgba(148,163,184,0.18);border-radius:999px;overflow:hidden">
+                  <div style="width:<%= kr[:pct] %>%;height:100%;background:<%= obj[:color] %>"></div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="panel">
+        <p class="muted">Create sprints or tag issues with labels to automatically track Objectives and Key Results.</p>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

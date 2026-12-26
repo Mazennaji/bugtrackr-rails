@@ -182,6 +182,8 @@ Rails.application.routes.draw do
     get "sprint_diff", to: "operations#sprint_diff"
     get "stakeholder_brief", to: "operations#stakeholder_brief"
     get "stakeholder_brief/download", to: "operations#download_stakeholder_brief", as: :download_stakeholder_brief
+    get "delivery_pulse", to: "governance#delivery_pulse"
+    get "okrs", to: "governance#okrs"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

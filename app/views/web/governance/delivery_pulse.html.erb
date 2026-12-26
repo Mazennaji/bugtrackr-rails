@@ -1,0 +1,61 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Engineering Delivery Pulse</h2>
+    <% if @pulse %>
+      <span class="color-pill" style="background:<%= @pulse[:frequency_tier][:color] %>">
+        <%= @pulse[:frequency_tier][:label] %> Cadence
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:6px">
+    <% [ 14, 30, 60 ].each do |d| %>
+      <a href="<%= web_delivery_pulse_path(days: d) %>"
+         class="btn <%= @days == d ? 'btn-primary' : 'btn-secondary' %> btn-sm"
+         style="text-decoration:none"><%= d %>d</a>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @pulse %>
+    <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+      <div class="panel" style="border-left:4px solid <%= @pulse[:frequency_tier][:color] %>">
+        <small class="muted">Delivery Frequency</small>
+        <h2 style="margin:6px 0 2px 0"><%= @pulse[:weekly_frequency] %> / week</h2>
+        <small class="muted"><%= @pulse[:frequency_tier][:label] %> · <%= @pulse[:shipped_count] %> shipped</small>
+      </div>
+
+      <div class="panel" style="border-left:4px solid <%= @pulse[:lead_tier][:color] %>">
+        <small class="muted">Lead Time for Delivery</small>
+        <h2 style="margin:6px 0 2px 0"><%= @pulse[:median_lead_hours] %>h</h2>
+        <small class="muted"><%= @pulse[:lead_tier][:label] %></small>
+      </div>
+
+      <div class="panel" style="border-left:4px solid <%= @pulse[:defect_tier][:color] %>">
+        <small class="muted">Defect &amp; Rework Share</small>
+        <h2 style="margin:6px 0 2px 0"><%= @pulse[:defect_ratio_pct] %>%</h2>
+        <small class="muted"><%= @pulse[:defect_tier][:label] %></small>
+      </div>
+
+      <div class="panel" style="border-left:4px solid <%= @pulse[:mttr_tier][:color] %>">
+        <small class="muted">Critical Recovery (MTTR)</small>
+        <h2 style="margin:6px 0 2px 0"><%= @pulse[:mttr_hours] %>h</h2>
+        <small class="muted"><%= @pulse[:mttr_tier][:label] %></small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>6-Week Completed Delivery Cadence</h3>
+      <svg viewBox="0 0 610 175" style="width:100%;max-height:215px;background:rgba(15,23,42,0.38);border-radius:10px;border:1px solid var(--border)">
+        <line x1="24" y1="145" x2="590" y2="145" stroke="rgba(148,163,184,0.4)" />
+        <% @pulse[:weekly_bars].each do |bar| %>
+          <rect x="<%= bar[:x] %>" y="<%= bar[:y] %>" width="58" height="<%= bar[:bar_height] %>" rx="6" fill="#3b82f6" fill-opacity="0.86" />
+          <text x="<%= bar[:x] + 29 %>" y="<%= bar[:y] - 6 %>" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700"><%= bar[:count] %></text>
+          <text x="<%= bar[:x] + 29 %>" y="164" text-anchor="middle" fill="#94a3b8" font-size="10"><%= bar[:label] %></text>
+        <% end %>
+      </svg>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
