@@ -188,6 +188,9 @@ Rails.application.routes.draw do
     post "complexity/:id/split", to: "governance#split_epic", as: :split_epic
     get "handoff", to: "governance#handoff"
     get "handoff/download", to: "governance#download_handoff", as: :download_handoff
+    get "api_console", to: "governance#api_console"
+    get "markdown_import", to: "governance#markdown_import"
+    post "markdown_import", to: "governance#run_markdown_import", as: :run_markdown_import
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
