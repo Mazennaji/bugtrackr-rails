@@ -271,6 +271,8 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Core & Planning", title: "Structured Query Console", desc: "Filter issues with predicates like is:open priority:critical,high -label:docs", path: web_query_console_path },
       { group: "Core & Planning", title: "Saved Views Hub", desc: "Build, share, and launch multi-criteria Kanban filter presets", path: web_saved_views_path },
       { group: "Core & Planning", title: "Completed Archive", desc: "Browse, filter, reopen, or export completed project issues", path: web_completed_path },
+      { group: "Analytics & Quality", title: "Delivery Pulse Scorecard", desc: "Delivery frequency, lead time, defect rework share, and critical MTTR", path: web_delivery_pulse_path },
+      { group: "Analytics & Quality", title: "OKR & Strategic Objectives", desc: "Track key-result progress and confidence across sprints and label streams", path: web_okrs_path },
       { group: "Analytics & Quality", title: "Delivery Forecast Simulator", desc: "Statistical ship-date scenarios and What-If scope simulation", path: web_forecast_path },
       { group: "Analytics & Quality", title: "Sprint Burndown Studio", desc: "Ideal vs. actual daily sprint burndown curve and required burn rate", path: web_burndown_path },
       { group: "Analytics & Quality", title: "Sprint Scope-Creep Inspector", desc: "5-signal sprint readiness, mid-sprint scope additions, and carryover pressure", path: web_sprint_health_path },
