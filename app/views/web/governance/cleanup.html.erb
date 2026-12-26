@@ -1,0 +1,46 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Workspace Declutter &amp; Cleanup Assistant</h2>
+    <span class="status-pill <%= @cleanup[:total_reclaimable].zero? ? 'online' : '' %>">
+      <%= @cleanup[:total_reclaimable] %> reclaimable items
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_hygiene_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Board Hygiene</a>
+    <a href="<%= web_settings_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Settings</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <small class="muted">
+      Safely remove unused labels, empty closed sprints, expired invitations, and archived alerts without ever touching active or historical project issues.
+    </small>
+  </div>
+
+  <div class="panel stack">
+    <% @cleanup[:categories].each do |cat| %>
+      <% count = cat[:count] %>
+      <div class="row-item" style="border-left:4px solid <%= count.zero? ? '#22c55e' : '#3b82f6' %>;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <strong><%= cat[:title] %></strong>
+            <span class="col-count"><%= count.zero? ? "Clean" : "#{count} items" %></span>
+          </div>
+          <small class="muted"><%= cat[:description] %></small>
+          <% if cat[:preview].any? %>
+            <div class="muted" style="font-size:0.78rem;margin-top:3px">
+              Examples: <%= cat[:preview].join(", ") %>
+            </div>
+          <% end %>
+        </div>
+
+        <% if count.positive? %>
+          <%= form_with url: web_run_cleanup_path(category: cat[:key]), method: :post, local: true do %>
+            <button type="submit" class="btn btn-secondary btn-sm">Clean Up (<%= count %>)</button>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>
