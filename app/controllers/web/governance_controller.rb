@@ -46,4 +46,51 @@ class Web::GovernanceController < Web::BaseController
               filename: "#{current_project.name.parameterize.presence || 'project'}-handoff-#{hours}h.md",
               type: "text/markdown; charset=utf-8"
   end
+
+  def api_console
+    @ttl = params[:ttl].present? ? params[:ttl].to_i : 24
+    @api_pack = ApiSnippetGenerator.new(
+      user: current_user,
+      team: current_team,
+      project: current_project,
+      base_url: request.base_url,
+      ttl_hours: @ttl
+    ).call
+  end
+
+  SAMPLE_MARKDOWN_SPEC = <<~MD.freeze
+    ## Authentication Rollout
+    - [ ] Enforce session rotation on password change [critical] #Security
+      - [ ] Rotate session identifier
+      - [ ] Add integration test coverage
+    - [ ] Polish mobile login spacing [low] #UI/UX
+      - [x] Audit viewport breakpoints
+      - [ ] Verify light theme contrast
+  MD
+
+  def markdown_import
+    return unless current_project
+
+    @columns = current_project.columns.order(:position).to_a
+    @sprints = current_project.sprints.where.not(status: "completed").order(created_at: :desc).to_a
+    @markdown_input = params[:markdown_text].presence || SAMPLE_MARKDOWN_SPEC
+    @preview_items = MarkdownChecklistImporter.new(project: current_project, markdown_text: @markdown_input).parse
+  end
+
+  def run_markdown_import
+    return redirect_to web_markdown_import_path, alert: "Select a project first." unless current_project
+
+    column = current_project.columns.find(params[:column_id])
+    sprint = params[:sprint_id].present? ? current_project.sprints.find_by(id: params[:sprint_id]) : nil
+    created = MarkdownChecklistImporter.new(project: current_project, markdown_text: params[:markdown_text])
+                                       .import!(column: column, actor: current_user, sprint: sprint)
+
+    if created.any?
+      redirect_to web_board_path, notice: "Imported #{created.size} issues with nested checklists from Markdown!"
+    else
+      redirect_to web_markdown_import_path, alert: "No valid Markdown bullet tasks (- [ ] ...) found to import."
+    end
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_markdown_import_path, alert: e.message
+  end
 end
