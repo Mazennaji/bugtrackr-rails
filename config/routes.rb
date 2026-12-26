@@ -176,6 +176,9 @@ Rails.application.routes.draw do
     get "decisions", to: "operations#decisions"
     post "decisions", to: "operations#record_decision"
     get "decisions/download", to: "operations#download_decisions", as: :download_decisions
+    get "sprint_health", to: "operations#sprint_health"
+    get "grid_edit", to: "operations#grid_edit"
+    patch "grid_edit", to: "operations#save_grid_edit", as: :save_grid_edit
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
