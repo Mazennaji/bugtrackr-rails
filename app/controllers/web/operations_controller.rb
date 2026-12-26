@@ -137,4 +137,60 @@ class Web::OperationsController < Web::BaseController
               filename: "#{current_project.name.parameterize.presence || 'project'}-decisions-adr.md",
               type: "text/markdown; charset=utf-8"
   end
+
+  def sprint_health
+    return unless current_project
+
+    @sprints = current_project.sprints.order(created_at: :desc).to_a
+    @sprint = if params[:sprint_id].present?
+      @sprints.find { |s| s.id == params[:sprint_id].to_i }
+    else
+      @sprints.find { |s| s.status == "active" } || @sprints.first
+    end
+    return unless @sprint
+
+    @health = SprintHealthInspector.new(project: current_project, sprint: @sprint).call
+  end
+
+  def grid_edit
+    return unless current_project
+
+    @columns = current_project.columns.order(:position).to_a
+    @sprints = current_project.sprints.order(created_at: :desc).to_a
+    @team_users = current_team ? current_team.users.order(:name).to_a : []
+    @column_filter = params[:column_id].to_s.strip
+
+    scope = current_project.issues.includes(:column, :assignee, :sprint).by_severity
+    scope = scope.where(column_id: @column_filter.to_i) if @column_filter.present?
+    @grid_issues = scope.limit(30).to_a
+  end
+
+  def save_grid_edit
+    return redirect_to web_grid_edit_path, alert: "Select a project first." unless current_project
+
+    permitted_rows = extract_permitted_grid_rows
+    result = BatchGridUpdater.new(
+      project: current_project,
+      team: current_team,
+      actor: current_user,
+      rows_params: permitted_rows
+    ).call
+    redirect_to web_grid_edit_path(column_id: params[:column_filter]),
+                notice: "Saved #{result[:updated_count]} modified issue(s) (#{result[:unchanged_count]} unchanged)."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_grid_edit_path, alert: e.message
+  end
+
+  private
+
+  def extract_permitted_grid_rows
+    raw = params[:rows]
+    return {} unless raw.is_a?(ActionController::Parameters)
+
+    raw.each_pair.each_with_object({}) do |(issue_id, row_params), acc|
+      next unless row_params.is_a?(ActionController::Parameters)
+
+      acc[issue_id] = row_params.permit(:title, :column_id, :priority, :assignee_id, :sprint_id, :due_date).to_h
+    end
+  end
 end
