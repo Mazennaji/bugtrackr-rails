@@ -1,0 +1,77 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Shift &amp; Timezone Handoff Center</h2>
+    <% if @handoff %>
+      <span class="status-pill online">Last <%= @handoff[:hours_window] %>h</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:6px;align-items:center">
+    <% [ 8, 16, 24 ].each do |h| %>
+      <a href="<%= web_handoff_path(hours: h) %>"
+         class="btn <%= @hours == h ? 'btn-primary' : 'btn-secondary' %> btn-sm"
+         style="text-decoration:none"><%= h %>h</a>
+    <% end %>
+    <% if current_project %>
+      <a href="<%= web_download_handoff_path(hours: @hours) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download Pack (.md)</a>
+    <% end %>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @handoff %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">New Urgent Arrivals</small>
+        <h2 style="margin:6px 0 2px 0"><%= @handoff[:new_urgent].size %></h2>
+        <small class="muted">High/critical in last <%= @handoff[:hours_window] %>h</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Completed on Shift</small>
+        <h2 style="margin:6px 0 2px 0;color:#22c55e"><%= @handoff[:shipped_shift].size %></h2>
+        <small class="muted"><%= @handoff[:transitions].size %> stage/owner transitions</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Active Blockers &amp; Questions</small>
+        <h2 style="margin:6px 0 2px 0"><%= @handoff[:active_blockers].size %> blockers</h2>
+        <small class="muted"><%= @handoff[:open_questions].size %> recent questions</small>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel stack">
+        <h3>Urgent Shift Arrivals (<%= @handoff[:new_urgent].size %>)</h3>
+        <% if @handoff[:new_urgent].any? %>
+          <% @handoff[:new_urgent].each do |i| %>
+            <div class="row-item">
+              <a href="<%= web_issue_path(i) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">#<%= i.id %> <%= i.title %></a>
+              <span class="prio prio-<%= i.priority %>"><%= i.priority %></span>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="muted">Zero new high or critical arrivals during this window.</p>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <h3>Recent Stage &amp; Ownership Transitions</h3>
+        <% if @handoff[:transitions].any? %>
+          <% @handoff[:transitions].first(10).each do |act| %>
+            <div class="row-item">
+              <span><strong><%= act.user.name %></strong> <%= act.action %> <a href="<%= web_issue_path(act.issue) %>" style="color:#93c5fd;text-decoration:none">#<%= act.issue_id %></a></span>
+              <small class="muted"><%= act.created_at.strftime("%H:%M") %></small>
+            </div>
+          <% end %>
+        <% else %>
+          <p class="muted">No stage transitions recorded in this window.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Copy-Ready Shift Handoff Notes</h3>
+      <pre style="margin:0;padding:14px;border-radius:10px;background:rgba(15,23,42,0.45);border:1px solid var(--border);white-space:pre-wrap;font-size:0.82rem;line-height:1.55"><%= @handoff[:markdown] %></pre>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>

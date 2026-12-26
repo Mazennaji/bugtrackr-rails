@@ -10,7 +10,7 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% insights_actions = %w[complexity handoff delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
     <% config_actions = %w[playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
@@ -128,6 +128,8 @@
               <li><a href="<%= web_checklists_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'checklists' %>">Checklists Hub</a></li>
               <li><a href="<%= web_completed_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'completed' %>">Completed Archive</a></li>
               <li><a href="<%= web_standup_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'standup' %>">Daily Standup</a></li>
+              <li><a href="<%= web_handoff_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'handoff' %>">Shift Handoff</a></li>
+              <li><a href="<%= web_complexity_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'complexity' %>">Complexity &amp; Epics</a></li>
               <li><a href="<%= web_blockers_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'blockers' %>">Blockers</a></li>
               <li><a href="<%= web_critical_path_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'critical_path' %>">Critical Path</a></li>
               <li><a href="<%= web_dependency_graph_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'dependency_graph' %>">Dependency Graph</a></li>

@@ -1,0 +1,69 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Fibonacci Complexity &amp; Epic Splitter</h2>
+    <% if @complexity %>
+      <span class="status-pill online"><%= @complexity[:total_points] %> total open pts</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_backlog_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Backlog Studio</a>
+    <a href="<%= web_checklists_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Checklists Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @complexity %>
+    <div class="card-grid">
+      <div class="panel">
+        <small class="muted">Open Story Points</small>
+        <h2 style="margin:6px 0 2px 0"><%= @complexity[:total_points] %> pts</h2>
+        <small class="muted">Across <%= @complexity[:open_count] %> open issues</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Large / Epic Items (8-13 pts)</small>
+        <h2 style="margin:6px 0 2px 0;color:<%= @complexity[:epic_count].positive? ? '#f97316' : '#22c55e' %>">
+          <%= @complexity[:epic_count] %>
+        </h2>
+        <small class="muted">Recommended for decomposition</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Ready to Split</small>
+        <h2 style="margin:6px 0 2px 0"><%= @complexity[:splittable_count] %> issues</h2>
+        <small class="muted">Have 2+ open subtasks</small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Fibonacci Complexity Breakdown</h3>
+      <% if @complexity[:rows].any? %>
+        <% @complexity[:rows].each do |row| %>
+          <% issue = row[:issue] %>
+          <div class="row-item" style="border-left:4px solid <%= row[:color] %>;flex-wrap:wrap;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="color-pill" style="background:<%= row[:color] %>;font-size:0.74rem"><%= row[:tier_label] %></span>
+                <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                  #<%= issue.id %> <%= issue.title %>
+                </a>
+              </div>
+              <small class="muted">
+                Stage: <strong><%= issue.column.name %></strong>
+                · Signals: <%= row[:drivers].join(", ") %>
+              </small>
+            </div>
+
+            <% if row[:open_subtasks] >= 2 %>
+              <%= form_with url: web_split_epic_path(issue), method: :post, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-sm">Split <%= row[:open_subtasks] %> Subtasks into Issues</button>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No open issues to size right now.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
