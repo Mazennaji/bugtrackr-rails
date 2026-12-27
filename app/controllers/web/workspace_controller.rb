@@ -45,6 +45,26 @@ class Web::WorkspaceController < Web::BaseController
     end
   end
 
+  def export_search_csv
+    @query = params[:q].to_s.strip
+    @priority_filter = Issue::PRIORITIES.include?(params[:priority]) ? params[:priority] : ""
+    team_ids = current_user.team_members.select(:team_id)
+    issues_scope = Issue.joins(column: :project).includes(:assignee, column: :project).where(projects: { team_id: team_ids })
+    if @query.present?
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%"
+      issues_scope = issues_scope.where("issues.title ILIKE :q OR issues.description ILIKE :q", q: pattern)
+    end
+    issues_scope = issues_scope.where(priority: @priority_filter) if @priority_filter.present?
+
+    escape = ->(val) { "\"#{val.to_s.gsub('"', '""')}\"" }
+    rows = [ [ "ID", "Title", "Priority", "Project", "Stage", "Assignee", "Due Date" ].map(&escape).join(",") ]
+    issues_scope.by_severity.limit(100).each do |i|
+      rows << [ i.id, i.title, i.priority, i.column.project.name, i.column.name, i.assignee&.name || "Unassigned", i.due_date&.to_date ].map(&escape).join(",")
+    end
+
+    send_data "#{rows.join("\n")}\n", filename: "bugtrackr-search-results.csv", type: "text/csv; charset=utf-8"
+  end
+
   def bookmarks
     @bookmarks = current_user.bookmarks.includes(issue: { column: :project }).order(created_at: :desc)
   end
