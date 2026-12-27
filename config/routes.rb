@@ -198,6 +198,9 @@ Rails.application.routes.draw do
     get "release_gate", to: "governance#release_gate"
     get "release_gate/download", to: "governance#download_release_gate", as: :download_release_gate
     get "daily_planner", to: "governance#daily_planner"
+    get "recurring", to: "governance#recurring"
+    post "recurring/spawn", to: "governance#spawn_recurring", as: :spawn_recurring
+    get "onboarding", to: "governance#onboarding"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

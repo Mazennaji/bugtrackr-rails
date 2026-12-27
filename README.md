@@ -20,63 +20,6 @@ BugTrackr is a full-stack issue tracking and Kanban project management platform 
   <img src="docs/assets/system-architecture.svg" alt="BugTrackr System Architecture" width="100%" />
 </p>
 
-```mermaid
-flowchart TB
-  subgraph Clients["Clients & Integrations"]
-    WebBrowser["Web Browser (HTML/CSS + Board DnD)"]
-    ApiClients["REST / CLI / Mobile Clients (JWT Bearer)"]
-    ExternalHooks["Webhook Receivers & Atom Feed Readers"]
-  end
-
-  subgraph Edge["Routing & Auth Layer"]
-    WebAuth["Web::BaseController (Session Cookie Auth)"]
-    ApiAuth["ApplicationController (JWT + TeamAuthorizable RBAC)"]
-    Cable["ActionCable /cable (BoardChannel)"]
-  end
-
-  subgraph Controllers["Application Controllers"]
-    WebCore["Web Core: Home, Sessions, Boards, Issues, Workspace, Docs"]
-    WebAnalytics["Web Analytics: Views, Insights, Workflows, Intelligence, Operations, Governance"]
-    ApiV1["API v1: Teams, Projects, Columns, Issues, Sprints, Labels, Admin"]
-  end
-
-  subgraph Services["Domain Service Engines (app/services)"]
-    Planning["Planning: DeliveryForecaster, BurndownCalculator, SprintAutoComposer, GanttTimelineBuilder, DailyFocusPlanner"]
-    Triage["Triage & Ops: SmartTriageEngine, WorkloadRebalancer, WorkflowHygieneEngine, IncidentCommander, PlaybookLauncher"]
-    Analytics["Analytics & Search: CycleTimeAnalyzer, CumulativeFlowCalculator, EngineeringPulseCalculator, OkrProgressTracker, IssueQueryParser, DependencyGraphRenderer"]
-    Exports["Exports & Comms: CsvBuilder, AtomFeedBuilder, ProjectDossierExporter, StakeholderBriefBuilder, ReleaseGateAuditor, ApiSnippetGenerator"]
-  end
-
-  subgraph DataAndAsync["Data, Storage & Async Processing"]
-    PG[("PostgreSQL 15 (23 Tables)")]
-    AS["ActiveStorage (Avatars & Attachments)"]
-    Redis[("Redis Pub/Sub")]
-    SQ["Solid Queue Workers (NotifyAssigneeJob, NotifyMentionsJob, DeliverWebhookJob)"]
-    Mailer["ActionMailer (Inline HTML + Text Transactional Emails)"]
-  end
-
-  WebBrowser --> WebAuth
-  WebBrowser --> Cable
-  ApiClients --> ApiAuth
-  WebAuth --> WebCore
-  WebAuth --> WebAnalytics
-  ApiAuth --> ApiV1
-  WebCore --> Services
-  WebAnalytics --> Services
-  ApiV1 --> Services
-  Services --> PG
-  WebCore --> AS
-  ApiV1 --> AS
-  WebCore --> Redis
-  ApiV1 --> Redis
-  Redis --> Cable
-  WebCore --> SQ
-  ApiV1 --> SQ
-  SQ --> Mailer
-  SQ --> ExternalHooks
-  WebAnalytics --> ExternalHooks
-```
-
 ### How a request moves through the app
 
 1. **Web & API Authentication** — Web routes authenticate via `Web::BaseController` (`session[:user_id]`), while `/api/v1/*` endpoints check `Authorization: Bearer <token>` in `ApplicationController#authenticate_user!`, decode the JWT via `JsonWebToken`, and reject banned accounts with `403 Forbidden`.
@@ -91,51 +34,6 @@ flowchart TB
 <p align="center">
   <img src="docs/assets/erd-chen.svg" alt="BugTrackr ERD in Chen Notation" width="100%" />
 </p>
-
-```mermaid
-erDiagram
-  users ||--o{ teams : "owns (owner_id)"
-  users ||--o{ team_members : "joins"
-  teams ||--o{ team_members : "has"
-  teams ||--o{ team_invitations : "issues"
-  users ||--o{ team_invitations : "invites (invited_by_id)"
-
-  teams ||--o{ projects : "contains"
-  projects ||--o{ columns : "organizes"
-  projects ||--o{ sprints : "schedules"
-  projects ||--o{ labels : "defines"
-  projects ||--o{ issue_templates : "provides"
-  projects ||--o{ saved_filters : "stores"
-  projects ||--o{ webhooks : "configures"
-
-  columns ||--o{ issues : "holds"
-  sprints ||--o{ issues : "scopes"
-  users ||--o{ issues : "assigned_to (assignee_id)"
-  users ||--o{ saved_filters : "creates"
-
-  issues ||--o{ subtasks : "breaks_down_into"
-  issues ||--o{ worklogs : "tracks_time"
-  users ||--o{ worklogs : "logs"
-  issues ||--o{ activities : "audits"
-  users ||--o{ activities : "performs"
-  issues ||--o{ bookmarks : "bookmarked_in"
-  users ||--o{ bookmarks : "saves"
-  issues ||--o{ issue_watchers : "watched_by"
-  users ||--o{ issue_watchers : "watches"
-
-  issues ||--o{ issue_labels : "tagged_with"
-  labels ||--o{ issue_labels : "applied_to"
-
-  issues ||--o{ issue_dependencies : "blocked_by (issue_id)"
-  issues ||--o{ issue_dependencies : "blocks (blocker_id)"
-
-  issues ||--o{ comments : "discusses"
-  users ||--o{ comments : "authors"
-  comments ||--o{ comment_reactions : "receives"
-  users ||--o{ comment_reactions : "reacts"
-
-  users ||--o{ notifications : "receives"
-```
 
 - **Users & Teams**: A user can own multiple teams (`1:N`), join teams via `team_members` (`M:N` with `role`), and accept token-based `team_invitations`.
 - **Workspace Hierarchy**: Teams own `projects`, which contain ordered `columns`, `sprints`, color `labels`, `issue_templates`, `saved_filters`, and `webhooks`.
@@ -347,8 +245,8 @@ Permissions are scoped per team through `TeamAuthorizable`:
 Open **`http://localhost:3000/`** for the full-stack Web Workspace:
 - **Core Planning**: Kanban Board (`/board`) with drag-and-drop and compact/detailed cards, Swimlanes (`/swimlanes`), Backlog Grooming (`/backlog`), Spreadsheet Grid Batch Editor (`/grid_edit`), Due-Date Calendar (`/calendar` + `.ics` export), Gantt Schedule & Collision Detector (`/gantt`), Sprints (`/sprints`), Capacity Planner (`/planner`), and Sprint Auto-Composer (`/sprint_composer`).
 - **Engineering Intelligence**: Delivery Forecast (`/forecast`), Sprint Burndown (`/burndown`), Cumulative Flow (`/cfd`), Cycle-Time Percentiles (`/cycle_time`), Delivery Pulse (`/delivery_pulse`), OKR Objectives (`/okrs`), Sprint Health (`/sprint_health`), Sprint Diff (`/sprint_diff`), Visual Dependency Graph (`/dependency_graph`), Critical Path (`/critical_path`), Board Hygiene Scanner (`/hygiene`), Project Risk Register (`/risks`), and Project Benchmarks (`/benchmarks`).
-- **Automation & Operations**: Smart Auto-Triage (`/auto_triage`), Workload Rebalancer (`/rebalance`), Critical Incident War Room (`/incidents`), Engineering Playbooks (`/playbooks`), Structured Query Console (`/query`), Decision Log ADR Hub (`/decisions`), Unanswered Questions Radar (`/questions`), Email Notification Studio (`/emails`), Atom Syndication Feeds (`/feeds` + `/feeds/project.atom`), and Workspace Audit Log (`/audit_log`).
-- **Personal & Executive Exports**: Daily Focus Planner (`/daily_planner`), Focus Mode (`/focus`), Personal 1:1 Impact Review (`/my_review`), Stakeholder & Client Brief (`/stakeholder_brief`), Release Readiness Gate (`/release_gate`), Project Dossier (`/dossier`), Markdown Checklist Importer (`/markdown_import`), API Token & cURL Builder (`/api_console`), and Workspace Cleanup Assistant (`/cleanup`).
+- **Automation & Operations**: Smart Auto-Triage (`/auto_triage`), Workload Rebalancer (`/rebalance`), Critical Incident War Room (`/incidents`), Engineering Playbooks (`/playbooks`), Recurring Rituals (`/recurring`), Structured Query Console (`/query`), Decision Log ADR Hub (`/decisions`), Unanswered Questions Radar (`/questions`), Email Notification Studio (`/emails`), Atom Syndication Feeds (`/feeds` + `/feeds/project.atom`), and Workspace Audit Log (`/audit_log`).
+- **Personal & Executive Exports**: Daily Focus Planner (`/daily_planner`), Focus Mode (`/focus`), Personal 1:1 Impact Review (`/my_review`), Stakeholder & Client Brief (`/stakeholder_brief`), Release Readiness Gate (`/release_gate`), Project Dossier (`/dossier`), Markdown Checklist Importer (`/markdown_import`), API Token & cURL Builder (`/api_console`), Onboarding Checklist (`/onboarding`), and Workspace Cleanup Assistant (`/cleanup`).
 
 ---
 

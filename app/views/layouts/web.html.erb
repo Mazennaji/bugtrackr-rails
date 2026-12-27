@@ -11,7 +11,7 @@
 <body>
   <% if current_user %>
     <% insights_actions = %w[release_gate daily_planner questions complexity handoff delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
-    <% config_actions = %w[cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
+    <% config_actions = %w[recurring onboarding cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
     <div class="app-shell">
@@ -187,6 +187,7 @@
               <li><a href="<%= web_markdown_import_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'markdown_import' %>">Markdown Import</a></li>
               <li><a href="<%= web_labels_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'labels' %>">Labels</a></li>
               <li><a href="<%= web_templates_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'templates' %>">Templates</a></li>
+              <li><a href="<%= web_recurring_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'recurring' %>">Recurring Rituals</a></li>
               <li><a href="<%= web_playbooks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'playbooks' %>">Playbooks</a></li>
               <li><a href="<%= web_webhooks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'webhooks' %>">Webhooks</a></li>
               <li><a href="<%= web_feeds_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'feeds' %>">Atom Feeds</a></li>
@@ -197,6 +198,7 @@
               <li><a href="<%= web_invitations_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'invitations' %>">My Invitations</a></li>
               <li><a href="<%= web_settings_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'settings' %>">Settings</a></li>
               <li><a href="<%= web_cleanup_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'cleanup' %>">Cleanup Assistant</a></li>
+              <li><a href="<%= web_onboarding_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'onboarding' %>">Onboarding Checklist</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>
