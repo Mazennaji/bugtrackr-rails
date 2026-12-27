@@ -243,6 +243,17 @@ Rails.application.routes.draw do
     get "activity_pulse", to: "governance#activity_pulse"
     get "watcher_audit", to: "governance#watcher_audit"
     get "weekend_risk", to: "governance#weekend_risk"
+    get "acceptance_audit", to: "governance#acceptance_audit"
+    get "load_balance", to: "governance#load_balance"
+    get "subtask_progress", to: "governance#subtask_progress"
+    get "response_sla", to: "governance#response_sla"
+    get "orphan_finder", to: "governance#orphan_finder"
+    post "orphan_finder/:id/assign_active_sprint", to: "governance#assign_orphan_active_sprint", as: :assign_orphan_active_sprint
+    get "json_backup", to: "governance#json_backup"
+    get "json_backup/download", to: "governance#download_json_backup", as: :download_json_backup
+    get "sprint_seeder", to: "governance#sprint_seeder"
+    post "sprint_seeder/create", to: "governance#create_seeded_sprint", as: :create_seeded_sprint
+    get "momentum", to: "governance#momentum"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

@@ -513,4 +513,86 @@ class Web::GovernanceController < Web::BaseController
 
     @timing = ReleaseTimingAdvisor.new(project: current_project).call
   end
+
+  def acceptance_audit
+    return unless current_project
+
+    @acceptance = AcceptanceCriteriaAuditor.new(project: current_project).call
+  end
+
+  def load_balance
+    return unless current_project
+
+    @balance = LoadBalanceCalculator.new(project: current_project, team: current_team).call
+  end
+
+  def subtask_progress
+    return unless current_project
+
+    @subtasks = SubtaskProgressTracker.new(project: current_project).call
+  end
+
+  def response_sla
+    return unless current_project
+
+    @sla_hours = params[:sla_hours].present? ? params[:sla_hours].to_i.clamp(1, 168) : 24
+    @responses = CommentResponseAuditor.new(project: current_project, sla_hours: @sla_hours).call
+  end
+
+  def orphan_finder
+    return unless current_project
+
+    @orphans = OrphanedWorkFinder.new(project: current_project).call
+  end
+
+  def assign_orphan_active_sprint
+    return redirect_to web_orphan_finder_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    if OrphanedWorkFinder.new(project: current_project).assign_to_active_sprint!(issue, actor: current_user)
+      redirect_to web_orphan_finder_path, notice: "Assigned Issue ##{issue.id} to active sprint."
+    else
+      redirect_to web_orphan_finder_path, alert: "Start an active sprint first."
+    end
+  end
+
+  def json_backup
+    return unless current_project
+
+    @backup = ProjectJsonBackupExporter.new(project: current_project).call
+  end
+
+  def download_json_backup
+    return redirect_to web_json_backup_path, alert: "Select a project first." unless current_project
+
+    pack = ProjectJsonBackupExporter.new(project: current_project).call
+    send_data pack[:json],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-backup.json",
+              type: "application/json; charset=utf-8"
+  end
+
+  def sprint_seeder
+    return unless current_project
+
+    @seeder = QuickSprintSeeder.new(project: current_project).call
+  end
+
+  def create_seeded_sprint
+    return redirect_to web_sprint_seeder_path, alert: "Select a project first." unless current_project
+
+    result = QuickSprintSeeder.new(project: current_project).create_and_seed!(
+      name: params[:name],
+      pull_limit: params[:pull_limit],
+      actor: current_user
+    )
+    redirect_to web_sprints_path, notice: "Created #{result[:sprint].name} with #{result[:pulled_count]} seeded issue(s)."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_sprint_seeder_path, alert: e.message
+  end
+
+  def momentum
+    return unless current_project
+
+    @momentum = ProjectMomentumCalculator.new(project: current_project).call
+  end
 end

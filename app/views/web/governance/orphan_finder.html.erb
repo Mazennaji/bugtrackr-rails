@@ -1,0 +1,38 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Orphaned Work Finder</h2>
+    <% if current_project && @orphans %>
+      <span class="status-pill <%= @orphans[:orphan_count].zero? ? 'online' : 'offline' %>">
+        <%= @orphans[:orphan_count] %> orphan(s)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to find orphaned issues.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Issues Without Sprint, Assignee, Labels, or Due Date</h3>
+      <% if @orphans[:orphans].empty? %>
+        <p class="muted">No orphaned issues found.</p>
+      <% else %>
+        <% @orphans[:orphans].each do |issue| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <strong>#<%= issue.id %> <%= issue.title %></strong>
+            <div style="display:flex;gap:8px;align-items:center">
+              <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+              <% if @orphans[:active_sprint] %>
+                <%= button_to "Claim to Active Sprint", web_assign_orphan_active_sprint_path(issue), method: :post, class: "btn btn-primary btn-sm" %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

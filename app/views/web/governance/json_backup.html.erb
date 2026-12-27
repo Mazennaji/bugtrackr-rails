@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Backup Exporter</h2>
+    <% if current_project && @backup %>
+      <span class="status-pill online"><%= @backup[:issue_count] %> issue(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:8px">
+    <% if current_project %>
+      <a href="<%= web_download_json_backup_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download .json</a>
+    <% end %>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to export a JSON backup.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">JSON Backup Preview</h3>
+      <pre style="white-space:pre-wrap;background:rgba(15,23,42,0.45);padding:16px;border-radius:8px;max-height:480px;overflow:auto"><%= @backup[:json] %></pre>
+    </div>
+  <% end %>
+</section>

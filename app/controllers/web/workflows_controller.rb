@@ -366,7 +366,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Bulk Priority Tagger", desc: "Batch-assign priority levels to untagged open issues in one action", path: web_bulk_priority_path },
       { group: "Exports, Files & Config", title: "Activity Pulse Summary", desc: "Inspect event breakdowns and peak activity days over the last 30 days", path: web_activity_pulse_path },
       { group: "Exports, Files & Config", title: "Watcher Engagement Audit", desc: "Find high-priority blind spots with zero watchers and noisy closed issues", path: web_watcher_audit_path },
-      { group: "Exports, Files & Config", title: "Weekend Release Risk Check", desc: "Evaluate current UTC release timing against open critical issues", path: web_weekend_risk_path }
+      { group: "Exports, Files & Config", title: "Weekend Release Risk Check", desc: "Evaluate current UTC release timing against open critical issues", path: web_weekend_risk_path },
+      { group: "Exports, Files & Config", title: "Acceptance Criteria Audit", desc: "Check open issues for Given/When/Then specs or checklist subtasks", path: web_acceptance_audit_path },
+      { group: "Exports, Files & Config", title: "Load Balance Index", desc: "Score workload fairness and spread across team members", path: web_load_balance_path },
+      { group: "Exports, Files & Config", title: "Subtask Progress Tracker", desc: "Track checklist completion rates and highlight near-done issues", path: web_subtask_progress_path },
+      { group: "Exports, Files & Config", title: "Comment Response SLA", desc: "Surface open issues waiting on a team reply beyond SLA hours", path: web_response_sla_path },
+      { group: "Exports, Files & Config", title: "Orphaned Work Finder", desc: "Find completely unlinked issues and triage them into the active sprint", path: web_orphan_finder_path },
+      { group: "Exports, Files & Config", title: "JSON Backup Exporter", desc: "Export full project structure, labels, subtasks, and issues as JSON", path: web_json_backup_path },
+      { group: "Exports, Files & Config", title: "Quick Sprint Seeder", desc: "Create a new sprint and auto-seed top priority backlog issues", path: web_sprint_seeder_path },
+      { group: "Exports, Files & Config", title: "Project Momentum Delta", desc: "Compare last 14 days throughput against the prior 14-day window", path: web_momentum_path }
     ]
 
     filtered = if @query.present?
