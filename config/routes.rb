@@ -320,6 +320,17 @@ Rails.application.routes.draw do
     get "fairness_gauge", to: "governance#fairness_gauge"
     get "bulk_downgrade", to: "governance#bulk_downgrade"
     post "bulk_downgrade/apply", to: "governance#apply_bulk_downgrade", as: :apply_bulk_downgrade
+    get "burndown_grade", to: "governance#burndown_grade"
+    get "blocker_escalate", to: "governance#blocker_escalate"
+    post "blocker_escalate/:id/bump", to: "governance#bump_blocker_escalate", as: :bump_blocker_escalate
+    get "idle_members", to: "governance#idle_members"
+    get "label_naming", to: "governance#label_naming"
+    get "weekday_throughput", to: "governance#weekday_throughput"
+    get "subtask_bottlenecks", to: "governance#subtask_bottlenecks"
+    get "sprint_pull", to: "governance#sprint_pull"
+    post "sprint_pull/execute", to: "governance#execute_sprint_pull", as: :execute_sprint_pull
+    get "governance_export", to: "governance#governance_export"
+    get "governance_export/download", to: "governance#download_governance_export", as: :download_governance_export
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

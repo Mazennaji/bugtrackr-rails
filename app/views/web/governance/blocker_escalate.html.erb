@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Blocker Auto-Escalator</h2>
+    <% if current_project && @escalator %>
+      <span class="status-pill <%= @escalator[:candidate_count].zero? ? 'online' : 'offline' %>">
+        <%= @escalator[:candidate_count] %> candidate(s)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to review blocker escalations.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Low/Medium Blockers Holding Back Downstream Work</h3>
+      <% if @escalator[:candidates].empty? %>
+        <p class="muted">No under-prioritized blockers detected.</p>
+      <% else %>
+        <% @escalator[:candidates].each do |issue| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <strong>#<%= issue.id %> <%= issue.title %> (<%= issue.priority %>)</strong>
+            <%= button_to "Escalate to High", web_bump_blocker_escalate_path(issue), method: :post, class: "btn btn-primary btn-sm" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Weekday Throughput</h2>
+    <% if current_project && @weekday %>
+      <span class="status-pill online">Peak: <%= @weekday[:peak_day] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect weekday throughput.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Completed Issues by Day of Week (<%= @weekday[:total_done] %> total)</h3>
+      <% @weekday[:by_day].each do |day, count| %>
+        <div class="row-item">
+          <strong><%= day %></strong>
+          <span class="col-count"><%= count %> shipped</span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

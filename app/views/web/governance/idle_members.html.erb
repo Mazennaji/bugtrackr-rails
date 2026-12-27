@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Idle Member Radar</h2>
+    <% if current_project && @idle %>
+      <span class="status-pill online"><%= @idle[:idle_count] %> idle</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to scan idle seats.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Members With Zero Open Issues &amp; Zero Activity (<%= @idle[:days_window] %>d)</h3>
+      <% if @idle[:idle_members].empty? %>
+        <p class="muted">All team members are active or assigned.</p>
+      <% else %>
+        <% @idle[:idle_members].each do |user| %>
+          <div class="row-item">
+            <strong><%= user.name %></strong>
+            <small class="muted"><%= user.email %></small>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Backlog Puller</h2>
+    <% if current_project && @puller %>
+      <span class="status-pill online"><%= @puller[:candidate_count] %> urgent unscheduled</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to pull backlog items.</p></div>
+  <% elsif @puller[:active_sprint].nil? %>
+    <div class="panel"><p class="muted">Start an active sprint first.</p></div>
+  <% elsif @puller[:candidates].empty? %>
+    <div class="panel"><p class="muted">No unscheduled high or critical issues found.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Pull Into <%= @puller[:active_sprint].name %></h3>
+      <%= form_with url: web_execute_sprint_pull_path, method: :post, local: true, class: "stack" do %>
+        <div><button type="submit" class="btn btn-primary btn-sm">Pull Selected Into Active Sprint</button></div>
+        <% @puller[:candidates].each do |issue| %>
+          <label class="row-item" style="cursor:pointer">
+            <span style="display:flex;align-items:center;gap:10px">
+              <input type="checkbox" name="issue_ids[]" value="<%= issue.id %>">
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+            </span>
+            <span class="col-count"><%= issue.priority.upcase %></span>
+          </label>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

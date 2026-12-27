@@ -1047,4 +1047,82 @@ class Web::GovernanceController < Web::BaseController
     count = BulkPriorityDowngrader.new(project: current_project).downgrade!(issue_ids: issue_ids, actor: current_user)
     redirect_to web_bulk_downgrade_path, notice: "Downgraded #{count} issue(s) to medium priority."
   end
+
+  def burndown_grade
+    return unless current_project
+
+    @grader = BurndownHealthGrader.new(project: current_project).call
+  end
+
+  def blocker_escalate
+    return unless current_project
+
+    @escalator = BlockerAutoEscalator.new(project: current_project).call
+  end
+
+  def bump_blocker_escalate
+    return redirect_to web_blocker_escalate_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    BlockerAutoEscalator.new(project: current_project).escalate!(issue, actor: current_user)
+    redirect_to web_blocker_escalate_path, notice: "Escalated blocker ##{issue.id} to high priority."
+  end
+
+  def idle_members
+    return unless current_project
+
+    @idle = IdleMemberScanner.new(project: current_project, team: current_team).call
+  end
+
+  def label_naming
+    return unless current_project
+
+    @naming = LabelNamingChecker.new(project: current_project).call
+  end
+
+  def weekday_throughput
+    return unless current_project
+
+    @weekday = WeekdayThroughputAnalyzer.new(project: current_project).call
+  end
+
+  def subtask_bottlenecks
+    return unless current_project
+
+    @bottlenecks = SubtaskBottleneckFinder.new(project: current_project).call
+  end
+
+  def sprint_pull
+    return unless current_project
+
+    @puller = SprintBacklogPuller.new(project: current_project).call
+  end
+
+  def execute_sprint_pull
+    return redirect_to web_sprint_pull_path, alert: "Select a project first." unless current_project
+
+    sprint = current_project.sprints.where(status: "active").order(created_at: :desc).first
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).reject(&:zero?)
+    if sprint.nil? || issue_ids.empty?
+      return redirect_to web_sprint_pull_path, alert: "Ensure an active sprint exists and select at least one issue."
+    end
+
+    count = SprintBacklogPuller.new(project: current_project).pull!(issue_ids: issue_ids, sprint: sprint, actor: current_user)
+    redirect_to web_sprint_pull_path, notice: "Pulled #{count} issue(s) into #{sprint.name}."
+  end
+
+  def governance_export
+    return unless current_project
+
+    @export = GovernanceSummaryExporter.new(project: current_project).call
+  end
+
+  def download_governance_export
+    return redirect_to web_governance_export_path, alert: "Select a project first." unless current_project
+
+    pack = GovernanceSummaryExporter.new(project: current_project).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-governance-summary.md",
+              type: "text/markdown; charset=utf-8"
+  end
 end
