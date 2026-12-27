@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Spec Clarity Audit</h2>
+    <% if current_project && @clarity %>
+      <span class="status-pill online"><%= @clarity[:clarity_pct] %>% clear</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit issue descriptions.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Open Issues With Short/Empty Specs (&lt;<%= @clarity[:min_chars] %> chars)</h3>
+      <% if @clarity[:unclear_issues].empty? %>
+        <p class="muted">All open issues have clear descriptions.</p>
+      <% else %>
+        <% @clarity[:unclear_issues].each do |issue| %>
+          <div class="row-item">
+            <strong>#<%= issue.id %> <%= issue.title %></strong>
+            <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Expand Spec</a>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

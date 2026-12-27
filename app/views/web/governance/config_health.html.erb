@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Workspace Config Health</h2>
+    <% if current_project && @config %>
+      <span class="status-pill online"><%= @config[:score_pct] %>% configured</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to check configuration health.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Configuration Checks (<%= @config[:passed_count] %>/<%= @config[:total_checks] %>)</h3>
+      <% @config[:checks].each do |chk| %>
+        <div class="row-item" style="border-left:4px solid <%= chk[:passed] ? '#22c55e' : '#f59e0b' %>">
+          <strong><%= chk[:passed] ? "[PASS]" : "[TODO]" %> <%= chk[:name] %></strong>
+          <span class="col-count"><%= chk[:count] %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
