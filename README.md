@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat" alt="MIT License" />
 </p>
 
-BugTrackr is a backend API for issue tracking and Kanban project management, built with Ruby on Rails 8.1 in API-only mode. It handles team workspaces, role-based permissions, live board updates over WebSockets, file attachments, email notifications, and an admin control panel.
+BugTrackr is a full-stack issue tracking and Kanban project management platform with a multi-view Web Workspace, 35+ domain intelligence engines, real-time WebSocket board sync, email & webhook automation, and a JWT-authenticated REST API documented with OpenAPI/Swagger.
 
 ---
 
@@ -20,147 +20,312 @@ BugTrackr is a backend API for issue tracking and Kanban project management, bui
   <img src="docs/assets/system-architecture.svg" alt="BugTrackr System Architecture" width="100%" />
 </p>
 
+```mermaid
+flowchart TB
+  subgraph Clients["Clients & Integrations"]
+    WebBrowser["Web Browser (HTML/CSS + Board DnD)"]
+    ApiClients["REST / CLI / Mobile Clients (JWT Bearer)"]
+    ExternalHooks["Webhook Receivers & Atom Feed Readers"]
+  end
+
+  subgraph Edge["Routing & Auth Layer"]
+    WebAuth["Web::BaseController (Session Cookie Auth)"]
+    ApiAuth["ApplicationController (JWT + TeamAuthorizable RBAC)"]
+    Cable["ActionCable /cable (BoardChannel)"]
+  end
+
+  subgraph Controllers["Application Controllers"]
+    WebCore["Web Core: Home, Sessions, Boards, Issues, Workspace, Docs"]
+    WebAnalytics["Web Analytics: Views, Insights, Workflows, Intelligence, Operations, Governance"]
+    ApiV1["API v1: Teams, Projects, Columns, Issues, Sprints, Labels, Admin"]
+  end
+
+  subgraph Services["Domain Service Engines (app/services)"]
+    Planning["Planning: DeliveryForecaster, BurndownCalculator, SprintAutoComposer, GanttTimelineBuilder, DailyFocusPlanner"]
+    Triage["Triage & Ops: SmartTriageEngine, WorkloadRebalancer, WorkflowHygieneEngine, IncidentCommander, PlaybookLauncher"]
+    Analytics["Analytics & Search: CycleTimeAnalyzer, CumulativeFlowCalculator, EngineeringPulseCalculator, OkrProgressTracker, IssueQueryParser, DependencyGraphRenderer"]
+    Exports["Exports & Comms: CsvBuilder, AtomFeedBuilder, ProjectDossierExporter, StakeholderBriefBuilder, ReleaseGateAuditor, ApiSnippetGenerator"]
+  end
+
+  subgraph DataAndAsync["Data, Storage & Async Processing"]
+    PG[("PostgreSQL 15 (23 Tables)")]
+    AS["ActiveStorage (Avatars & Attachments)"]
+    Redis[("Redis Pub/Sub")]
+    SQ["Solid Queue Workers (NotifyAssigneeJob, NotifyMentionsJob, DeliverWebhookJob)"]
+    Mailer["ActionMailer (Inline HTML + Text Transactional Emails)"]
+  end
+
+  WebBrowser --> WebAuth
+  WebBrowser --> Cable
+  ApiClients --> ApiAuth
+  WebAuth --> WebCore
+  WebAuth --> WebAnalytics
+  ApiAuth --> ApiV1
+  WebCore --> Services
+  WebAnalytics --> Services
+  ApiV1 --> Services
+  Services --> PG
+  WebCore --> AS
+  ApiV1 --> AS
+  WebCore --> Redis
+  ApiV1 --> Redis
+  Redis --> Cable
+  WebCore --> SQ
+  ApiV1 --> SQ
+  SQ --> Mailer
+  SQ --> ExternalHooks
+  WebAnalytics --> ExternalHooks
+```
+
 ### How a request moves through the app
 
-1. **Authentication** — Every protected endpoint checks the `Authorization: Bearer <token>` header in `ApplicationController#authenticate_user!`, decodes the JWT, loads the user, and immediately rejects banned accounts with `403 Forbidden`.
-2. **Authorization** — Team-scoped endpoints run through `TeamAuthorizable`, verifying that the caller belongs to the team and holds one of the roles allowed for that action (`owner`, `manager`, `developer`, or `viewer`).
-3. **Live board sync** — Whenever an issue is created, updated, moved across columns, or deleted, `IssuesController` broadcasts the updated board snapshot to `board_<project_id>` via Redis and ActionCable. `BoardChannel` verifies team membership before subscribing a socket.
-4. **Async notifications** — Assigning an issue enqueues `NotifyAssigneeJob` on Solid Queue, which records an in-app `Notification` row and dispatches an email through `NotificationMailer`. New comments also trigger an email to the issue's assignee.
+1. **Web & API Authentication** — Web routes authenticate via `Web::BaseController` (`session[:user_id]`), while `/api/v1/*` endpoints check `Authorization: Bearer <token>` in `ApplicationController#authenticate_user!`, decode the JWT via `JsonWebToken`, and reject banned accounts with `403 Forbidden`.
+2. **Role-Based Authorization** — Team-scoped endpoints run through `TeamAuthorizable`, verifying team membership and enforcing `owner`, `manager`, `developer`, or `viewer` permissions.
+3. **Domain Service Layer** — Complex analytics, forecasting, triage, structured query parsing, SVG graph rendering, Markdown exports, and Atom syndication run in isolated service objects under `app/services/`.
+4. **Live Board Sync & Async Jobs** — Issue mutations broadcast board updates to `board_<project_id>` over Redis/ActionCable and enqueue Solid Queue jobs (`NotifyAssigneeJob`, `NotifyMentionsJob`, `DeliverWebhookJob`) for in-app notifications, inline-styled emails via `NotificationMailer`, and HMAC-signed webhooks.
 
 ---
 
-## Entity Relationship Diagram (Chen Notation)
+## Entity Relationship Diagram
 
 <p align="center">
   <img src="docs/assets/erd-chen.svg" alt="BugTrackr ERD in Chen Notation" width="100%" />
 </p>
 
-- **Users & Teams**: A user can own multiple teams (`1:N`) and join any number of teams through `team_members` (`M:N`), where each membership carries a `role`.
-- **Kanban Hierarchy**: Each team owns projects (`1:N`), each project has ordered columns (`1:N`), and each column holds issues (`1:N`).
-- **Collaboration & Files**: Issues can be assigned to a team member, discussed via comments, linked to polymorphic notifications, and have multiple ActiveStorage attachments.
+```mermaid
+erDiagram
+  users ||--o{ teams : "owns (owner_id)"
+  users ||--o{ team_members : "joins"
+  teams ||--o{ team_members : "has"
+  teams ||--o{ team_invitations : "issues"
+  users ||--o{ team_invitations : "invites (invited_by_id)"
+
+  teams ||--o{ projects : "contains"
+  projects ||--o{ columns : "organizes"
+  projects ||--o{ sprints : "schedules"
+  projects ||--o{ labels : "defines"
+  projects ||--o{ issue_templates : "provides"
+  projects ||--o{ saved_filters : "stores"
+  projects ||--o{ webhooks : "configures"
+
+  columns ||--o{ issues : "holds"
+  sprints ||--o{ issues : "scopes"
+  users ||--o{ issues : "assigned_to (assignee_id)"
+  users ||--o{ saved_filters : "creates"
+
+  issues ||--o{ subtasks : "breaks_down_into"
+  issues ||--o{ worklogs : "tracks_time"
+  users ||--o{ worklogs : "logs"
+  issues ||--o{ activities : "audits"
+  users ||--o{ activities : "performs"
+  issues ||--o{ bookmarks : "bookmarked_in"
+  users ||--o{ bookmarks : "saves"
+  issues ||--o{ issue_watchers : "watched_by"
+  users ||--o{ issue_watchers : "watches"
+
+  issues ||--o{ issue_labels : "tagged_with"
+  labels ||--o{ issue_labels : "applied_to"
+
+  issues ||--o{ issue_dependencies : "blocked_by (issue_id)"
+  issues ||--o{ issue_dependencies : "blocks (blocker_id)"
+
+  issues ||--o{ comments : "discusses"
+  users ||--o{ comments : "authors"
+  comments ||--o{ comment_reactions : "receives"
+  users ||--o{ comment_reactions : "reacts"
+
+  users ||--o{ notifications : "receives"
+```
+
+- **Users & Teams**: A user can own multiple teams (`1:N`), join teams via `team_members` (`M:N` with `role`), and accept token-based `team_invitations`.
+- **Workspace Hierarchy**: Teams own `projects`, which contain ordered `columns`, `sprints`, color `labels`, `issue_templates`, `saved_filters`, and `webhooks`.
+- **Issues & Execution**: `issues` belong to a `column` and optional `sprint` and `assignee`, and link to `subtasks`, `worklogs`, `activities`, `comments`, `comment_reactions`, `issue_labels`, `issue_dependencies` (DAG with cycle check), `issue_watchers`, `bookmarks`, and polymorphic `notifications`.
 
 ---
 
 ## Database Tables
 
-The schema below reflects [db/schema.rb](db/schema.rb) on PostgreSQL 15.
+The schema below reflects [db/schema.rb](db/schema.rb) on PostgreSQL 15 (20 domain tables + 3 ActiveStorage tables = 23 tables total).
 
-### `users`
+### Core Identity & Team Tables
+
+#### `users`
 | Column | Type | Constraints / Default | Notes |
 |---|---|---|---|
 | `id` | `bigint` | PK | Auto-incrementing primary key |
 | `name` | `string` | Required in model | Display name |
 | `email` | `string` | Unique index | Stored lowercased |
 | `password_digest` | `string` | Required (`has_secure_password`) | Bcrypt hash |
-| `admin` | `boolean` | `NOT NULL`, default `false` | Grants `/api/v1/admin/*` access |
+| `admin` | `boolean` | `NOT NULL`, default `false` | Grants admin panel & `/api/v1/admin/*` access |
 | `banned` | `boolean` | `NOT NULL`, default `false` | Blocks login and API requests |
-| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Rails timestamps |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
 
-### `teams`
+#### `teams`
 | Column | Type | Constraints / Default | Notes |
 |---|---|---|---|
 | `id` | `bigint` | PK | Primary key |
 | `name` | `string` | `NOT NULL` | Team display name |
 | `slug` | `string` | `NOT NULL`, unique index | Auto-generated URL-safe slug |
-| `owner_id` | `bigint` | `NOT NULL`, FK → `users.id`, indexed | Team creator/owner |
-| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Rails timestamps |
+| `owner_id` | `bigint` | `NOT NULL`, FK -> `users.id`, indexed | Team creator/owner |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
 
-### `team_members`
+#### `team_members`
 | Column | Type | Constraints / Default | Notes |
 |---|---|---|---|
 | `id` | `bigint` | PK | Primary key |
-| `team_id` | `bigint` | `NOT NULL`, FK → `teams.id`, indexed | Parent team |
-| `user_id` | `bigint` | `NOT NULL`, FK → `users.id`, indexed | Member user (unique per team) |
+| `team_id` | `bigint` | `NOT NULL`, FK -> `teams.id`, indexed | Parent team |
+| `user_id` | `bigint` | `NOT NULL`, FK -> `users.id`, indexed | Member user (unique per team) |
 | `role` | `string` | Validated: `owner`, `manager`, `developer`, `viewer` | Controls team permissions |
-| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Rails timestamps |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
 
-### `projects`
+#### `team_invitations`
 | Column | Type | Constraints / Default | Notes |
 |---|---|---|---|
 | `id` | `bigint` | PK | Primary key |
-| `team_id` | `bigint` | `NOT NULL`, FK → `teams.id`, indexed | Owning team |
+| `team_id` | `bigint` | `NOT NULL`, FK -> `teams.id`, indexed | Target team |
+| `invited_by_id` | `bigint` | `NOT NULL`, FK -> `users.id`, indexed | Inviting user |
+| `email` | `string` | `NOT NULL` | Invited email (lowercased) |
+| `role` | `string` | `NOT NULL`, default `developer` | Role granted upon acceptance |
+| `token` | `string` | `NOT NULL`, unique index | Secure random invitation token |
+| `expires_at` | `datetime` | `NOT NULL` | Default 7 days from creation |
+| `accepted_at` | `datetime` | Nullable | Timestamp when accepted |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
+
+### Project & Board Configuration Tables
+
+#### `projects`
+| Column | Type | Constraints / Default | Notes |
+|---|---|---|---|
+| `id` | `bigint` | PK | Primary key |
+| `team_id` | `bigint` | `NOT NULL`, FK -> `teams.id`, indexed | Owning team |
 | `name` | `string` | Required in model | Project title |
 | `description` | `text` | Nullable | Optional summary |
-| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Rails timestamps |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
 
-### `columns`
+#### `columns`
 | Column | Type | Constraints / Default | Notes |
 |---|---|---|---|
 | `id` | `bigint` | PK | Primary key |
-| `project_id` | `bigint` | `NOT NULL`, FK → `projects.id`, indexed | Parent project |
-| `name` | `string` | Required in model | e.g., Backlog, In Progress, Done |
-| `position` | `integer` | Required in model | Default ordering on the board |
-| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Rails timestamps |
+| `project_id` | `bigint` | `NOT NULL`, FK -> `projects.id`, indexed | Parent project |
+| `name` | `string` | Required in model | e.g., To Do, In Progress, Done |
+| `position` | `integer` | Required in model | Board column ordering |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
 
-### `issues`
+#### `sprints`
 | Column | Type | Constraints / Default | Notes |
 |---|---|---|---|
 | `id` | `bigint` | PK | Primary key |
-| `column_id` | `bigint` | `NOT NULL`, FK → `columns.id`, indexed | Current Kanban column |
+| `project_id` | `bigint` | `NOT NULL`, FK -> `projects.id`, indexed | Parent project |
+| `name` | `string` | `NOT NULL` | Sprint title |
+| `goal` | `text` | Nullable | Optional sprint objective |
+| `status` | `string` | `NOT NULL`, default `planned` | `planned`, `active`, `completed` |
+| `starts_at` / `ends_at` | `datetime` | Nullable | Validated `ends_at > starts_at` |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
+
+#### `labels` & `issue_labels`
+| Table | Columns | Constraints / Notes |
+|---|---|---|
+| `labels` | `id`, `project_id` (FK), `name`, `color` (default `#64748b`), timestamps | Unique `[project_id, name]`; hex color validated (`#RRGGBB`) |
+| `issue_labels` | `id`, `issue_id` (FK), `label_id` (FK), timestamps | Unique `[issue_id, label_id]`; enforces same-project scope |
+
+#### `issue_templates`
+| Column | Type | Constraints / Default | Notes |
+|---|---|---|---|
+| `id` | `bigint` | PK | Primary key |
+| `project_id` | `bigint` | `NOT NULL`, FK -> `projects.id`, indexed | Parent project |
+| `name` | `string` | `NOT NULL`, unique `[project_id, name]` | Template name |
+| `title_prefix` | `string` | Nullable | e.g., `[BUG] ` |
+| `description_template` | `text` | Nullable | Pre-filled Markdown body |
+| `default_priority` | `string` | Default `medium` | Pre-selected priority |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
+
+#### `saved_filters`
+| Column | Type | Constraints / Default | Notes |
+|---|---|---|---|
+| `id` | `bigint` | PK | Primary key |
+| `project_id` | `bigint` | `NOT NULL`, FK -> `projects.id`, indexed | Parent project |
+| `user_id` | `bigint` | `NOT NULL`, FK -> `users.id`, indexed | Creator |
+| `name` | `string` | `NOT NULL` | Saved view name |
+| `query_params` | `jsonb` | `NOT NULL`, default `{}` | Filter & sort parameters |
+| `shared` | `boolean` | `NOT NULL`, default `false` | Team-shared vs. private |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
+
+#### `webhooks`
+| Column | Type | Constraints / Default | Notes |
+|---|---|---|---|
+| `id` | `bigint` | PK | Primary key |
+| `project_id` | `bigint` | `NOT NULL`, FK -> `projects.id`, indexed | Parent project |
+| `url` | `string` | `NOT NULL` | Target HTTPS/HTTP endpoint |
+| `secret` | `string` | `NOT NULL` | HMAC-SHA256 signing key (`X-BugTrackr-Signature`) |
+| `events` | `string[]` | `NOT NULL`, default `[]` | Subscribed event names |
+| `active` | `boolean` | `NOT NULL`, default `true` | Pause/resume toggle |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
+
+### Issues, Collaboration & Audit Tables
+
+#### `issues`
+| Column | Type | Constraints / Default | Notes |
+|---|---|---|---|
+| `id` | `bigint` | PK | Primary key |
+| `column_id` | `bigint` | `NOT NULL`, FK -> `columns.id`, indexed | Current Kanban column |
+| `sprint_id` | `bigint` | Nullable, FK -> `sprints.id`, indexed | Optional sprint assignment |
 | `assignee_id` | `integer` | Nullable, references `users.id` | Optional assigned team member |
-| `title` | `string` | Required in model | Short issue summary |
-| `description` | `text` | Nullable | Detailed reproduction or notes |
-| `priority` | `string` | Validated: `low`, `medium`, `high`, `critical` | Optional priority level |
-| `due_date` | `datetime` | Nullable | Optional target date |
-| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Rails timestamps |
+| `title` | `string` | Required in model | Issue title |
+| `description` | `text` | Nullable | Detailed notes or spec |
+| `priority` | `string` | Validated: `low`, `medium`, `high`, `critical` | Priority tier |
+| `due_date` | `datetime` | Nullable | Optional target deadline |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
 
-### `comments`
+#### `subtasks`
 | Column | Type | Constraints / Default | Notes |
 |---|---|---|---|
 | `id` | `bigint` | PK | Primary key |
-| `issue_id` | `bigint` | `NOT NULL`, FK → `issues.id`, indexed | Parent issue |
-| `user_id` | `bigint` | `NOT NULL`, FK → `users.id`, indexed | Comment author |
-| `body` | `text` | Required in model | Comment text |
-| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Rails timestamps |
+| `issue_id` | `bigint` | `NOT NULL`, FK -> `issues.id`, indexed | Parent issue |
+| `title` | `string` | `NOT NULL` | Checklist item label |
+| `completed` | `boolean` | `NOT NULL`, default `false` | Completion state |
+| `position` | `integer` | `NOT NULL`, default `1` | Ordered checklist position |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
 
-### `notifications`
+#### `worklogs`
 | Column | Type | Constraints / Default | Notes |
 |---|---|---|---|
 | `id` | `bigint` | PK | Primary key |
-| `user_id` | `bigint` | `NOT NULL`, FK → `users.id`, indexed | Recipient user |
-| `notifiable_type` | `string` | Polymorphic | e.g., `Issue` |
-| `notifiable_id` | `integer` | Polymorphic | Target record ID |
-| `read_at` | `datetime` | Nullable | `NULL` means unread |
-| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Rails timestamps |
+| `issue_id` | `bigint` | `NOT NULL`, FK -> `issues.id`, indexed | Parent issue |
+| `user_id` | `bigint` | `NOT NULL`, FK -> `users.id`, indexed | Time logger |
+| `minutes` | `integer` | `NOT NULL` | Positive integer minutes |
+| `note` | `text` | Nullable | Optional work summary |
+| `logged_at` | `datetime` | `NOT NULL` | Effective log timestamp |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
 
-### ActiveStorage Tables (File Attachments)
-File uploads on `Issue` (`has_many_attached :attachments`, max 10MB, validated MIME types) use Rails' standard ActiveStorage tables:
+#### `activities`
+| Column | Type | Constraints / Default | Notes |
+|---|---|---|---|
+| `id` | `bigint` | PK | Primary key |
+| `issue_id` | `bigint` | `NOT NULL`, FK -> `issues.id`, indexed | Target issue |
+| `user_id` | `bigint` | `NOT NULL`, FK -> `users.id`, indexed | Acting user |
+| `action` | `string` | `NOT NULL` | `created`, `updated`, `moved`, `assigned`, `commented`, `labeled`, `unlabeled` |
+| `metadata` | `jsonb` | `NOT NULL`, default `{}` | Diff/context payload |
+| `created_at` / `updated_at` | `datetime` | `NOT NULL` | Timestamps |
+
+#### `comments` & `comment_reactions`
+| Table | Columns | Constraints / Notes |
+|---|---|---|
+| `comments` | `id`, `issue_id` (FK), `user_id` (FK), `body` (`text`), timestamps | Supports `@mention` parsing and `[DECISION]` ADR tagging |
+| `comment_reactions` | `id`, `comment_id` (FK), `user_id` (FK), `emoji`, timestamps | Unique `[comment_id, user_id, emoji]` |
+
+#### `issue_dependencies`, `issue_watchers`, `bookmarks` & `notifications`
+| Table | Key Columns | Constraints / Notes |
+|---|---|---|
+| `issue_dependencies` | `issue_id`, `blocker_id` | Unique pair, no self-blocking, BFS cycle detection |
+| `issue_watchers` | `issue_id`, `user_id` | Unique `[issue_id, user_id]` subscription |
+| `bookmarks` | `user_id`, `issue_id` | Unique `[user_id, issue_id]` personal bookmark |
+| `notifications` | `user_id`, `notifiable_type`, `notifiable_id`, `read_at` | Polymorphic alerts (`Issue`, `Comment`) |
+
+### ActiveStorage Tables (Avatars & Attachments)
+User avatars (`User#avatar`, max 5MB) and issue attachments (`Issue#attachments`, max 10MB) use ActiveStorage tables:
 - `active_storage_blobs` — stores `key` (unique), `filename`, `content_type`, `byte_size`, `checksum`, `service_name`
-- `active_storage_attachments` — polymorphic join (`record_type`, `record_id`, `name`, `blob_id`) with a unique composite index
-- `active_storage_variant_records` — stores transformed image variants (`blob_id`, `variation_digest`)
-
-### `labels` & `issue_labels`
-| Table | Key Columns | Constraints / Notes |
-|---|---|---|
-| `labels` | `project_id`, `name`, `color` | Unique `[project_id, name]`; hex color validated (`#RRGGBB`) |
-| `issue_labels` | `issue_id`, `label_id` | Unique `[issue_id, label_id]`; enforces same-project scope |
-
-### `activities`
-| Column | Type | Constraints / Notes |
-|---|---|---|
-| `issue_id` / `user_id` | `bigint` | `NOT NULL`, FKs to `issues` and `users` |
-| `action` | `string` | `NOT NULL` (`created`, `updated`, `moved`, `assigned`, `commented`, `labeled`, `unlabeled`) |
-| `metadata` | `jsonb` | `NOT NULL`, default `{}` — stores diff/context payload |
-
-### `issue_dependencies`
-| Column | Type | Constraints / Notes |
-|---|---|---|
-| `issue_id` / `blocker_id` | `bigint` | `NOT NULL`, FKs to `issues`; unique pair, no self-blocking, BFS cycle detection |
-
-### `sprints`
-| Column | Type | Constraints / Notes |
-|---|---|---|
-| `project_id` | `bigint` | `NOT NULL`, FK → `projects.id` (referenced by nullable `issues.sprint_id`) |
-| `name` / `goal` | `string` / `text` | Sprint title and optional goal |
-| `status` | `string` | `planned`, `active`, `completed` (default `planned`) |
-| `starts_at` / `ends_at` | `datetime` | Validated `ends_at > starts_at` |
-
-### `issue_watchers`, `worklogs` & `webhooks`
-| Table | Key Columns | Constraints / Notes |
-|---|---|---|
-| `issue_watchers` | `issue_id`, `user_id` | Unique `[issue_id, user_id]` — issue subscription tracking |
-| `worklogs` | `issue_id`, `user_id`, `minutes`, `note`, `logged_at` | Positive integer minutes for issue time tracking |
-| `webhooks` | `project_id`, `url`, `secret`, `events[]`, `active` | Signed with HMAC-SHA256 (`X-BugTrackr-Signature`) |
+- `active_storage_attachments` — polymorphic join (`record_type`, `record_id`, `name`, `blob_id`) with unique index
+- `active_storage_variant_records` — stores image variants (`blob_id`, `variation_digest`)
 
 ---
 
@@ -170,16 +335,26 @@ Permissions are scoped per team through `TeamAuthorizable`:
 
 | Role | What they can do |
 |---|---|
-| `owner` | Full control — update/delete the team, manage all roles (including owners), manage projects, columns, issues, comments, and attachments |
+| `owner` | Full control: update/delete the team, manage all roles, manage projects, columns, issues, comments, and attachments |
 | `manager` | Create/update/delete projects and columns, delete issues, moderate comments, and manage non-owner team members |
 | `developer` | Create, edit, and move issues; post comments; upload and delete attachments |
 | `viewer` | Read-only access to teams, projects, boards, issues, comments, and attachments |
 
 ---
 
+## Web Workspace & Intelligence Platform
+
+Open **`http://localhost:3000/`** for the full-stack Web Workspace:
+- **Core Planning**: Kanban Board (`/board`) with drag-and-drop and compact/detailed cards, Swimlanes (`/swimlanes`), Backlog Grooming (`/backlog`), Spreadsheet Grid Batch Editor (`/grid_edit`), Due-Date Calendar (`/calendar` + `.ics` export), Gantt Schedule & Collision Detector (`/gantt`), Sprints (`/sprints`), Capacity Planner (`/planner`), and Sprint Auto-Composer (`/sprint_composer`).
+- **Engineering Intelligence**: Delivery Forecast (`/forecast`), Sprint Burndown (`/burndown`), Cumulative Flow (`/cfd`), Cycle-Time Percentiles (`/cycle_time`), Delivery Pulse (`/delivery_pulse`), OKR Objectives (`/okrs`), Sprint Health (`/sprint_health`), Sprint Diff (`/sprint_diff`), Visual Dependency Graph (`/dependency_graph`), Critical Path (`/critical_path`), Board Hygiene Scanner (`/hygiene`), Project Risk Register (`/risks`), and Project Benchmarks (`/benchmarks`).
+- **Automation & Operations**: Smart Auto-Triage (`/auto_triage`), Workload Rebalancer (`/rebalance`), Critical Incident War Room (`/incidents`), Engineering Playbooks (`/playbooks`), Structured Query Console (`/query`), Decision Log ADR Hub (`/decisions`), Unanswered Questions Radar (`/questions`), Email Notification Studio (`/emails`), Atom Syndication Feeds (`/feeds` + `/feeds/project.atom`), and Workspace Audit Log (`/audit_log`).
+- **Personal & Executive Exports**: Daily Focus Planner (`/daily_planner`), Focus Mode (`/focus`), Personal 1:1 Impact Review (`/my_review`), Stakeholder & Client Brief (`/stakeholder_brief`), Release Readiness Gate (`/release_gate`), Project Dossier (`/dossier`), Markdown Checklist Importer (`/markdown_import`), API Token & cURL Builder (`/api_console`), and Workspace Cleanup Assistant (`/cleanup`).
+
+---
+
 ## API Endpoints
 
-All routes are mounted under `/api/v1`. Interactive OpenAPI docs are available at `GET /api-docs`.
+All REST routes are mounted under `/api/v1`. Interactive OpenAPI docs are available at `GET /api-docs` and `GET /docs`.
 
 ### Authentication
 | Method | Path | Description |
@@ -199,12 +374,14 @@ All routes are mounted under `/api/v1`. Interactive OpenAPI docs are available a
 | `GET` | `/api/v1/teams/:team_id/projects/:id/board` | Fetch columns and their issues for a Kanban board |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/columns` | Manage board columns |
 
-### Issues, Comments, Attachments, Labels, Activity, Dependencies & Sprints
+### Issues, Sprints, Labels, Analytics & Exports
 | Method | Path | Description |
 |---|---|---|
 | `GET` / `POST` | `/api/v1/teams/:team_id/projects/:project_id/issues` | Search/filter issues (`q[...]`) or create an issue |
 | `GET` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:id` | View, update, or delete an issue |
 | `PATCH` | `/api/v1/teams/:team_id/projects/:project_id/issues/:id/move` | Move an issue to another column |
+| `POST` | `/api/v1/teams/:team_id/projects/:project_id/issues/:id/clone` | Clone an issue with its labels and reset subtasks |
+| `POST` | `/api/v1/teams/:team_id/projects/:project_id/issues/bulk` | Bulk update column, priority, assignee, or sprint across issues |
 | `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/comments` | List, add (with `@mention` alerts), or delete comments |
 | `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/attachments` | List, upload, or delete file attachments |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/labels` | Manage project color-coded labels |
@@ -218,19 +395,14 @@ All routes are mounted under `/api/v1`. Interactive OpenAPI docs are available a
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/webhooks` | Configure outgoing HMAC-signed project webhooks |
 | `GET` | `/api/v1/teams/:team_id/projects/:project_id/analytics` | Project metrics (overdue, unassigned, logged time, breakdowns) |
 | `GET` | `/api/v1/teams/:team_id/projects/:project_id/export` | Export all project issues as JSON or CSV (`?export_format=csv`) |
-| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/subtasks` | Manage checklist subtasks (`PATCH .../toggle` to check/uncheck) |
+| `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/subtasks` | Manage checklist subtasks (`PATCH .../toggle`) |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issue_templates` | Reusable project issue templates |
 | `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/issues/:issue_id/comments/:comment_id/reactions` | Emoji reactions (`thumbs_up`, `rocket`, `eyes`, `heart`, `tada`, `thumbs_down`) |
 | `GET` / `POST` / `PATCH` / `DELETE` | `/api/v1/teams/:team_id/projects/:project_id/saved_filters` | Private & shared project filter presets |
-| `POST` | `/api/v1/teams/:team_id/projects/:project_id/issues/:id/clone` | Clone an issue with its labels and reset subtasks |
-| `POST` | `/api/v1/teams/:team_id/projects/:project_id/issues/bulk` | Bulk update column, priority, assignee, or sprint across issues |
 | `GET` / `POST` / `DELETE` | `/api/v1/bookmarks` | Personal bookmarked issues across accessible teams |
 | `GET` / `PATCH` | `/api/v1/profile` & `/api/v1/profile/password` | Manage user profile and change password |
 | `GET` | `/api/v1/search?q=...` | Global cross-project search (projects, issues, comments) |
 | `GET` / `POST` / `DELETE` | `/api/v1/teams/:team_id/invitations` & `POST /api/v1/invitations/:token/accept` | Token-based team invite links |
-
-### Built-in Web Frontend UI
-Open **`http://localhost:3000/`** (served from `public/index.html`, `public/styles.css`, `public/app.js`) for a ready-to-use web interface featuring Dark/Light theme switching, Sign In / Register, Team & Project management, a drag-and-drop real-time Kanban board, Global Search, Bookmarks, Profile & Password settings, Issue detail modal (Subtasks, Clone, Comments with `@mentions`, Labels, Worklogs, Dependencies, Watchers, Attachments, Activity), Sprints, Webhooks, Analytics, CSV export, Notifications, and Admin Panel.
 
 ### Notifications & Admin
 | Method | Path | Description |
@@ -255,7 +427,7 @@ cd bugtrackr-rails
 docker compose up --build
 ```
 
-This brings up PostgreSQL 15, Redis 7, the Rails API on `http://localhost:3000`, and the Solid Queue worker.
+This brings up PostgreSQL 15, Redis 7, the web & API server on `http://localhost:3000`, and the Solid Queue worker.
 
 ### Option B: Local Setup
 
@@ -286,8 +458,8 @@ This brings up PostgreSQL 15, Redis 7, the Rails API on `http://localhost:3000`,
 ## Running Tests & Quality Checks
 
 ```bash
-# Run model and API request specs
-bundle exec rspec spec/models spec/requests
+# Run domain service, model, and API request specs
+bundle exec rspec spec/services spec/models spec/requests
 
 # Style lint
 bundle exec rubocop
