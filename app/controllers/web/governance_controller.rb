@@ -153,4 +153,41 @@ class Web::GovernanceController < Web::BaseController
   def daily_planner
     @planner = DailyFocusPlanner.new(user: current_user).call
   end
+
+  def recurring
+    return unless current_project
+
+    @team_users = current_team ? current_team.users.order(:name).to_a : []
+    @recurring = RecurringTemplateRunner.new(project: current_project).call
+  end
+
+  def spawn_recurring
+    return redirect_to web_recurring_path, alert: "Select a project first." unless current_project
+
+    template = current_project.issue_templates.find(params[:template_id])
+    column = current_project.columns.find(params[:column_id])
+    sprint = params[:sprint_id].present? ? current_project.sprints.find_by(id: params[:sprint_id]) : nil
+    assignee = params[:assignee_id].present? && current_team ? current_team.users.find_by(id: params[:assignee_id]) : nil
+
+    created = RecurringTemplateRunner.new(project: current_project).spawn_from_template!(
+      template: template,
+      column: column,
+      actor: current_user,
+      cadence: params[:cadence],
+      sprint: sprint,
+      count: params[:count],
+      assignee: assignee
+    )
+    redirect_to web_recurring_path, notice: "Spawned #{created.size} #{params[:cadence]} issue(s) from '#{template.name}'!"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_recurring_path, alert: e.message
+  end
+
+  def onboarding
+    @onboarding = OnboardingReadinessChecker.new(
+      team: current_team,
+      project: current_project,
+      user: current_user
+    ).call
+  end
 end
