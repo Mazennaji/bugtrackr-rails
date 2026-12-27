@@ -148,6 +148,51 @@ select option {
   background: var(--surface);
   color: var(--text);
 }
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    background-image: none;
+    padding-right: 12px !important;
+    gap: 8px;
+    align-items: center;
+  }
+  select::picker-icon {
+    color: var(--muted);
+    transition: transform 0.16s ease;
+  }
+  select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+  ::picker(select) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+    margin-top: 6px;
+    box-shadow: var(--shadow-lg);
+    min-width: anchor-size(width);
+  }
+  select option {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    background: transparent;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  select option:hover {
+    background: var(--surface-2);
+  }
+  select option:checked {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+}
 input:hover, textarea:hover {
   border-color: var(--muted);
 }
