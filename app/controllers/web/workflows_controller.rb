@@ -442,7 +442,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Sprint Velocity Forecast", desc: "Forecast next sprint capacity from the last 3 completed sprints", path: web_velocity_forecast_path },
       { group: "Exports, Files & Config", title: "Balanced Unassigned Assigner", desc: "Auto-assign unassigned open issues to the least-loaded team members", path: web_auto_assign_unassigned_path },
       { group: "Exports, Files & Config", title: "Due Date Cluster Map", desc: "Group open due dates into Overdue, This Week, Next Week, and Later", path: web_due_clusters_path },
-      { group: "Exports, Files & Config", title: "Project Quick Digest", desc: "Generate and download a concise Markdown daily standup digest", path: web_quick_digest_path }
+      { group: "Exports, Files & Config", title: "Project Quick Digest", desc: "Generate and download a concise Markdown daily standup digest", path: web_quick_digest_path },
+      { group: "Exports, Files & Config", title: "Backlog Staleness Age", desc: "Measure average and maximum age of unscheduled open backlog issues", path: web_backlog_age_path },
+      { group: "Exports, Files & Config", title: "Sprint Scope Churn", desc: "Track recent moved and updated events inside the active sprint", path: web_sprint_churn_path },
+      { group: "Exports, Files & Config", title: "Checklist Completion Rate", desc: "Audit subtask completion percentage across all open issues", path: web_checklist_completion_path },
+      { group: "Exports, Files & Config", title: "Top Commenters Radar", desc: "Rank team members by recent comment volume and depth", path: web_top_commenters_path },
+      { group: "Exports, Files & Config", title: "Unlinked Blocker Guard", desc: "Detect blocker keywords in issue text lacking formal dependency links", path: web_unlinked_blockers_path },
+      { group: "Exports, Files & Config", title: "Zero-Worklog Active Issues", desc: "Find assigned open issues with no worklogs recorded yet", path: web_zero_worklog_path },
+      { group: "Exports, Files & Config", title: "Critical Escalation Queue", desc: "Promote overdue high-priority open issues to critical in one click", path: web_critical_escalation_path },
+      { group: "Exports, Files & Config", title: "Sprint Retrospective Export", desc: "Download a Markdown retrospective pack of completed vs carried-over work", path: web_retro_export_path }
     ]
 
     filtered = if @query.present?
