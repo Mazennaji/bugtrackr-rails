@@ -707,4 +707,63 @@ class Web::GovernanceController < Web::BaseController
 
     @aging = IssueAgingCalculator.new(project: current_project).call
   end
+
+  def column_bottleneck
+    return unless current_project
+
+    @wip = params[:wip].present? ? params[:wip].to_i.clamp(2, 50) : 8
+    @bottlenecks = ColumnBottleneckDetector.new(project: current_project, wip_threshold: @wip).call
+  end
+
+  def issue_churn
+    return unless current_project
+
+    @churn = IssueChurnAnalyzer.new(project: current_project).call
+  end
+
+  def mention_tracker
+    return unless current_project
+
+    @mentions = MentionTrackerService.new(project: current_project).call
+  end
+
+  def scope_stability
+    return unless current_project
+
+    @stability = ScopeStabilityScorer.new(project: current_project).call
+  end
+
+  def readiness_export
+    return unless current_project
+
+    @readiness = ReadinessChecklistExporter.new(project: current_project, team: current_team, user: current_user).call
+  end
+
+  def download_readiness_export
+    return redirect_to web_readiness_export_path, alert: "Select a project first." unless current_project
+
+    pack = ReadinessChecklistExporter.new(project: current_project, team: current_team, user: current_user).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-readiness-packet.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def bulk_label
+    return unless current_project
+
+    @bulk = BulkLabelAssigner.new(project: current_project).call
+  end
+
+  def apply_bulk_label
+    return redirect_to web_bulk_label_path, alert: "Select a project first." unless current_project
+
+    label = current_project.labels.find_by(id: params[:label_id])
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).reject(&:zero?)
+    if label.nil? || issue_ids.empty?
+      return redirect_to web_bulk_label_path, alert: "Select a label and at least one issue."
+    end
+
+    added = BulkLabelAssigner.new(project: current_project).apply!(issue_ids: issue_ids, label: label, actor: current_user)
+    redirect_to web_bulk_label_path, notice: "Applied '#{label.name}' to #{added} issue(s)."
+  end
 end

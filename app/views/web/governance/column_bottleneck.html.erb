@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Column Bottleneck Finder</h2>
+    <% if current_project && @bottlenecks %>
+      <span class="status-pill <%= @bottlenecks[:bottleneck_count].zero? ? 'online' : 'offline' %>">
+        <%= @bottlenecks[:bottleneck_count] %> bottleneck(s)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect board bottlenecks.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Columns vs WIP Limit (<%= @wip %>)</h3>
+      <% @bottlenecks[:rows].each do |row| %>
+        <div class="row-item" style="border-left:4px solid <%= row[:over_wip] ? '#ef4444' : '#22c55e' %>">
+          <div>
+            <strong><%= row[:column].name %></strong>
+            <small class="muted">(Avg age: <%= row[:avg_age_days] %> days)</small>
+          </div>
+          <span class="col-count"><%= row[:issue_count] %> issue(s)</span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
