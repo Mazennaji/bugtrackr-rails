@@ -191,6 +191,10 @@ Rails.application.routes.draw do
     get "api_console", to: "governance#api_console"
     get "markdown_import", to: "governance#markdown_import"
     post "markdown_import", to: "governance#run_markdown_import", as: :run_markdown_import
+    get "questions", to: "governance#questions"
+    post "questions/:issue_id/reply", to: "governance#reply_question", as: :reply_question
+    get "cleanup", to: "governance#cleanup"
+    post "cleanup/run", to: "governance#run_cleanup", as: :run_cleanup
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

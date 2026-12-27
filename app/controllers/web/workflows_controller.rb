@@ -310,6 +310,7 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Personal & Daily", title: "Personal 1:1 & Impact Review", desc: "Compile 7d/30d/90d shipped deliverables and logged hours into Markdown", path: web_my_review_path },
       { group: "Personal & Daily", title: "Daily Standup Generator", desc: "Copy-ready 24h updates, today's tasks, and active blockers", path: web_standup_path },
       { group: "Personal & Daily", title: "Shift & Timezone Handoff", desc: "8h/16h/24h transition briefing with urgent arrivals, blockers, and questions", path: web_handoff_path },
+      { group: "Personal & Daily", title: "Unanswered Questions Radar", desc: "Surface open discussion questions awaiting replies and answer inline", path: web_questions_path },
       { group: "Personal & Daily", title: "Checklists Hub", desc: "Filter and check off subtasks across the entire project", path: web_checklists_path },
       { group: "Personal & Daily", title: "Triage Queue", desc: "Claim unassigned issues in one click", path: web_triage_path },
       { group: "Personal & Daily", title: "Smart Auto-Triage", desc: "Classify priority, labels, and recommended owner automatically", path: web_auto_triage_path },
@@ -329,7 +330,8 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Atom Activity Syndication", desc: "Subscribe to RFC-4287 XML project feeds for issues, comments, and events", path: web_feeds_path },
       { group: "Exports, Files & Config", title: "Workspace Audit Log", desc: "Filterable team compliance and activity ledger with CSV export", path: web_audit_log_path },
       { group: "Exports, Files & Config", title: "Email & Notification Studio", desc: "Live-preview HTML and plain-text email templates and test SMTP delivery", path: web_emails_path },
-      { group: "Exports, Files & Config", title: "Labels, Templates & Webhooks", desc: "Configure color labels, issue templates, and signed webhooks", path: web_settings_path }
+      { group: "Exports, Files & Config", title: "Labels, Templates & Webhooks", desc: "Configure color labels, issue templates, and signed webhooks", path: web_settings_path },
+      { group: "Exports, Files & Config", title: "Workspace Cleanup Assistant", desc: "Safely declutter unused labels, empty closed sprints, and expired invites", path: web_cleanup_path }
     ]
 
     filtered = if @query.present?

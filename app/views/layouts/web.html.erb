@@ -10,8 +10,8 @@
 </head>
 <body>
   <% if current_user %>
-    <% insights_actions = %w[complexity handoff delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
-    <% config_actions = %w[api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
+    <% insights_actions = %w[questions complexity handoff delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
+    <% config_actions = %w[cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
     <div class="app-shell">
@@ -154,6 +154,7 @@
               <li><a href="<%= web_deadlines_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'deadlines' %>">Deadline Radar</a></li>
               <li><a href="<%= web_matrix_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'matrix' %>">Priority Matrix</a></li>
               <li><a href="<%= web_mentions_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'mentions' %>">Mentions</a></li>
+              <li><a href="<%= web_questions_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'questions' %>">Open Questions</a></li>
               <li><a href="<%= web_directory_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'directory' %>">Member Directory</a></li>
               <li><a href="<%= web_collaboration_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'collaboration' %>">Collaboration Radar</a></li>
               <li><a href="<%= web_velocity_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'velocity' %>">Sprint Velocity</a></li>
@@ -193,6 +194,7 @@
               <li><a href="<%= web_team_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'team' %>">Team &amp; Invites</a></li>
               <li><a href="<%= web_invitations_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'invitations' %>">My Invitations</a></li>
               <li><a href="<%= web_settings_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'settings' %>">Settings</a></li>
+              <li><a href="<%= web_cleanup_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'cleanup' %>">Cleanup Assistant</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>
