@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Label Naming Audit</h2>
+    <% if current_project && @naming %>
+      <span class="status-pill <%= @naming[:flagged_count].zero? ? 'online' : 'offline' %>">
+        <%= @naming[:flagged_count] %> flagged
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit label naming.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Label Naming Convention Checks</h3>
+      <% if @naming[:flagged].empty? %>
+        <p class="muted">All <%= @naming[:total_labels] %> project labels follow clean naming conventions.</p>
+      <% else %>
+        <% @naming[:flagged].each do |item| %>
+          <div class="row-item">
+            <strong><%= item[:label].name %></strong>
+            <small class="muted"><%= item[:warnings].join(" · ") %></small>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

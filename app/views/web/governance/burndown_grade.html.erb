@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Burndown Health Grade</h2>
+    <% if current_project && @grader %>
+      <span class="status-pill online">Grade <%= @grader[:grade] %> (<%= @grader[:completion_pct] %>%)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view sprint burndown grade.</p></div>
+  <% elsif @grader[:sprint].nil? %>
+    <div class="panel"><p class="muted">No sprints found in this project.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Sprint</small><div style="font-size:1.25rem;font-weight:700"><%= @grader[:sprint].name %></div></div>
+      <div class="panel"><small class="muted">Completed</small><div style="font-size:1.5rem;font-weight:700"><%= @grader[:done] %> / <%= @grader[:total] %></div></div>
+      <div class="panel"><small class="muted">Health Grade</small><div style="font-size:1.5rem;font-weight:800;color:#22c55e"><%= @grader[:grade] %></div></div>
+    </div>
+  <% end %>
+</section>

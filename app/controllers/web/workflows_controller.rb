@@ -426,7 +426,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Label Color Palette", desc: "Browse all project labels grouped by color and issue count", path: web_label_palette_path },
       { group: "Exports, Files & Config", title: "Description Word Audit", desc: "Measure average spec word count and find empty descriptions", path: web_word_count_audit_path },
       { group: "Exports, Files & Config", title: "Workload Fairness Gauge", desc: "Check min/max workload fairness ratio across team members", path: web_fairness_gauge_path },
-      { group: "Exports, Files & Config", title: "Bulk Priority Downgrader", desc: "Batch-downgrade stale high-priority issues to medium", path: web_bulk_downgrade_path }
+      { group: "Exports, Files & Config", title: "Bulk Priority Downgrader", desc: "Batch-downgrade stale high-priority issues to medium", path: web_bulk_downgrade_path },
+      { group: "Exports, Files & Config", title: "Burndown Health Grade", desc: "Grade active or recent sprint completion on an A-F scale", path: web_burndown_grade_path },
+      { group: "Exports, Files & Config", title: "Blocker Auto-Escalator", desc: "Promote low/medium blocker issues holding back downstream work", path: web_blocker_escalate_path },
+      { group: "Exports, Files & Config", title: "Idle Member Radar", desc: "Identify team members with zero open issues and zero recent activity", path: web_idle_members_path },
+      { group: "Exports, Files & Config", title: "Label Naming Audit", desc: "Check label names for consistent casing, length, and separators", path: web_label_naming_path },
+      { group: "Exports, Files & Config", title: "Weekday Throughput", desc: "Discover which day of the week ships the most completed issues", path: web_weekday_throughput_path },
+      { group: "Exports, Files & Config", title: "Subtask Bottlenecks", desc: "Find open issues with >=3 unchecked checklist items", path: web_subtask_bottlenecks_path },
+      { group: "Exports, Files & Config", title: "Sprint Backlog Puller", desc: "Pull unscheduled high/critical backlog issues into the active sprint", path: web_sprint_pull_path },
+      { group: "Exports, Files & Config", title: "Governance Summary Export", desc: "Download a Markdown report combining grade, SLA, config, and ETA", path: web_governance_export_path }
     ]
 
     filtered = if @query.present?
