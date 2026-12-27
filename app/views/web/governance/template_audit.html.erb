@@ -1,0 +1,47 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Template Adoption Audit</h2>
+    <% if current_project && @audit %>
+      <span class="status-pill online"><%= @audit[:adoption_pct] %>% adoption</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_templates_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Manage Templates</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit template adoption.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Defined Templates</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @audit[:total_templates] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Templated Issues (Last <%= @audit[:sampled_issues] %>)</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @audit[:templated_issues] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Unused Templates</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @audit[:unused_templates].size %></div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Template Usage</h3>
+      <% if @audit[:template_stats].empty? %>
+        <p class="muted">No issue templates configured yet.</p>
+      <% else %>
+        <% @audit[:template_stats].each do |stat| %>
+          <div class="row-item">
+            <strong><%= stat[:template].name %> <small class="muted">(<%= stat[:template].title_prefix.presence || 'no prefix' %>)</small></strong>
+            <span class="col-count"><%= stat[:matched_count] %> match(es)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

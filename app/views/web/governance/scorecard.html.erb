@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project Health Scorecard</h2>
+    <% if current_project && @scorecard %>
+      <span class="status-pill online">Grade <%= @scorecard[:grade] %> (<%= @scorecard[:overall_score] %>)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view the health scorecard.</p></div>
+  <% else %>
+    <div class="panel">
+      <small class="muted">Overall Weighted Engineering Health</small>
+      <div style="font-size:2rem;font-weight:800"><%= @scorecard[:grade] %> &middot; <%= @scorecard[:overall_score] %> / 100</div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Dimension Breakdown</h3>
+      <% @scorecard[:dimensions].each do |dim| %>
+        <div class="row-item">
+          <div>
+            <strong><%= dim[:name] %></strong>
+            <small class="muted">(Weight <%= dim[:weight] %>)</small>
+          </div>
+          <span class="col-count"><%= dim[:score] %>%</span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

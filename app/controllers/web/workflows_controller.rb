@@ -344,7 +344,13 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Scope Creep Tracker", desc: "Measure mid-sprint additions and unplanned work against initial sprint baseline", path: web_scope_creep_path },
       { group: "Exports, Files & Config", title: "Label Taxonomy Audit", desc: "Find unused labels, near-duplicate names, and unlabeled high-priority issues", path: web_label_audit_path },
       { group: "Exports, Files & Config", title: "Escalation Radar", desc: "Scan recent comments for urgency signals and bump priority in one click", path: web_escalation_radar_path },
-      { group: "Exports, Files & Config", title: "Backlog Grooming Inspector", desc: "Audit unscheduled backlog issues for missing specs, priority, assignee, or labels", path: web_grooming_path }
+      { group: "Exports, Files & Config", title: "Backlog Grooming Inspector", desc: "Audit unscheduled backlog issues for missing specs, priority, assignee, or labels", path: web_grooming_path },
+      { group: "Exports, Files & Config", title: "Sprint Rollover Planner", desc: "Carry over incomplete sprint issues to the next planned sprint or backlog", path: web_sprint_rollover_path },
+      { group: "Exports, Files & Config", title: "Dormant Issue Detector", desc: "Surface stale open issues and nudge owners or archive them in one click", path: web_dormant_issues_path },
+      { group: "Exports, Files & Config", title: "Deployment Window Guard", desc: "Check Green/Yellow/Red deploy safety across critical bugs, incidents, and overdue work", path: web_deploy_guard_path },
+      { group: "Exports, Files & Config", title: "Contributor Shoutouts", desc: "Rank top contributors by shipped issues, comments, and reactions", path: web_kudos_path },
+      { group: "Exports, Files & Config", title: "Template Adoption Audit", desc: "Measure issue template coverage and identify unused templates", path: web_template_audit_path },
+      { group: "Exports, Files & Config", title: "Project Health Scorecard", desc: "Weighted A-F engineering health grade across SLA, grooming, flow, and deploy readiness", path: web_scorecard_path }
     ]
 
     filtered = if @query.present?

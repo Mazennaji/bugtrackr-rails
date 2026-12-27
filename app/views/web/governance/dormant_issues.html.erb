@@ -1,0 +1,41 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Dormant Issue Detector</h2>
+    <% if current_project && @dormant %>
+      <span class="status-pill <%= @dormant[:dormant_count].zero? ? 'online' : 'offline' %>">
+        <%= @dormant[:dormant_count] %> stale (&ge;<%= @stale_days %>d)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to scan for dormant issues.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Issues Untouched for &ge; <%= @stale_days %> Days</h3>
+      <% if @dormant[:entries].empty? %>
+        <p class="muted">No dormant issues found.</p>
+      <% else %>
+        <% @dormant[:entries].each do |entry| %>
+          <% issue = entry[:issue] %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <div><small class="muted">Idle for <%= entry[:idle_days] %> days &middot; Column: <%= issue.column&.name %></small></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+              <%= button_to "Nudge", web_nudge_dormant_issue_path(issue), method: :post, class: "btn btn-secondary btn-sm" %>
+              <%= button_to "Archive to Done", web_archive_dormant_issue_path(issue), method: :post, class: "btn btn-primary btn-sm" %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

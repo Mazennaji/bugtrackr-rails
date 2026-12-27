@@ -11,7 +11,7 @@
 <body>
   <% if current_user %>
     <% insights_actions = %w[release_gate daily_planner questions complexity handoff delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
-    <% config_actions = %w[recurring onboarding sla_monitor capacity changelog_builder retro_actions blocker_audit scope_creep label_audit escalation_radar grooming cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
+    <% config_actions = %w[recurring onboarding sla_monitor capacity changelog_builder retro_actions blocker_audit scope_creep label_audit escalation_radar grooming sprint_rollover dormant_issues deploy_guard kudos template_audit scorecard cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
     <div class="app-shell">
@@ -208,6 +208,12 @@
               <li><a href="<%= web_label_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'label_audit' %>">Label Audit</a></li>
               <li><a href="<%= web_escalation_radar_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'escalation_radar' %>">Escalation Radar</a></li>
               <li><a href="<%= web_grooming_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'grooming' %>">Grooming Inspector</a></li>
+              <li><a href="<%= web_sprint_rollover_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sprint_rollover' %>">Sprint Rollover</a></li>
+              <li><a href="<%= web_dormant_issues_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'dormant_issues' %>">Dormant Issues</a></li>
+              <li><a href="<%= web_deploy_guard_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'deploy_guard' %>">Deploy Guard</a></li>
+              <li><a href="<%= web_kudos_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'kudos' %>">Contributor Kudos</a></li>
+              <li><a href="<%= web_template_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'template_audit' %>">Template Audit</a></li>
+              <li><a href="<%= web_scorecard_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'scorecard' %>">Health Scorecard</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

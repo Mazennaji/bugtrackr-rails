@@ -1,0 +1,61 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Rollover Planner</h2>
+    <% if current_project && @rollover && @rollover[:source_sprint] %>
+      <span class="status-pill online"><%= @rollover[:incomplete_count] %> incomplete</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to roll over sprint issues.</p></div>
+  <% elsif @rollover[:source_sprint].nil? %>
+    <div class="panel"><p class="muted">No active or completed sprints found.</p></div>
+  <% else %>
+    <div class="panel">
+      <%= form_with url: web_sprint_rollover_path, method: :get, local: true, style: "display:flex;align-items:center;gap:12px;flex-wrap:wrap" do %>
+        <label for="source_sprint_id"><strong>Source Sprint</strong></label>
+        <select id="source_sprint_id" name="source_sprint_id" class="input">
+          <% @rollover[:sprints].each do |sp| %>
+            <option value="<%= sp.id %>" <%= 'selected' if @rollover[:source_sprint].id == sp.id %>><%= sp.name %> (<%= sp.status %>)</option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Load</button>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Carryover Issues</h3>
+      <% if @rollover[:incomplete_issues].empty? %>
+        <p class="muted">All issues in this sprint are complete.</p>
+      <% else %>
+        <%= form_with url: web_execute_sprint_rollover_path, method: :post, local: true, class: "stack" do %>
+          <input type="hidden" name="source_sprint_id" value="<%= @rollover[:source_sprint].id %>">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <label for="target_sprint_id"><strong>Target Sprint</strong></label>
+            <select id="target_sprint_id" name="target_sprint_id" class="input">
+              <option value="">Unscheduled Backlog</option>
+              <% @rollover[:target_sprints].each do |sp| %>
+                <option value="<%= sp.id %>"><%= sp.name %> (<%= sp.status %>)</option>
+              <% end %>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Roll Over Selected</button>
+          </div>
+          <% @rollover[:incomplete_issues].each do |issue| %>
+            <label class="row-item" style="cursor:pointer">
+              <span style="display:flex;align-items:center;gap:10px">
+                <input type="checkbox" name="issue_ids[]" value="<%= issue.id %>" checked>
+                <strong>#<%= issue.id %> <%= issue.title %></strong>
+              </span>
+              <span class="col-count"><%= issue.column&.name %></span>
+            </label>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

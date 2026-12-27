@@ -214,6 +214,15 @@ Rails.application.routes.draw do
     get "escalation_radar", to: "governance#escalation_radar"
     post "escalation_radar/:id/bump", to: "governance#bump_escalation_radar", as: :bump_escalation_radar
     get "grooming", to: "governance#grooming"
+    get "sprint_rollover", to: "governance#sprint_rollover"
+    post "sprint_rollover/execute", to: "governance#execute_sprint_rollover", as: :execute_sprint_rollover
+    get "dormant_issues", to: "governance#dormant_issues"
+    post "dormant_issues/:id/nudge", to: "governance#nudge_dormant_issue", as: :nudge_dormant_issue
+    post "dormant_issues/:id/archive", to: "governance#archive_dormant_issue", as: :archive_dormant_issue
+    get "deploy_guard", to: "governance#deploy_guard"
+    get "kudos", to: "governance#kudos"
+    get "template_audit", to: "governance#template_audit"
+    get "scorecard", to: "governance#scorecard"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
