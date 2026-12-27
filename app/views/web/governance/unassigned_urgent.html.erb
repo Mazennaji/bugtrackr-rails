@@ -1,0 +1,39 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Unassigned Urgent Queue</h2>
+    <% if current_project && @urgent %>
+      <span class="status-pill <%= @urgent[:total_urgent].zero? ? 'online' : 'offline' %>">
+        <%= @urgent[:total_urgent] %> unassigned
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to triage unassigned urgent issues.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Critical &amp; High Priority Issues Without an Owner</h3>
+      <% if @urgent[:issues].empty? %>
+        <p class="muted">All critical and high-priority issues are assigned.</p>
+      <% else %>
+        <% @urgent[:issues].each do |issue| %>
+          <div class="row-item" style="border-left:4px solid <%= issue.priority == 'critical' ? '#ef4444' : '#f59e0b' %>;flex-wrap:wrap;gap:12px">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <div><small class="muted"><%= issue.priority.upcase %> &middot; <%= issue.column&.name %></small></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+              <%= button_to "Claim Issue", web_claim_unassigned_urgent_path(issue), method: :post, class: "btn btn-primary btn-sm" %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

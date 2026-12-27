@@ -1,0 +1,48 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>After-Hours Burn Monitor</h2>
+    <% if current_project && @after_hours %>
+      <span class="status-pill <%= @after_hours[:after_hours_pct] <= 20 ? 'online' : 'offline' %>">
+        <%= @after_hours[:after_hours_pct] %>% off-hours
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect after-hours activity.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Total Comments (<%= @days %>d)</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @after_hours[:total_comments] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">After-Hours / Weekend</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @after_hours[:after_hours_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Off-Hours Share</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @after_hours[:after_hours_pct] %>%</div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">By Team Member</h3>
+      <% if @after_hours[:by_user].empty? %>
+        <p class="muted">No after-hours activity recorded in this window.</p>
+      <% else %>
+        <% @after_hours[:by_user].each do |row| %>
+          <div class="row-item">
+            <strong><%= row[:user]&.name || "Unknown" %></strong>
+            <span class="col-count"><%= row[:count] %> off-hours (<%= row[:weekend_count] %> weekend)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

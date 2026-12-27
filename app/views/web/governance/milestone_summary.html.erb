@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Milestone Summary</h2>
+    <% if current_project && @milestones %>
+      <span class="status-pill online"><%= @milestones[:total_sprints] %> sprint(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view milestone summaries.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Sprint Milestones</h3>
+      <% if @milestones[:rows].empty? %>
+        <p class="muted">No sprints created yet.</p>
+      <% else %>
+        <% @milestones[:rows].each do |row| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <div>
+              <strong><%= row[:sprint].name %></strong> <span class="col-count"><%= row[:sprint].status %></span>
+              <div><small class="muted"><%= row[:done_issues] %> / <%= row[:total_issues] %> done &middot; <%= row[:overdue_issues] %> overdue</small></div>
+            </div>
+            <span class="col-count"><%= row[:completion_pct] %>%</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

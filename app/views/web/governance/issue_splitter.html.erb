@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Companion Issue Splitter</h2>
+    <% if current_project && @splitter %>
+      <span class="status-pill online"><%= @splitter[:candidate_count] %> active issues</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to split companion issues.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Spawn QA, Docs, or Follow-Up Companion Issues</h3>
+      <% if @splitter[:candidates].empty? %>
+        <p class="muted">No open issues found.</p>
+      <% else %>
+        <% @splitter[:candidates].each do |issue| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <div><small class="muted"><%= issue.column&.name %> &middot; <%= issue.subtasks.size %> subtask(s)</small></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <%= button_to "+ QA", web_clone_companion_issue_path(issue, suffix: "QA"), method: :post, class: "btn btn-secondary btn-sm" %>
+              <%= button_to "+ Docs", web_clone_companion_issue_path(issue, suffix: "Docs"), method: :post, class: "btn btn-primary btn-sm" %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,46 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Velocity Forecast Band</h2>
+    <% if current_project && @band %>
+      <span class="status-pill online">Rolling 3: <%= @band[:rolling_3_avg] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view velocity bands.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Conservative (Min)</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @band[:min_velocity] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Realistic (Avg)</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @band[:avg_velocity] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Optimistic (Max)</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#38bdf8"><%= @band[:max_velocity] %></div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Completed Sprint Throughput</h3>
+      <% if @band[:history].empty? %>
+        <p class="muted">No completed sprints recorded yet.</p>
+      <% else %>
+        <% @band[:history].each do |row| %>
+          <div class="row-item">
+            <strong><%= row[:sprint].name %></strong>
+            <span class="col-count"><%= row[:completed_count] %> completed</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

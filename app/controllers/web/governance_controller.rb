@@ -375,4 +375,71 @@ class Web::GovernanceController < Web::BaseController
 
     @scorecard = ProjectScorecardCalculator.new(project: current_project).call
   end
+
+  def duplicate_finder
+    return unless current_project
+
+    @threshold = params[:threshold].present? ? params[:threshold].to_f.clamp(0.2, 0.95) : 0.45
+    @duplicates = DuplicateIssueScanner.new(project: current_project, threshold: @threshold).call
+  end
+
+  def after_hours
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 90) : 14
+    @after_hours = AfterHoursActivityAnalyzer.new(project: current_project, days_window: @days).call
+  end
+
+  def unassigned_urgent
+    return unless current_project
+
+    @urgent = UnassignedUrgentQueue.new(project: current_project).call
+  end
+
+  def claim_unassigned_urgent
+    return redirect_to web_unassigned_urgent_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    UnassignedUrgentQueue.new(project: current_project).claim!(issue, actor: current_user)
+    redirect_to web_unassigned_urgent_path, notice: "Claimed Issue ##{issue.id}."
+  end
+
+  def hotspots
+    return unless current_project
+
+    @min_comments = params[:min_comments].present? ? params[:min_comments].to_i.clamp(1, 50) : 3
+    @hotspots = DiscussionHotspotAnalyzer.new(project: current_project, min_comments: @min_comments).call
+  end
+
+  def issue_splitter
+    return unless current_project
+
+    @splitter = IssueSplitterService.new(project: current_project).call
+  end
+
+  def clone_companion_issue
+    return redirect_to web_issue_splitter_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    companion = IssueSplitterService.new(project: current_project).spawn_companion!(issue, suffix: params[:suffix], actor: current_user)
+    redirect_to web_issue_splitter_path, notice: "Created companion Issue ##{companion.id}: #{companion.title}"
+  end
+
+  def milestone_summary
+    return unless current_project
+
+    @milestones = MilestoneSummaryBuilder.new(project: current_project).call
+  end
+
+  def storage_audit
+    return unless current_project
+
+    @storage = StorageQuotaAuditor.new(project: current_project).call
+  end
+
+  def velocity_band
+    return unless current_project
+
+    @band = VelocityBandCalculator.new(project: current_project).call
+  end
 end

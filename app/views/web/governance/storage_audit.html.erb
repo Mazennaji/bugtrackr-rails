@@ -1,0 +1,46 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Storage Quota Audit</h2>
+    <% if current_project && @storage %>
+      <span class="status-pill online"><%= @storage[:total_mb] %> MB used</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit attachment storage.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Total Files</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @storage[:file_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Total Storage</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @storage[:total_mb] %> MB</div>
+      </div>
+      <div class="panel">
+        <small class="muted">Content Types</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @storage[:by_type].size %></div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Largest Attachments</h3>
+      <% if @storage[:largest].empty? %>
+        <p class="muted">No files attached to issues in this project.</p>
+      <% else %>
+        <% @storage[:largest].each do |att| %>
+          <div class="row-item">
+            <strong><%= att.blob.filename %></strong>
+            <span class="col-count"><%= number_to_human_size(att.blob.byte_size) %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
