@@ -402,7 +402,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Member Activity Balance", desc: "Compare 30-day activity event counts across team members", path: web_member_activity_path },
       { group: "Exports, Files & Config", title: "Quick Priority Escalator", desc: "Promote overdue or high-comment medium/low issues to high priority", path: web_quick_escalate_path },
       { group: "Exports, Files & Config", title: "Milestone Snapshot", desc: "View per-sprint done, remaining, and open critical issue counts", path: web_milestone_snapshot_path },
-      { group: "Exports, Files & Config", title: "Workspace Config Health", desc: "Audit columns, labels, templates, sprints, and active webhooks", path: web_config_health_path }
+      { group: "Exports, Files & Config", title: "Workspace Config Health", desc: "Audit columns, labels, templates, sprints, and active webhooks", path: web_config_health_path },
+      { group: "Exports, Files & Config", title: "Velocity Consistency", desc: "Score sprint throughput predictability across completed sprints", path: web_velocity_consistency_path },
+      { group: "Exports, Files & Config", title: "Unlabeled Issue Sweep", desc: "Find open issues without labels and batch-tag them in one click", path: web_unlabeled_sweep_path },
+      { group: "Exports, Files & Config", title: "Comment Leaderboard", desc: "Rank team members by comments posted over the last 30 days", path: web_comment_leaders_path },
+      { group: "Exports, Files & Config", title: "Due Date Adherence", desc: "Measure what percentage of completed issues shipped on or before due date", path: web_due_adherence_path },
+      { group: "Exports, Files & Config", title: "Template Prefix Coverage", desc: "Discover common [TAG] title prefixes that can become formal templates", path: web_prefix_coverage_path },
+      { group: "Exports, Files & Config", title: "Blocker Chain Depth", desc: "Measure longest dependency chain depth across open issues", path: web_chain_depth_path },
+      { group: "Exports, Files & Config", title: "Sprint Control Board", desc: "Start planned sprints or complete active sprints from one control board", path: web_sprint_control_path },
+      { group: "Exports, Files & Config", title: "Health Trend Brief", desc: "Downloadable Markdown brief combining grade, momentum, and config score", path: web_health_brief_path }
     ]
 
     filtered = if @query.present?

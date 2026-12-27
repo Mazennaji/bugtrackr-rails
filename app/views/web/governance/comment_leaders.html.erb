@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Comment Leaderboard</h2>
+    <% if current_project && @leaders %>
+      <span class="status-pill online"><%= @leaders[:total_comments] %> comments (<%= @days %>d)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view comment leaders.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Top Commenters</h3>
+      <% if @leaders[:leaders].empty? %>
+        <p class="muted">No comments posted in the last <%= @days %> days.</p>
+      <% else %>
+        <% @leaders[:leaders].each_with_index do |row, idx| %>
+          <div class="row-item">
+            <strong>#<%= idx + 1 %> <%= row[:user].name %></strong>
+            <span class="col-count"><%= row[:comment_count] %> comment(s)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

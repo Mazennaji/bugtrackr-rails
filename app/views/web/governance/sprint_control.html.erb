@@ -1,0 +1,42 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Control Board</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to manage sprints.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Active Sprints</h3>
+      <% if @board[:active].empty? %>
+        <p class="muted">No active sprints.</p>
+      <% else %>
+        <% @board[:active].each do |sp| %>
+          <div class="row-item">
+            <strong><%= sp.name %> (<%= sp.issues.size %> issues)</strong>
+            <%= button_to "Complete Sprint", web_complete_sprint_control_path(sp), method: :post, class: "btn btn-primary btn-sm" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Planned Sprints</h3>
+      <% if @board[:planned].empty? %>
+        <p class="muted">No planned sprints.</p>
+      <% else %>
+        <% @board[:planned].each do |sp| %>
+          <div class="row-item">
+            <strong><%= sp.name %> (<%= sp.issues.size %> issues)</strong>
+            <%= button_to "Start Sprint", web_start_sprint_control_path(sp), method: :post, class: "btn btn-primary btn-sm" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

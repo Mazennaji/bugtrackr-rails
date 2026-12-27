@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Velocity Consistency</h2>
+    <% if current_project && @consistency %>
+      <span class="status-pill online"><%= @consistency[:consistency_score] %>% predictable</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to check velocity consistency.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Completed Sprints</small><div style="font-size:1.5rem;font-weight:700"><%= @consistency[:sprint_count] %></div></div>
+      <div class="panel"><small class="muted">Average Throughput</small><div style="font-size:1.5rem;font-weight:700"><%= @consistency[:avg] %></div></div>
+      <div class="panel"><small class="muted">Consistency Score</small><div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @consistency[:consistency_score] %>%</div></div>
+    </div>
+  <% end %>
+</section>

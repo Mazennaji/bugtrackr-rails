@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Template Prefix Coverage</h2>
+    <% if current_project && @prefixes %>
+      <span class="status-pill online"><%= @prefixes[:prefix_count] %> prefix(es)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_templates_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Manage Templates</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect title prefixes.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Detected [TAG] Title Prefixes</h3>
+      <% if @prefixes[:rows].empty? %>
+        <p class="muted">No bracketed title prefixes found yet.</p>
+      <% else %>
+        <% @prefixes[:rows].each do |row| %>
+          <div class="row-item">
+            <div>
+              <strong><%= row[:prefix] %></strong>
+              <small class="muted">(<%= row[:count] %> issue(s))</small>
+            </div>
+            <span class="col-count"><%= row[:formalized] ? "Formal Template" : "Ad-Hoc" %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

@@ -823,4 +823,91 @@ class Web::GovernanceController < Web::BaseController
 
     @config = WorkspaceConfigChecker.new(project: current_project).call
   end
+
+  def velocity_consistency
+    return unless current_project
+
+    @consistency = VelocityConsistencyScorer.new(project: current_project).call
+  end
+
+  def unlabeled_sweep
+    return unless current_project
+
+    @sweeper = UnlabeledIssueSweeper.new(project: current_project).call
+  end
+
+  def apply_unlabeled_sweep
+    return redirect_to web_unlabeled_sweep_path, alert: "Select a project first." unless current_project
+
+    label = current_project.labels.find_by(id: params[:label_id])
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).reject(&:zero?)
+    if label.nil? || issue_ids.empty?
+      return redirect_to web_unlabeled_sweep_path, alert: "Select a label and at least one issue."
+    end
+
+    tagged = UnlabeledIssueSweeper.new(project: current_project).tag_selected!(issue_ids: issue_ids, label: label, actor: current_user)
+    redirect_to web_unlabeled_sweep_path, notice: "Tagged #{tagged} unlabeled issue(s) with '#{label.name}'."
+  end
+
+  def comment_leaders
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 180) : 30
+    @leaders = CommentLeaderboardBuilder.new(project: current_project, days_window: @days).call
+  end
+
+  def due_adherence
+    return unless current_project
+
+    @adherence = DueDateAdherenceAuditor.new(project: current_project).call
+  end
+
+  def prefix_coverage
+    return unless current_project
+
+    @prefixes = TemplatePrefixChecker.new(project: current_project).call
+  end
+
+  def chain_depth
+    return unless current_project
+
+    @chains = BlockerChainDepthCalculator.new(project: current_project).call
+  end
+
+  def sprint_control
+    return unless current_project
+
+    @board = SprintControlBoard.new(project: current_project).call
+  end
+
+  def start_sprint_control
+    return redirect_to web_sprint_control_path, alert: "Select a project first." unless current_project
+
+    sprint = current_project.sprints.find(params[:id])
+    sprint.start!
+    redirect_to web_sprint_control_path, notice: "Started #{sprint.name}."
+  end
+
+  def complete_sprint_control
+    return redirect_to web_sprint_control_path, alert: "Select a project first." unless current_project
+
+    sprint = current_project.sprints.find(params[:id])
+    sprint.complete!
+    redirect_to web_sprint_control_path, notice: "Completed #{sprint.name}."
+  end
+
+  def health_brief
+    return unless current_project
+
+    @brief = HealthTrendBriefBuilder.new(project: current_project).call
+  end
+
+  def download_health_brief
+    return redirect_to web_health_brief_path, alert: "Select a project first." unless current_project
+
+    pack = HealthTrendBriefBuilder.new(project: current_project).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-health-brief.md",
+              type: "text/markdown; charset=utf-8"
+  end
 end

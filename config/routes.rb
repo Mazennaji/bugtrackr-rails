@@ -288,6 +288,18 @@ Rails.application.routes.draw do
     post "quick_escalate/:id/bump", to: "governance#bump_quick_escalate", as: :bump_quick_escalate
     get "milestone_snapshot", to: "governance#milestone_snapshot"
     get "config_health", to: "governance#config_health"
+    get "velocity_consistency", to: "governance#velocity_consistency"
+    get "unlabeled_sweep", to: "governance#unlabeled_sweep"
+    post "unlabeled_sweep/apply", to: "governance#apply_unlabeled_sweep", as: :apply_unlabeled_sweep
+    get "comment_leaders", to: "governance#comment_leaders"
+    get "due_adherence", to: "governance#due_adherence"
+    get "prefix_coverage", to: "governance#prefix_coverage"
+    get "chain_depth", to: "governance#chain_depth"
+    get "sprint_control", to: "governance#sprint_control"
+    post "sprint_control/:id/start", to: "governance#start_sprint_control", as: :start_sprint_control
+    post "sprint_control/:id/complete", to: "governance#complete_sprint_control", as: :complete_sprint_control
+    get "health_brief", to: "governance#health_brief"
+    get "health_brief/download", to: "governance#download_health_brief", as: :download_health_brief
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
