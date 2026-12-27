@@ -223,6 +223,16 @@ Rails.application.routes.draw do
     get "kudos", to: "governance#kudos"
     get "template_audit", to: "governance#template_audit"
     get "scorecard", to: "governance#scorecard"
+    get "duplicate_finder", to: "governance#duplicate_finder"
+    get "after_hours", to: "governance#after_hours"
+    get "unassigned_urgent", to: "governance#unassigned_urgent"
+    post "unassigned_urgent/:id/claim", to: "governance#claim_unassigned_urgent", as: :claim_unassigned_urgent
+    get "hotspots", to: "governance#hotspots"
+    get "issue_splitter", to: "governance#issue_splitter"
+    post "issue_splitter/:id/clone_companion", to: "governance#clone_companion_issue", as: :clone_companion_issue
+    get "milestone_summary", to: "governance#milestone_summary"
+    get "storage_audit", to: "governance#storage_audit"
+    get "velocity_band", to: "governance#velocity_band"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

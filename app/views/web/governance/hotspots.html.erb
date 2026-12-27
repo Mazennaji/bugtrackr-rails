@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Discussion Hotspots</h2>
+    <% if current_project && @hotspots %>
+      <span class="status-pill online"><%= @hotspots[:hotspot_count] %> hotspot(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect discussion hotspots.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">High-Activity Threads (&ge;<%= @min_comments %> comments)</h3>
+      <% if @hotspots[:hotspots].empty? %>
+        <p class="muted">No high-volume discussion threads detected.</p>
+      <% else %>
+        <% @hotspots[:hotspots].each do |h| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <div>
+              <strong>#<%= h[:issue].id %> <%= h[:issue].title %></strong>
+              <div><small class="muted"><%= h[:comment_count] %> comments &middot; <%= h[:participant_count] %> participant(s)</small></div>
+            </div>
+            <a href="<%= web_issue_path(h[:issue]) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open Thread</a>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

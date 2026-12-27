@@ -350,7 +350,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Deployment Window Guard", desc: "Check Green/Yellow/Red deploy safety across critical bugs, incidents, and overdue work", path: web_deploy_guard_path },
       { group: "Exports, Files & Config", title: "Contributor Shoutouts", desc: "Rank top contributors by shipped issues, comments, and reactions", path: web_kudos_path },
       { group: "Exports, Files & Config", title: "Template Adoption Audit", desc: "Measure issue template coverage and identify unused templates", path: web_template_audit_path },
-      { group: "Exports, Files & Config", title: "Project Health Scorecard", desc: "Weighted A-F engineering health grade across SLA, grooming, flow, and deploy readiness", path: web_scorecard_path }
+      { group: "Exports, Files & Config", title: "Project Health Scorecard", desc: "Weighted A-F engineering health grade across SLA, grooming, flow, and deploy readiness", path: web_scorecard_path },
+      { group: "Exports, Files & Config", title: "Duplicate Issue Finder", desc: "Scan open issues for similar titles using token similarity scoring", path: web_duplicate_finder_path },
+      { group: "Exports, Files & Config", title: "After-Hours Burn Monitor", desc: "Track off-hours and weekend comment activity to spot burnout risk", path: web_after_hours_path },
+      { group: "Exports, Files & Config", title: "Unassigned Urgent Queue", desc: "Surface unassigned critical and high-priority issues for one-click claiming", path: web_unassigned_urgent_path },
+      { group: "Exports, Files & Config", title: "Discussion Hotspots", desc: "Rank open issues with high comment volume and multi-person debates", path: web_hotspots_path },
+      { group: "Exports, Files & Config", title: "Companion Issue Splitter", desc: "Spawn QA, Docs, or Follow-up companion issues from large active tickets", path: web_issue_splitter_path },
+      { group: "Exports, Files & Config", title: "Milestone Summary", desc: "Compare completion rates, open counts, and overdue items across all sprints", path: web_milestone_summary_path },
+      { group: "Exports, Files & Config", title: "Storage Quota Audit", desc: "Inspect Active Storage attachment counts, total MB used, and largest files", path: web_storage_audit_path },
+      { group: "Exports, Files & Config", title: "Velocity Forecast Band", desc: "View min, average, max, and rolling 3-sprint velocity bands", path: web_velocity_band_path }
     ]
 
     filtered = if @query.present?

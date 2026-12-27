@@ -11,7 +11,7 @@
 <body>
   <% if current_user %>
     <% insights_actions = %w[release_gate daily_planner questions complexity handoff delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
-    <% config_actions = %w[recurring onboarding sla_monitor capacity changelog_builder retro_actions blocker_audit scope_creep label_audit escalation_radar grooming sprint_rollover dormant_issues deploy_guard kudos template_audit scorecard cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
+    <% config_actions = %w[recurring onboarding sla_monitor capacity changelog_builder retro_actions blocker_audit scope_creep label_audit escalation_radar grooming sprint_rollover dormant_issues deploy_guard kudos template_audit scorecard duplicate_finder after_hours unassigned_urgent hotspots issue_splitter milestone_summary storage_audit velocity_band cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
     <div class="app-shell">
@@ -214,6 +214,14 @@
               <li><a href="<%= web_kudos_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'kudos' %>">Contributor Kudos</a></li>
               <li><a href="<%= web_template_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'template_audit' %>">Template Audit</a></li>
               <li><a href="<%= web_scorecard_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'scorecard' %>">Health Scorecard</a></li>
+              <li><a href="<%= web_duplicate_finder_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'duplicate_finder' %>">Duplicate Finder</a></li>
+              <li><a href="<%= web_after_hours_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'after_hours' %>">After-Hours Monitor</a></li>
+              <li><a href="<%= web_unassigned_urgent_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'unassigned_urgent' %>">Urgent Queue</a></li>
+              <li><a href="<%= web_hotspots_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'hotspots' %>">Discussion Hotspots</a></li>
+              <li><a href="<%= web_issue_splitter_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'issue_splitter' %>">Issue Splitter</a></li>
+              <li><a href="<%= web_milestone_summary_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'milestone_summary' %>">Milestone Summary</a></li>
+              <li><a href="<%= web_storage_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'storage_audit' %>">Storage Audit</a></li>
+              <li><a href="<%= web_velocity_band_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'velocity_band' %>">Velocity Band</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>
