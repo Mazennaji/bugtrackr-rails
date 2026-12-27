@@ -178,7 +178,7 @@ class Web::WorkflowsController < Web::BaseController
 
     @team_users = current_team ? current_team.users.order(:name) : []
     @selected_user_id = params[:user_id].presence&.to_i
-    @weeks_count = %w[12 16 24].include?(params[:weeks].to_s) ? params[:weeks].to_i : 12
+    @weeks_count = %w[12 26 52].include?(params[:weeks].to_s) ? params[:weeks].to_i : 26
     start_date = (@weeks_count - 1).weeks.ago.beginning_of_week(:sunday).to_date
     end_date = Date.current.end_of_week(:sunday)
 
@@ -192,16 +192,39 @@ class Web::WorkflowsController < Web::BaseController
       logs = logs.where(user_id: @selected_user_id)
     end
 
+    act_times = acts.pluck(:created_at)
+    comment_times = comments.pluck(:created_at)
+    log_times = logs.pluck(:logged_at).compact
+
     counts = Hash.new(0)
-    acts.pluck(:created_at).each { |t| counts[t.to_date] += 1 }
-    comments.pluck(:created_at).each { |t| counts[t.to_date] += 1 }
-    logs.pluck(:logged_at).compact.each { |t| counts[t.to_date] += 1 }
+    act_times.each { |t| counts[t.to_date] += 1 }
+    comment_times.each { |t| counts[t.to_date] += 1 }
+    log_times.each { |t| counts[t.to_date] += 1 }
 
     @days = (start_date..end_date).map { |d| { date: d, count: counts[d] } }
     @weeks = @days.each_slice(7).to_a
     @total_contributions = @days.sum { |d| d[:count] }
     @active_days = @days.count { |d| d[:count].positive? }
     @peak_day = @days.max_by { |d| d[:count] }
+    @breakdown = { activities: act_times.size, comments: comment_times.size, worklogs: log_times.size }
+
+    @longest_streak = 0
+    running = 0
+    @days.each do |d|
+      if d[:count].positive?
+        running += 1
+        @longest_streak = running if running > @longest_streak
+      else
+        running = 0
+      end
+    end
+
+    @current_streak = 0
+    @days.select { |d| d[:date] <= Date.current }.reverse_each do |d|
+      break if d[:count].zero?
+
+      @current_streak += 1
+    end
   end
 
   def bottlenecks

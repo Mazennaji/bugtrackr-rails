@@ -162,9 +162,9 @@ RSpec.describe "Interactive Website Features", type: :request do
     post web_dashboard_quick_issue_path, params: { title: "Quick dash bug", priority: "high", column_id: todo_col.id }
     expect(project.issues.where(title: "Quick dash bug", assignee_id: user.id)).to exist
 
-    get web_heatmap_path(weeks: 16)
+    get web_heatmap_path(weeks: 26)
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("16-Week Daily Intensity Grid")
+    expect(response.body).to include("26-Week Contribution Graph")
 
     delete web_logout_path
     get web_forgot_password_path
