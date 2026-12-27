@@ -258,6 +258,7 @@ class Web::WorkflowsController < Web::BaseController
     catalog = [
       { group: "Core & Planning", title: "Kanban Board", desc: "Drag-and-drop issue board with WIP badges and quick-add", path: web_board_path },
       { group: "Core & Planning", title: "Engineering Playbooks", desc: "Launch multi-issue initiatives with checklists and dependency chains", path: web_playbooks_path },
+      { group: "Core & Planning", title: "Recurring Rituals Runner", desc: "Spawn Daily, Weekly, Sprint, or Monthly issues from reusable templates", path: web_recurring_path },
       { group: "Core & Planning", title: "New Issue", desc: "Create a new issue from scratch or from a template", path: new_web_issue_path },
       { group: "Core & Planning", title: "Kanban Swimlanes", desc: "Group board columns horizontally by Assignee, Priority, or Sprint", path: web_swimlanes_path },
       { group: "Core & Planning", title: "Backlog Grooming Studio", desc: "Triage unscheduled issues with inline owner and sprint controls", path: web_backlog_path },
@@ -333,7 +334,8 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Workspace Audit Log", desc: "Filterable team compliance and activity ledger with CSV export", path: web_audit_log_path },
       { group: "Exports, Files & Config", title: "Email & Notification Studio", desc: "Live-preview HTML and plain-text email templates and test SMTP delivery", path: web_emails_path },
       { group: "Exports, Files & Config", title: "Labels, Templates & Webhooks", desc: "Configure color labels, issue templates, and signed webhooks", path: web_settings_path },
-      { group: "Exports, Files & Config", title: "Workspace Cleanup Assistant", desc: "Safely declutter unused labels, empty closed sprints, and expired invites", path: web_cleanup_path }
+      { group: "Exports, Files & Config", title: "Workspace Cleanup Assistant", desc: "Safely declutter unused labels, empty closed sprints, and expired invites", path: web_cleanup_path },
+      { group: "Exports, Files & Config", title: "Team Onboarding Checklist", desc: "8-point workspace setup readiness tracker with quick-jump actions", path: web_onboarding_path }
     ]
 
     filtered = if @query.present?
