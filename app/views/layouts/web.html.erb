@@ -22,6 +22,10 @@
             <img src="/favicon.svg" alt="BugTrackr" width="36" height="36" class="brand-logo-icon sidebar-logo-sm" />
           </a>
 
+          <%= form_with url: web_jump_path, method: :get, local: true, style: "display:flex;gap:4px;align-items:center;flex:1;max-width:110px" do %>
+            <input type="number" name="id" min="1" placeholder="#ID" title="Jump to issue #ID" style="padding:4px 6px;font-size:0.75rem;width:100%" required />
+          <% end %>
+
           <details class="workspace-switcher">
             <summary class="switcher-trigger" title="Switch team or project">
               <div class="switcher-labels">

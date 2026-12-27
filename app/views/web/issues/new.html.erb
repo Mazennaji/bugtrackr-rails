@@ -58,7 +58,7 @@
         </label>
 
         <label>Due Date
-          <input type="datetime-local" name="due_date" />
+          <input type="datetime-local" name="due_date" value="<%= @issue.due_date&.strftime('%Y-%m-%dT%H:%M') %>" />
         </label>
       </div>
 

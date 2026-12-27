@@ -34,6 +34,8 @@ Rails.application.routes.draw do
         post :clone
         post :assign_me
         patch :quick_priority
+        patch :quick_due
+        patch :advance_stage
         post :complete_all_subtasks
         delete :clear_completed_subtasks
         post :comments, action: :create_comment
@@ -360,6 +362,8 @@ Rails.application.routes.draw do
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
+    get "bookmarks/export_md", to: "workspace#export_bookmarks_md", as: :export_bookmarks_md
+    delete "bookmarks/:id", to: "workspace#destroy_bookmark", as: :destroy_bookmark
     get "labels", to: "workspace#labels"
     post "labels", to: "workspace#create_label"
     post "labels/seed_defaults", to: "workspace#seed_default_labels", as: :seed_labels
@@ -369,6 +373,7 @@ Rails.application.routes.draw do
     patch "notifications/:id/read", to: "workspace#mark_notification_read", as: :mark_notification_read
     patch "notifications/mark_all_read", to: "workspace#mark_all_notifications_read", as: :mark_all_notifications_read
     delete "notifications/clear_read", to: "workspace#clear_read_notifications", as: :clear_read_notifications
+    delete "notifications/:id", to: "workspace#destroy_notification", as: :destroy_notification
     get "team", to: "workspace#team"
     post "team/members", to: "workspace#invite_member", as: :invite_member
     patch "team/members/:id", to: "workspace#update_member_role", as: :update_member_role
