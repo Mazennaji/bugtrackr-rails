@@ -6,6 +6,14 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if current_project && @webhooks.any? %>
+      <%= form_with url: web_pause_all_webhooks_path, method: :post, local: true do %>
+        <button type="submit" class="btn btn-secondary btn-sm">Pause All</button>
+      <% end %>
+      <%= form_with url: web_resume_all_webhooks_path, method: :post, local: true do %>
+        <button type="submit" class="btn btn-secondary btn-sm">Resume All</button>
+      <% end %>
+    <% end %>
     <a href="<%= web_docs_path %>" class="btn btn-secondary btn-sm">API Docs</a>
     <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
   </div>
@@ -54,6 +62,9 @@
               <% end %>
               <%= form_with url: web_toggle_webhook_path(h), method: :patch, local: true do %>
                 <button type="submit" class="btn btn-secondary btn-xs"><%= h.active? ? "Pause" : "Resume" %></button>
+              <% end %>
+              <%= form_with url: web_rotate_webhook_secret_path(h), method: :post, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-xs">Rotate Secret</button>
               <% end %>
               <%= form_with url: web_destroy_webhook_path(h), method: :delete, local: true do %>
                 <button type="submit" class="btn btn-danger btn-xs">Delete</button>

@@ -6,6 +6,9 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_export_issues_list_csv_path(q: @query, priority: @priority_filter, column_id: @column_filter, sprint_id: @sprint_filter, unassigned: params[:unassigned]) %>" class="btn btn-secondary btn-sm">Export CSV</a>
+    <% end %>
     <a href="<%= root_path %>" class="btn btn-secondary btn-sm">Kanban Board</a>
     <% if current_project %>
       <a href="<%= new_web_issue_path %>" class="btn btn-primary btn-sm">+ New Issue</a>
@@ -43,6 +46,7 @@
           <option value="due_date" <%= 'selected' if @sort == 'due_date' %>>Sort: Due Date</option>
           <option value="title" <%= 'selected' if @sort == 'title' %>>Sort: Title A-Z</option>
         </select>
+        <label style="flex-direction:row;align-items:center;gap:4px;font-size:0.82rem"><input type="checkbox" name="unassigned" value="1" <%= 'checked' if @unassigned_only %> /> Unassigned</label>
         <button type="submit" class="btn btn-primary btn-sm">Apply</button>
         <a href="<%= web_issues_list_path %>" class="btn btn-ghost btn-sm">Reset</a>
       <% end %>

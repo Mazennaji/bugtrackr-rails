@@ -60,6 +60,7 @@ Rails.application.routes.draw do
     get "dashboard", to: "views#dashboard"
     get "activity", to: "views#activity"
     get "issues_list", to: "views#issues_list"
+    get "issues_list/export_csv", to: "views#export_issues_list_csv", as: :export_issues_list_csv
     post "issues/bulk", to: "views#bulk_issues", as: :bulk_issues
     get "calendar", to: "views#calendar"
     get "calendar/export_ics", to: "views#export_calendar_ics", as: :calendar_export_ics
@@ -73,6 +74,7 @@ Rails.application.routes.draw do
     post "settings/clone_project", to: "views#clone_project", as: :clone_project
     delete "settings/project", to: "views#destroy_project", as: :destroy_project
     patch "settings/team", to: "views#update_team_settings", as: :update_team_settings
+    post "settings/columns", to: "views#create_settings_column", as: :create_settings_column
     get "export_json", to: "views#export_json", as: :export_json
     get "my_tasks", to: "views#my_tasks"
     get "my_tasks/export_md", to: "views#export_my_tasks_md", as: :export_my_tasks_md
@@ -381,8 +383,10 @@ Rails.application.routes.draw do
     post "team/members", to: "workspace#invite_member", as: :invite_member
     patch "team/members/:id", to: "workspace#update_member_role", as: :update_member_role
     delete "team/members/:id", to: "workspace#remove_member", as: :remove_member
+    get "team/export_csv", to: "workspace#export_team_csv", as: :export_team_csv
     post "team/invitations", to: "workspace#create_invitation", as: :create_invitation
     post "team/invitations/accept", to: "workspace#accept_invitation", as: :accept_invitation
+    delete "team/invitations/:id", to: "workspace#destroy_invitation", as: :destroy_invitation
     get "templates", to: "workspace#templates"
     post "templates", to: "workspace#create_template"
     post "templates/seed_defaults", to: "workspace#seed_default_templates", as: :seed_templates
@@ -397,7 +401,10 @@ Rails.application.routes.draw do
     get "export_csv", to: "workspace#export_csv", as: :export_csv
     get "webhooks", to: "workspace#webhooks"
     post "webhooks", to: "workspace#create_webhook"
+    post "webhooks/pause_all", to: "workspace#pause_all_webhooks", as: :pause_all_webhooks
+    post "webhooks/resume_all", to: "workspace#resume_all_webhooks", as: :resume_all_webhooks
     patch "webhooks/:id/toggle", to: "workspace#toggle_webhook", as: :toggle_webhook
+    post "webhooks/:id/rotate_secret", to: "workspace#rotate_webhook_secret", as: :rotate_webhook_secret
     post "webhooks/:id/test", to: "workspace#test_webhook", as: :test_webhook
     delete "webhooks/:id", to: "workspace#destroy_webhook", as: :destroy_webhook
     get "admin", to: "workspace#admin"

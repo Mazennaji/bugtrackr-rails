@@ -46,6 +46,7 @@ class Web::ViewsController < Web::BaseController
     @priority_filter = params[:priority].to_s.strip
     @column_filter = params[:column_id].to_s.strip
     @sprint_filter = params[:sprint_id].to_s.strip
+    @unassigned_only = params[:unassigned] == "1"
     @sort = params[:sort].to_s.presence || "newest"
     @columns = current_project.columns.order(:position)
     @sprints = current_project.sprints.order(created_at: :desc)
@@ -57,6 +58,7 @@ class Web::ViewsController < Web::BaseController
     scope = scope.where(priority: @priority_filter) if @priority_filter.present? && Issue::PRIORITIES.include?(@priority_filter)
     scope = scope.where(column_id: @column_filter) if @column_filter.present?
     scope = scope.where(sprint_id: @sprint_filter) if @sprint_filter.present?
+    scope = scope.where(assignee_id: nil) if @unassigned_only
 
     @issues = case @sort
     when "oldest" then scope.reorder(created_at: :asc)
@@ -65,6 +67,37 @@ class Web::ViewsController < Web::BaseController
     when "title" then scope.reorder(title: :asc)
     else scope.reorder(created_at: :desc)
     end
+  end
+
+  def export_issues_list_csv
+    return redirect_to web_issues_list_path, alert: "Select a project first." unless current_project
+
+    scope = current_project.issues.includes(:column, :sprint, :assignee)
+    if params[:q].present?
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.strip)}%"
+      scope = scope.where("issues.title ILIKE :q OR issues.description ILIKE :q", q: pattern)
+    end
+    scope = scope.where(priority: params[:priority]) if params[:priority].present? && Issue::PRIORITIES.include?(params[:priority])
+    scope = scope.where(column_id: params[:column_id]) if params[:column_id].present?
+    scope = scope.where(sprint_id: params[:sprint_id]) if params[:sprint_id].present?
+    scope = scope.where(assignee_id: nil) if params[:unassigned] == "1"
+
+    escape = ->(val) { "\"#{val.to_s.gsub('"', '""')}\"" }
+    rows = [ [ "ID", "Title", "Priority", "Stage", "Sprint", "Assignee", "Due Date" ].map(&escape).join(",") ]
+    scope.by_severity.each do |i|
+      rows << [ i.id, i.title, i.priority, i.column.name, i.sprint&.name || "Backlog", i.assignee&.name || "Unassigned", i.due_date&.to_date ].map(&escape).join(",")
+    end
+    send_data "#{rows.join("\n")}\n", filename: "#{current_project.name.parameterize.presence || 'project'}-issues.csv", type: "text/csv; charset=utf-8"
+  end
+
+  def create_settings_column
+    return redirect_to web_settings_path, alert: "Select a project first." unless current_project
+
+    next_pos = (current_project.columns.maximum(:position) || 0) + 1
+    col = current_project.columns.create!(name: params[:name], position: next_pos)
+    redirect_to web_settings_path, notice: "Added column '#{col.name}'."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_settings_path, alert: e.message
   end
 
   def bulk_issues
