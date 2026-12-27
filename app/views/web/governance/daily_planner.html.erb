@@ -1,0 +1,82 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Daily Focus Planner</h2>
+    <span class="status-pill online"><%= (@planner[:planned_minutes] / 60.0).round(1) %>h planned</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_focus_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Launch Focus Mode</a>
+    <a href="<%= web_my_tasks_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">All My Tasks</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="card-grid">
+    <div class="panel">
+      <small class="muted">Assigned Open Queue</small>
+      <h2 style="margin:6px 0 2px 0"><%= @planner[:total_open] %> tasks</h2>
+      <small class="muted"><%= @planner[:overdue_count] %> overdue</small>
+    </div>
+    <div class="panel">
+      <small class="muted">Logged Today</small>
+      <h2 style="margin:6px 0 2px 0;color:#22c55e"><%= @planner[:today_logged_hours] %>h</h2>
+      <small class="muted">Recorded across all projects</small>
+    </div>
+    <div class="panel">
+      <small class="muted">Recommended Daily Load</small>
+      <h2 style="margin:6px 0 2px 0"><%= @planner[:planned_minutes] %> mins</h2>
+      <small class="muted">Morning + Afternoon execution blocks</small>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel stack" style="border-left:4px solid #ef4444">
+      <div class="panel-header">
+        <h3>Morning Deep Work (Top 3)</h3>
+        <span class="col-count"><%= @planner[:morning_block].sum { |r| r[:est_minutes] } %>m</span>
+      </div>
+      <% if @planner[:morning_block].any? %>
+        <% @planner[:morning_block].each do |row| %>
+          <% issue = row[:issue] %>
+          <div class="row-item" style="flex-wrap:wrap;gap:8px">
+            <div>
+              <a href="<%= web_jump_path(id: issue.id) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                #<%= issue.id %> <%= issue.title %>
+              </a>
+              <div class="muted" style="font-size:0.78rem">
+                <%= issue.column.project.name %> · <%= row[:est_minutes] %>m · <%= row[:tags].join(", ") %>
+              </div>
+            </div>
+            <a href="<%= web_jump_path(id: issue.id) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open &rarr;</a>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No open assigned tasks queued for your morning block.</p>
+      <% end %>
+    </div>
+
+    <div class="panel stack" style="border-left:4px solid #3b82f6">
+      <div class="panel-header">
+        <h3>Afternoon Execution (Next 4)</h3>
+        <span class="col-count"><%= @planner[:afternoon_block].sum { |r| r[:est_minutes] } %>m</span>
+      </div>
+      <% if @planner[:afternoon_block].any? %>
+        <% @planner[:afternoon_block].each do |row| %>
+          <% issue = row[:issue] %>
+          <div class="row-item" style="flex-wrap:wrap;gap:8px">
+            <div>
+              <a href="<%= web_jump_path(id: issue.id) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+                #<%= issue.id %> <%= issue.title %>
+              </a>
+              <div class="muted" style="font-size:0.78rem">
+                <%= issue.column.project.name %> · <%= row[:est_minutes] %>m · <%= row[:tags].join(", ") %>
+              </div>
+            </div>
+            <a href="<%= web_jump_path(id: issue.id) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open &rarr;</a>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="muted">No overflow tasks scheduled for the afternoon block.</p>
+      <% end %>
+    </div>
+  </div>
+</section>
