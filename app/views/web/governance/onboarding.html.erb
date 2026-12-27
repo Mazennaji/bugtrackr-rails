@@ -1,0 +1,52 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Team Onboarding &amp; Workspace Readiness</h2>
+    <span class="status-pill online"><%= @onboarding[:progress_pct] %>% ready</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div>
+        <h3 style="margin:0 0 4px 0">Workspace Setup Progress</h3>
+        <small class="muted"><%= @onboarding[:completed_count] %> of <%= @onboarding[:total_count] %> best-practice milestones completed</small>
+      </div>
+      <strong style="font-size:1.25rem"><%= @onboarding[:progress_pct] %>%</strong>
+    </div>
+    <div style="height:10px;background:rgba(148,163,184,0.18);border-radius:999px;overflow:hidden">
+      <div style="width:<%= @onboarding[:progress_pct] %>%;height:100%;background:#22c55e"></div>
+    </div>
+  </div>
+
+  <%
+    route_map = {
+      team: web_team_path,
+      board: web_board_path,
+      labels: web_labels_path,
+      templates: web_templates_path,
+      sprints: web_sprints_path,
+      new_issue: current_project ? new_web_issue_path : web_board_path,
+      webhooks: web_webhooks_path
+    }
+  %>
+  <div class="panel stack">
+    <% @onboarding[:checks].each do |chk| %>
+      <div class="row-item" style="border-left:4px solid <%= chk[:done] ? '#22c55e' : '#3b82f6' %>;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <strong><%= chk[:done] ? "[x]" : "[ ]" %> <%= chk[:title] %></strong>
+            <span class="col-count"><%= chk[:done] ? "Complete" : "Pending" %></span>
+          </div>
+          <small class="muted"><%= chk[:detail] %></small>
+        </div>
+        <a href="<%= route_map[chk[:route_key]] %>" class="btn <%= chk[:done] ? 'btn-ghost' : 'btn-primary' %> btn-sm" style="text-decoration:none">
+          <%= chk[:action_label] %> &rarr;
+        </a>
+      </div>
+    <% end %>
+  </div>
+</section>
