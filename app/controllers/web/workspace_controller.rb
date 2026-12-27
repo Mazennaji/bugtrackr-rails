@@ -424,6 +424,19 @@ class Web::WorkspaceController < Web::BaseController
     redirect_to web_saved_views_path, notice: "View '#{filter.name}' is now #{status_label}."
   end
 
+  def clone_saved_filter
+    return redirect_to web_saved_views_path, alert: "Select a project first." unless current_project
+
+    source = current_project.saved_filters.visible_to(current_user).find(params[:id])
+    copy = current_project.saved_filters.create!(
+      user: current_user,
+      name: "#{source.name} (Copy)",
+      query_params: source.query_params,
+      shared: false
+    )
+    redirect_to web_saved_views_path, notice: "Cloned view '#{copy.name}'."
+  end
+
   def destroy_saved_filter
     filter = current_project.saved_filters.where(user_id: current_user.id).find(params[:id])
     filter.destroy

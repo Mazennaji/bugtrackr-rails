@@ -37,6 +37,7 @@ Rails.application.routes.draw do
         patch :move
         post :clone
         post :assign_me
+        post :mark_done
         patch :quick_priority
         patch :quick_due
         patch :advance_stage
@@ -64,6 +65,7 @@ Rails.application.routes.draw do
     get "dashboard", to: "views#dashboard"
     post "dashboard/quick_issue", to: "views#dashboard_quick_issue", as: :dashboard_quick_issue
     get "activity", to: "views#activity"
+    get "activity/export_csv", to: "views#export_activity_csv", as: :export_activity_csv
     get "issues_list", to: "views#issues_list"
     get "issues_list/export_csv", to: "views#export_issues_list_csv", as: :export_issues_list_csv
     post "issues/bulk", to: "views#bulk_issues", as: :bulk_issues
@@ -141,6 +143,7 @@ Rails.application.routes.draw do
     get "checklists", to: "workflows#checklists"
     patch "checklists/:id/toggle", to: "workflows#toggle_checklist_item", as: :toggle_checklist_item
     get "heatmap", to: "workflows#heatmap"
+    get "heatmap/export_csv", to: "workflows#export_heatmap_csv", as: :export_heatmap_csv
     get "bottlenecks", to: "workflows#bottlenecks"
     get "planner", to: "workflows#planner"
     patch "planner/:id/schedule", to: "workflows#schedule_issue", as: :planner_schedule
@@ -148,6 +151,7 @@ Rails.application.routes.draw do
     get "completed", to: "workflows#completed"
     patch "completed/:id/reopen", to: "workflows#reopen_completed", as: :reopen_completed
     get "completed/export_csv", to: "workflows#export_completed_csv", as: :completed_export_csv
+    get "completed/export_md", to: "workflows#export_completed_md", as: :completed_export_md
     get "invitations", to: "workflows#invitations"
     delete "invitations/:id/decline", to: "workflows#decline_invitation", as: :decline_invitation
     get "compare", to: "workflows#compare"
@@ -406,6 +410,7 @@ Rails.application.routes.draw do
     get "saved_views", to: "workspace#saved_views"
     post "saved_filters", to: "workspace#create_saved_filter", as: :saved_filters
     patch "saved_filters/:id/toggle_share", to: "workspace#toggle_saved_filter_share", as: :toggle_saved_filter_share
+    post "saved_filters/:id/clone", to: "workspace#clone_saved_filter", as: :clone_saved_filter
     delete "saved_filters/:id", to: "workspace#destroy_saved_filter", as: :destroy_saved_filter
     get "export_csv", to: "workspace#export_csv", as: :export_csv
     get "webhooks", to: "workspace#webhooks"

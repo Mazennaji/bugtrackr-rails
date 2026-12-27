@@ -313,6 +313,15 @@ class Web::IssuesController < Web::BaseController
     end
   end
 
+  def mark_done
+    done_col = current_project.columns.order(:position).last
+    return redirect_to web_issue_path(@issue), alert: "No columns found." unless done_col
+
+    @issue.update!(column: done_col)
+    @issue.record_activity!(user: current_user, action: "moved", metadata: { to: done_col.name })
+    redirect_to web_issue_path(@issue), notice: "Marked ##{@issue.id} as #{done_col.name}."
+  end
+
   def quick_priority
     prio = params[:priority].to_s
     return redirect_to web_issue_path(@issue), alert: "Invalid priority." unless Issue::PRIORITIES.include?(prio)

@@ -6,16 +6,26 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_export_activity_csv_path %>" class="btn btn-secondary btn-sm">Export CSV</a>
+    <% end %>
     <a href="<%= root_path %>" class="btn btn-secondary btn-sm">Back to Board</a>
   </div>
 </header>
 
 <section class="view-pane">
   <% if current_project %>
-    <div class="pill-row" style="margin-top:0;margin-bottom:16px">
-      <a href="<%= web_activity_path %>" class="btn btn-sm <%= @action_filter.blank? ? 'btn-primary' : 'btn-secondary' %>">All</a>
-      <% Activity::ACTIONS.each do |act_name| %>
-        <a href="<%= web_activity_path(action_type: act_name) %>" class="btn btn-sm <%= @action_filter == act_name ? 'btn-primary' : 'btn-secondary' %>"><%= act_name.capitalize %></a>
+    <div class="panel" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div class="pill-row" style="margin-top:0">
+        <a href="<%= web_activity_path(q: @query) %>" class="btn btn-sm <%= @action_filter.blank? ? 'btn-primary' : 'btn-secondary' %>">All</a>
+        <% Activity::ACTIONS.each do |act_name| %>
+          <a href="<%= web_activity_path(action_type: act_name, q: @query) %>" class="btn btn-sm <%= @action_filter == act_name ? 'btn-primary' : 'btn-secondary' %>"><%= act_name.capitalize %></a>
+        <% end %>
+      </div>
+      <%= form_with url: web_activity_path, method: :get, local: true, style: "display:flex;gap:6px;align-items:center;margin:0;width:auto" do %>
+        <input type="hidden" name="action_type" value="<%= @action_filter %>" />
+        <input type="search" name="q" value="<%= @query %>" placeholder="Search issue title..." style="padding:5px 8px;font-size:0.82rem" />
+        <button type="submit" class="btn btn-secondary btn-sm">Search</button>
       <% end %>
     </div>
 

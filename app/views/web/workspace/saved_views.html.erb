@@ -107,6 +107,9 @@
             </div>
             <div style="display:flex;align-items:center;gap:8px">
               <a href="<%= web_board_path(qp) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Launch Board &rarr;</a>
+              <%= form_with url: web_clone_saved_filter_path(sf), method: :post, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-sm">Clone</button>
+              <% end %>
               <%= form_with url: web_toggle_saved_filter_share_path(sf), method: :patch, local: true do %>
                 <button type="submit" class="btn btn-secondary btn-sm"><%= sf.shared? ? "Make Private" : "Share" %></button>
               <% end %>
