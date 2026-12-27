@@ -306,6 +306,14 @@
               <li><a href="<%= web_auto_assign_unassigned_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'auto_assign_unassigned' %>">Balanced Assign</a></li>
               <li><a href="<%= web_due_clusters_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'due_clusters' %>">Due Clusters</a></li>
               <li><a href="<%= web_quick_digest_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'quick_digest' %>">Quick Digest</a></li>
+              <li><a href="<%= web_backlog_age_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'backlog_age' %>">Backlog Age</a></li>
+              <li><a href="<%= web_sprint_churn_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sprint_churn' %>">Sprint Churn</a></li>
+              <li><a href="<%= web_checklist_completion_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'checklist_completion' %>">Checklist Rate</a></li>
+              <li><a href="<%= web_top_commenters_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'top_commenters' %>">Top Commenters</a></li>
+              <li><a href="<%= web_unlinked_blockers_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'unlinked_blockers' %>">Unlinked Blockers</a></li>
+              <li><a href="<%= web_zero_worklog_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'zero_worklog' %>">Zero Worklog</a></li>
+              <li><a href="<%= web_critical_escalation_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'critical_escalation' %>">Critical Queue</a></li>
+              <li><a href="<%= web_retro_export_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'retro_export' %>">Retro Export</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

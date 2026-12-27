@@ -342,6 +342,16 @@ Rails.application.routes.draw do
     get "due_clusters", to: "governance#due_clusters"
     get "quick_digest", to: "governance#quick_digest"
     get "quick_digest/download", to: "governance#download_quick_digest", as: :download_quick_digest
+    get "backlog_age", to: "governance#backlog_age"
+    get "sprint_churn", to: "governance#sprint_churn"
+    get "checklist_completion", to: "governance#checklist_completion"
+    get "top_commenters", to: "governance#top_commenters"
+    get "unlinked_blockers", to: "governance#unlinked_blockers"
+    get "zero_worklog", to: "governance#zero_worklog"
+    get "critical_escalation", to: "governance#critical_escalation"
+    post "critical_escalation/:id/promote", to: "governance#promote_critical_escalation", as: :promote_critical_escalation
+    get "retro_export", to: "governance#retro_export"
+    get "retro_export/download", to: "governance#download_retro_export", as: :download_retro_export
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

@@ -1,0 +1,36 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Backlog Staleness Age</h2>
+    <% if current_project && @backlog_age %>
+      <span class="status-pill online"><%= @backlog_age[:count] %> Unscheduled</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect backlog age.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Unscheduled Open</small><div style="font-size:1.5rem;font-weight:700"><%= @backlog_age[:count] %></div></div>
+      <div class="panel"><small class="muted">Average Age</small><div style="font-size:1.5rem;font-weight:700"><%= @backlog_age[:avg_age_days] %>d</div></div>
+      <div class="panel"><small class="muted">Oldest Issue</small><div style="font-size:1.5rem;font-weight:700"><%= @backlog_age[:max_age_days] %>d</div></div>
+    </div>
+
+    <div class="panel stack">
+      <% if @backlog_age[:rows].empty? %>
+        <p class="muted">No unscheduled backlog issues.</p>
+      <% else %>
+        <% @backlog_age[:rows].each do |row| %>
+          <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+            <span>#<%= row[:issue].id %> <%= row[:issue].title %></span>
+            <span class="badge"><%= row[:age_days] %> days</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

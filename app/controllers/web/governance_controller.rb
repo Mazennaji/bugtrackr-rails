@@ -1196,4 +1196,69 @@ class Web::GovernanceController < Web::BaseController
               filename: "#{current_project.name.parameterize.presence || 'project'}-quick-digest.md",
               type: "text/markdown; charset=utf-8"
   end
+
+  def backlog_age
+    return unless current_project
+
+    @backlog_age = BacklogAgeAnalyzer.new(project: current_project).call
+  end
+
+  def sprint_churn
+    return unless current_project
+
+    @churn = SprintScopeChurnTracker.new(project: current_project).call
+  end
+
+  def checklist_completion
+    return unless current_project
+
+    @checklist = ChecklistCompletionAuditor.new(project: current_project).call
+  end
+
+  def top_commenters
+    return unless current_project
+
+    @commenters = TopCommentersAnalyzer.new(project: current_project).call
+  end
+
+  def unlinked_blockers
+    return unless current_project
+
+    @unlinked = UnlinkedBlockerDetector.new(project: current_project).call
+  end
+
+  def zero_worklog
+    return unless current_project
+
+    @zero_worklog = ZeroWorklogScanner.new(project: current_project).call
+  end
+
+  def critical_escalation
+    return unless current_project
+
+    @escalation = CriticalEscalationQueue.new(project: current_project).call
+  end
+
+  def promote_critical_escalation
+    return redirect_to web_critical_escalation_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    CriticalEscalationQueue.new(project: current_project).promote!(issue, actor: current_user)
+    redirect_to web_critical_escalation_path, notice: "Promoted ##{issue.id} to critical priority."
+  end
+
+  def retro_export
+    return unless current_project
+
+    @retro = SprintRetroExporter.new(project: current_project).call
+  end
+
+  def download_retro_export
+    return redirect_to web_retro_export_path, alert: "Select a project first." unless current_project
+
+    pack = SprintRetroExporter.new(project: current_project).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-sprint-retro.md",
+              type: "text/markdown; charset=utf-8"
+  end
 end

@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Scope Churn</h2>
+    <% if current_project && @churn %>
+      <span class="status-pill online"><%= @churn[:churn_count] %> Events</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to track sprint churn.</p></div>
+  <% elsif @churn[:active_sprint].nil? %>
+    <div class="panel"><p class="muted">No active sprint found.</p></div>
+  <% elsif @churn[:events].empty? %>
+    <div class="panel"><p class="muted">No scope churn events in <%= @churn[:active_sprint].name %> over the last <%= @churn[:days_window] %> days.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <% @churn[:events].each do |ev| %>
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <span>#<%= ev.issue_id %> <%= ev.issue&.title %></span>
+          <span class="badge"><%= ev.action %> by <%= ev.user&.name || "System" %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

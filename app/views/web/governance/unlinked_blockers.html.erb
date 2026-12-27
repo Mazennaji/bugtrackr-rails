@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Unlinked Blocker Guard</h2>
+    <% if current_project && @unlinked %>
+      <span class="status-pill <%= @unlinked[:count].positive? ? 'warning' : 'online' %>"><%= @unlinked[:count] %> Suspects</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to scan for unlinked blockers.</p></div>
+  <% elsif @unlinked[:suspects].empty? %>
+    <div class="panel"><p class="muted">No unlinked blocker keywords found in open issues.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <% @unlinked[:suspects].each do |issue| %>
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <span>#<%= issue.id %> <%= issue.title %></span>
+          <span class="badge"><%= issue.priority %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

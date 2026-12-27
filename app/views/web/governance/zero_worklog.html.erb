@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Zero-Worklog Active Issues</h2>
+    <% if current_project && @zero_worklog %>
+      <span class="status-pill online"><%= @zero_worklog[:count] %> / <%= @zero_worklog[:total_assigned_open] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect worklogs.</p></div>
+  <% elsif @zero_worklog[:issues].empty? %>
+    <div class="panel"><p class="muted">All assigned open issues have at least one logged worklog.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <% @zero_worklog[:issues].each do |issue| %>
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <span>#<%= issue.id %> <%= issue.title %></span>
+          <span class="badge"><%= issue.assignee&.name %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

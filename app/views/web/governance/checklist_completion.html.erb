@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Checklist Completion Rate</h2>
+    <% if current_project && @checklist %>
+      <span class="status-pill online"><%= @checklist[:completion_pct] %>% Complete</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit checklists.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Total Subtasks</small><div style="font-size:1.5rem;font-weight:700"><%= @checklist[:total_subtasks] %></div></div>
+      <div class="panel"><small class="muted">Completed</small><div style="font-size:1.5rem;font-weight:700"><%= @checklist[:completed_subtasks] %></div></div>
+      <div class="panel"><small class="muted">Completion Rate</small><div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @checklist[:completion_pct] %>%</div></div>
+    </div>
+
+    <div class="panel stack">
+      <h3>In-Progress Checklists</h3>
+      <% if @checklist[:partial_issues].empty? %>
+        <p class="muted">No open issues with partial checklist progress.</p>
+      <% else %>
+        <% @checklist[:partial_issues].each do |row| %>
+          <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+            <span>#<%= row[:issue].id %> <%= row[:issue].title %></span>
+            <span class="badge"><%= row[:done] %> / <%= row[:total] %> (<%= row[:pct] %>%)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

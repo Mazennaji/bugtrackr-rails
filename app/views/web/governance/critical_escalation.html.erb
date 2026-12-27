@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Critical Escalation Queue</h2>
+    <% if current_project && @escalation %>
+      <span class="status-pill <%= @escalation[:count].positive? ? 'warning' : 'online' %>"><%= @escalation[:count] %> Overdue High</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to review overdue high-priority issues.</p></div>
+  <% elsif @escalation[:candidates].empty? %>
+    <div class="panel"><p class="muted">No overdue high-priority issues pending escalation.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <% @escalation[:candidates].each do |issue| %>
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <strong>#<%= issue.id %> <%= issue.title %></strong>
+            <small class="muted">Due <%= issue.due_date&.to_date %></small>
+          </div>
+          <%= button_to "Promote to Critical", web_promote_critical_escalation_path(issue), method: :post, class: "btn btn-primary btn-sm" %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
