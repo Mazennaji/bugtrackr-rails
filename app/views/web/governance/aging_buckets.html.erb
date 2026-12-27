@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Issue Aging Buckets</h2>
+    <% if current_project && @aging %>
+      <span class="status-pill online"><%= @aging[:total_open] %> open</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect issue aging.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Open Issue Age Distribution</h3>
+      <% @aging[:buckets].each do |band, count| %>
+        <div class="row-item">
+          <strong><%= band %></strong>
+          <span class="col-count"><%= count %> issue(s)</span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Priority Capacity Heatmap</h2>
+    <% if current_project && @heatmap %>
+      <span class="status-pill online"><%= @heatmap[:member_count] %> member(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect priority capacity.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Open Issues by Priority per Team Member</h3>
+      <% @heatmap[:rows].each do |row| %>
+        <div class="row-item" style="flex-wrap:wrap;gap:12px">
+          <strong><%= row[:user].name %></strong>
+          <small class="muted">
+            Total: <%= row[:total] %> &middot;
+            Critical: <%= row[:critical] %> &middot;
+            High: <%= row[:high] %> &middot;
+            Medium: <%= row[:medium] %> &middot;
+            Low: <%= row[:low] %>
+          </small>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

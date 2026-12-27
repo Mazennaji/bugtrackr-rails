@@ -382,7 +382,13 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Contributor Matrix", desc: "Unified view of team roles, open issues, comments, and logged hours", path: web_contributor_matrix_path },
       { group: "Exports, Files & Config", title: "Bulk Issue Sweep & Archive", desc: "Batch-archive stale low-priority issues directly to Done", path: web_bulk_archive_path },
       { group: "Exports, Files & Config", title: "Webhook Health Check", desc: "Audit project webhooks for HTTPS, active status, and signing secrets", path: web_webhook_health_path },
-      { group: "Exports, Files & Config", title: "Executive Summary Card", desc: "One-page project health brief with downloadable Markdown export", path: web_exec_summary_path }
+      { group: "Exports, Files & Config", title: "Executive Summary Card", desc: "One-page project health brief with downloadable Markdown export", path: web_exec_summary_path },
+      { group: "Exports, Files & Config", title: "Sprint Goal Summary", desc: "Inspect active and planned sprint progress and unassigned work", path: web_sprint_summary_path },
+      { group: "Exports, Files & Config", title: "Quick Issue Duplicator", desc: "Clone an existing issue with its labels and subtasks in one click", path: web_quick_clone_path },
+      { group: "Exports, Files & Config", title: "Priority Capacity Heatmap", desc: "View per-member workload broken down by critical, high, medium, and low", path: web_capacity_heatmap_path },
+      { group: "Exports, Files & Config", title: "Saved Filter Audit", desc: "Inspect shared vs private saved views across the project", path: web_filter_audit_path },
+      { group: "Exports, Files & Config", title: "Team Access Matrix", desc: "Review team member roles and pending invitations", path: web_access_matrix_path },
+      { group: "Exports, Files & Config", title: "Issue Aging Buckets", desc: "Bucket open issues into age bands from 0-3d up to 30+ days", path: web_aging_buckets_path }
     ]
 
     filtered = if @query.present?

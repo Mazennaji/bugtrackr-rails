@@ -1,0 +1,40 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Saved Filter Audit</h2>
+    <% if current_project && @filters %>
+      <span class="status-pill online"><%= @filters[:total_filters] %> filter(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_saved_views_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Saved Views</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit saved filters.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Total Filters</small><div style="font-size:1.5rem;font-weight:700"><%= @filters[:total_filters] %></div></div>
+      <div class="panel"><small class="muted">Shared</small><div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @filters[:shared_count] %></div></div>
+      <div class="panel"><small class="muted">Private</small><div style="font-size:1.5rem;font-weight:700"><%= @filters[:private_count] %></div></div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Configured Filters</h3>
+      <% if @filters[:filters].empty? %>
+        <p class="muted">No saved filters configured yet.</p>
+      <% else %>
+        <% @filters[:filters].each do |f| %>
+          <div class="row-item">
+            <div>
+              <strong><%= f.name %></strong> <small class="muted">by <%= f.user&.name %></small>
+            </div>
+            <span class="col-count"><%= f.shared? ? "Shared" : "Private" %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
