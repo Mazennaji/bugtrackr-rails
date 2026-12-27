@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Label Color Palette</h2>
+    <% if current_project && @palette %>
+      <span class="status-pill online"><%= @palette[:total_labels] %> label(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view the label palette.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Project Labels by Color</h3>
+      <% if @palette[:rows].empty? %>
+        <p class="muted">No labels defined yet.</p>
+      <% else %>
+        <% @palette[:rows].each do |row| %>
+          <div class="row-item">
+            <span style="display:inline-flex;align-items:center;gap:8px">
+              <span style="width:14px;height:14px;border-radius:999px;background:<%= row[:color] %>"></span>
+              <strong><%= row[:label].name %></strong>
+              <small class="muted"><%= row[:color] %></small>
+            </span>
+            <span class="col-count"><%= row[:issue_count] %> issue(s)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

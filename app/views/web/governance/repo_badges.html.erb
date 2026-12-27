@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Workspace Milestones &amp; Badges</h2>
+    <% if current_project && @badges %>
+      <span class="status-pill online"><%= @badges[:achieved_count] %>/<%= @badges[:total_count] %> earned</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect milestone badges.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Project Achievement Badges</h3>
+      <% @badges[:milestones].each do |m| %>
+        <div class="row-item" style="border-left:4px solid <%= m[:achieved] ? '#22c55e' : '#94a3b8' %>">
+          <div>
+            <strong><%= m[:achieved] ? "[EARNED]" : "[LOCKED]" %> <%= m[:name] %></strong>
+            <div><small class="muted"><%= m[:detail] %></small></div>
+          </div>
+          <span class="col-count"><%= m[:achieved] ? "Unlocked" : "In Progress" %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

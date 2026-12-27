@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Workload Fairness Gauge</h2>
+    <% if current_project && @gauge %>
+      <span class="status-pill online"><%= @gauge[:fairness_pct] %>% balanced</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to check workload fairness.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Min Member Load</small><div style="font-size:1.5rem;font-weight:700"><%= @gauge[:min_load] %></div></div>
+      <div class="panel"><small class="muted">Max Member Load</small><div style="font-size:1.5rem;font-weight:700"><%= @gauge[:max_load] %></div></div>
+      <div class="panel"><small class="muted">Fairness Ratio</small><div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @gauge[:fairness_pct] %>%</div></div>
+    </div>
+  <% end %>
+</section>

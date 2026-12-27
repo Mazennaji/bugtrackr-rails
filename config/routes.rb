@@ -310,6 +310,16 @@ Rails.application.routes.draw do
     get "bulk_due_date", to: "governance#bulk_due_date"
     post "bulk_due_date/apply", to: "governance#apply_bulk_due_date", as: :apply_bulk_due_date
     get "completion_eta", to: "governance#completion_eta"
+    get "repo_badges", to: "governance#repo_badges"
+    get "moving_avg", to: "governance#moving_avg"
+    get "blocker_export", to: "governance#blocker_export"
+    get "blocker_export/download", to: "governance#download_blocker_export", as: :download_blocker_export
+    get "high_alerts", to: "governance#high_alerts"
+    get "label_palette", to: "governance#label_palette"
+    get "word_count_audit", to: "governance#word_count_audit"
+    get "fairness_gauge", to: "governance#fairness_gauge"
+    get "bulk_downgrade", to: "governance#bulk_downgrade"
+    post "bulk_downgrade/apply", to: "governance#apply_bulk_downgrade", as: :apply_bulk_downgrade
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

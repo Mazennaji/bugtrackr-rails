@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Velocity Moving Average</h2>
+    <% if current_project && @ma %>
+      <span class="status-pill online">MA3: <%= @ma[:ma3] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view velocity moving averages.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Completed Sprints</small><div style="font-size:1.5rem;font-weight:700"><%= @ma[:sprint_count] %></div></div>
+      <div class="panel"><small class="muted">3-Sprint Moving Avg</small><div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @ma[:ma3] %></div></div>
+      <div class="panel"><small class="muted">5-Sprint Moving Avg</small><div style="font-size:1.5rem;font-weight:700"><%= @ma[:ma5] %></div></div>
+    </div>
+  <% end %>
+</section>
