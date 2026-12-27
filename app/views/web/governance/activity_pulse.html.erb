@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Activity Pulse Summary</h2>
+    <% if current_project && @pulse %>
+      <span class="status-pill online"><%= @pulse[:total_events] %> events (<%= @days %>d)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect activity pulse.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Events by Action Type</h3>
+      <% if @pulse[:by_action].empty? %>
+        <p class="muted">No activity recorded in the last <%= @days %> days.</p>
+      <% else %>
+        <% @pulse[:by_action].each do |action, count| %>
+          <div class="row-item">
+            <strong><%= action.capitalize %></strong>
+            <span class="col-count"><%= count %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

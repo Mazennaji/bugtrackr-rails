@@ -1,0 +1,39 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Overdue Escalation Digest</h2>
+    <% if current_project && @digest %>
+      <span class="status-pill <%= @digest[:overdue_count].zero? ? 'online' : 'offline' %>">
+        <%= @digest[:overdue_count] %> overdue
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:8px">
+    <% if current_project %>
+      <a href="<%= web_download_overdue_digest_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download .md</a>
+    <% end %>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view overdue issues.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Overdue Open Issues</h3>
+      <% if @digest[:entries].empty? %>
+        <p class="muted">No overdue issues in this project.</p>
+      <% else %>
+        <% @digest[:entries].each do |e| %>
+          <div class="row-item" style="border-left:4px solid #ef4444;flex-wrap:wrap;gap:12px">
+            <div>
+              <strong>#<%= e[:issue].id %> <%= e[:issue].title %></strong>
+              <div><small class="muted"><%= e[:days_late] %> days late (<%= e[:bucket] %>)</small></div>
+            </div>
+            <a href="<%= web_issue_path(e[:issue]) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

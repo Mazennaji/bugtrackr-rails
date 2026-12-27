@@ -442,4 +442,75 @@ class Web::GovernanceController < Web::BaseController
 
     @band = VelocityBandCalculator.new(project: current_project).call
   end
+
+  def priority_skew
+    return unless current_project
+
+    @skew = PrioritySkewAnalyzer.new(project: current_project).call
+  end
+
+  def commitment_ratio
+    return unless current_project
+
+    @commitment = CommitmentRatioCalculator.new(project: current_project).call
+  end
+
+  def silo_detector
+    return unless current_project
+
+    @silos = KnowledgeSiloDetector.new(project: current_project).call
+  end
+
+  def overdue_digest
+    return unless current_project
+
+    @digest = OverdueDigestBuilder.new(project: current_project).call
+  end
+
+  def download_overdue_digest
+    return redirect_to web_overdue_digest_path, alert: "Select a project first." unless current_project
+
+    pack = OverdueDigestBuilder.new(project: current_project).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-overdue-digest.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def bulk_priority
+    return unless current_project
+
+    @bulk = BulkPriorityUpdater.new(project: current_project).call
+  end
+
+  def apply_bulk_priority
+    return redirect_to web_bulk_priority_path, alert: "Select a project first." unless current_project
+
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).reject(&:zero?)
+    priority = params[:priority].to_s
+    if issue_ids.empty? || !Issue::PRIORITIES.include?(priority)
+      return redirect_to web_bulk_priority_path, alert: "Select at least one issue and a valid priority."
+    end
+
+    count = BulkPriorityUpdater.new(project: current_project).apply!(issue_ids: issue_ids, priority: priority, actor: current_user)
+    redirect_to web_bulk_priority_path, notice: "Updated priority to #{priority} on #{count} issue(s)."
+  end
+
+  def activity_pulse
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 90) : 30
+    @pulse = ActivityPulseSummarizer.new(project: current_project, days_window: @days).call
+  end
+
+  def watcher_audit
+    return unless current_project
+
+    @watchers = WatcherEngagementAuditor.new(project: current_project).call
+  end
+
+  def weekend_risk
+    return unless current_project
+
+    @timing = ReleaseTimingAdvisor.new(project: current_project).call
+  end
 end

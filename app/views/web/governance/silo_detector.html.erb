@@ -1,0 +1,36 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Knowledge Silo Detector</h2>
+    <% if current_project && @silos %>
+      <span class="status-pill <%= @silos[:silo_count].zero? ? 'online' : 'offline' %>">
+        <%= @silos[:silo_count] %> silo(s)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to detect knowledge silos.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Labels Concentrated (&ge;75%) on a Single Owner</h3>
+      <% if @silos[:silos].empty? %>
+        <p class="muted">No single-owner label silos detected.</p>
+      <% else %>
+        <% @silos[:silos].each do |silo| %>
+          <div class="row-item" style="border-left:4px solid #f59e0b">
+            <div>
+              <strong><%= silo[:label].name %></strong>
+              <div><small class="muted">Primary owner: <%= silo[:top_user].name %> (<%= silo[:top_count] %>/<%= silo[:total_assigned] %> issues)</small></div>
+            </div>
+            <span class="col-count"><%= silo[:share_pct] %>%</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

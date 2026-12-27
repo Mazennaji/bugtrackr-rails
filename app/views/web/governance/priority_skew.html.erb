@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Priority Skew Audit</h2>
+    <% if current_project && @skew %>
+      <span class="status-pill <%= @skew[:priority_inflation] ? 'offline' : 'online' %>">
+        <%= @skew[:urgent_pct] %>% high/critical
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit priority skew.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Open Issues by Priority (<%= @skew[:total_open] %> total)</h3>
+      <% @skew[:counts].each do |prio, count| %>
+        <div class="row-item">
+          <strong><%= prio.capitalize %></strong>
+          <span class="col-count"><%= count %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
