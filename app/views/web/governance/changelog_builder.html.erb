@@ -1,0 +1,40 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Changelog Builder</h2>
+    <% if current_project && @changelog %>
+      <span class="status-pill online"><%= @changelog[:total_completed] %> completed</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:8px">
+    <% if current_project %>
+      <a href="<%= web_download_changelog_builder_path(sprint_id: @sprint&.id, days: @days) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download .md</a>
+    <% end %>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to generate a changelog.</p></div>
+  <% else %>
+    <div class="panel">
+      <%= form_with url: web_changelog_builder_path, method: :get, local: true, style: "display:flex;align-items:center;gap:12px;flex-wrap:wrap" do %>
+        <label for="sprint_id"><strong>Sprint</strong></label>
+        <select id="sprint_id" name="sprint_id" class="input">
+          <option value="">Date Window (Last <%= @days %> days)</option>
+          <% @sprints.each do |sp| %>
+            <option value="<%= sp.id %>" <%= 'selected' if @sprint&.id == sp.id %>><%= sp.name %> (<%= sp.status %>)</option>
+          <% end %>
+        </select>
+        <label for="days"><strong>Days</strong></label>
+        <input type="number" id="days" name="days" value="<%= @days %>" min="1" max="365" class="input" style="width:90px">
+        <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Markdown Preview</h3>
+      <pre style="white-space:pre-wrap;background:rgba(15,23,42,0.45);padding:16px;border-radius:8px;overflow:auto"><%= @changelog[:markdown] %></pre>
+    </div>
+  <% end %>
+</section>

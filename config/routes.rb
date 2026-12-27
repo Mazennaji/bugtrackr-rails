@@ -201,6 +201,19 @@ Rails.application.routes.draw do
     get "recurring", to: "governance#recurring"
     post "recurring/spawn", to: "governance#spawn_recurring", as: :spawn_recurring
     get "onboarding", to: "governance#onboarding"
+    get "sla_monitor", to: "governance#sla_monitor"
+    post "sla_monitor/:id/escalate", to: "governance#escalate_sla", as: :escalate_sla
+    get "capacity", to: "governance#capacity"
+    get "changelog_builder", to: "governance#changelog_builder"
+    get "changelog_builder/download", to: "governance#download_changelog_builder", as: :download_changelog_builder
+    get "retro_actions", to: "governance#retro_actions"
+    post "retro_actions/promote", to: "governance#promote_retro_action", as: :promote_retro_action
+    get "blocker_audit", to: "governance#blocker_audit"
+    get "scope_creep", to: "governance#scope_creep"
+    get "label_audit", to: "governance#label_audit"
+    get "escalation_radar", to: "governance#escalation_radar"
+    post "escalation_radar/:id/bump", to: "governance#bump_escalation_radar", as: :bump_escalation_radar
+    get "grooming", to: "governance#grooming"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

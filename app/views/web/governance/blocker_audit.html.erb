@@ -1,0 +1,51 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Blocker Impact Audit</h2>
+    <% if current_project && @audit %>
+      <span class="status-pill <%= @audit[:cycles].empty? ? 'online' : 'offline' %>">
+        <%= @audit[:blocked_count] %> blocked
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit dependency blockers.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Open Issues</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @audit[:total_open] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Blocked Issues</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @audit[:blocked_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Dependency Cycles</small>
+        <div style="font-size:1.5rem;font-weight:700;color:<%= @audit[:cycles].empty? ? '#22c55e' : '#ef4444' %>"><%= @audit[:cycles].size %></div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Top Super-Blockers</h3>
+      <% if @audit[:super_blockers].empty? %>
+        <p class="muted">No active blocking bottlenecks detected.</p>
+      <% else %>
+        <% @audit[:super_blockers].each do |entry| %>
+          <div class="row-item" style="border-left:4px solid #ef4444;flex-wrap:wrap;gap:12px">
+            <div>
+              <strong>#<%= entry[:issue].id %> <%= entry[:issue].title %></strong>
+              <small class="muted">Blocks <%= entry[:downstream_count] %> open issue(s)</small>
+            </div>
+            <a href="<%= web_issue_path(entry[:issue]) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

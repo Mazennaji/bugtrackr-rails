@@ -1,0 +1,50 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Label Taxonomy Audit</h2>
+    <% if current_project && @taxonomy %>
+      <span class="status-pill online"><%= @taxonomy[:total_labels] %> labels</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_labels_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Manage Labels</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit labels.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Unused Labels</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @taxonomy[:unused_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Near-Duplicate Groups</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#ef4444"><%= @taxonomy[:duplicate_groups_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Unlabeled High/Critical</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @taxonomy[:unlabeled_high_count] %></div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Label Usage Distribution</h3>
+      <% if @taxonomy[:label_stats].empty? %>
+        <p class="muted">No labels defined yet.</p>
+      <% else %>
+        <% @taxonomy[:label_stats].each do |stat| %>
+          <div class="row-item">
+            <span style="display:inline-flex;align-items:center;gap:8px">
+              <span style="width:12px;height:12px;border-radius:999px;background:<%= stat[:label].color %>"></span>
+              <strong><%= stat[:label].name %></strong>
+            </span>
+            <span class="col-count"><%= stat[:issue_count] %> issue(s)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

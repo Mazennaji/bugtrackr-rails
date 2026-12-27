@@ -335,7 +335,16 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Email & Notification Studio", desc: "Live-preview HTML and plain-text email templates and test SMTP delivery", path: web_emails_path },
       { group: "Exports, Files & Config", title: "Labels, Templates & Webhooks", desc: "Configure color labels, issue templates, and signed webhooks", path: web_settings_path },
       { group: "Exports, Files & Config", title: "Workspace Cleanup Assistant", desc: "Safely declutter unused labels, empty closed sprints, and expired invites", path: web_cleanup_path },
-      { group: "Exports, Files & Config", title: "Team Onboarding Checklist", desc: "8-point workspace setup readiness tracker with quick-jump actions", path: web_onboarding_path }
+      { group: "Exports, Files & Config", title: "Team Onboarding Checklist", desc: "8-point workspace setup readiness tracker with quick-jump actions", path: web_onboarding_path },
+      { group: "Exports, Files & Config", title: "SLA & Escalation Monitor", desc: "Track priority SLA targets, spot breached issues, and escalate in one click", path: web_sla_monitor_path },
+      { group: "Exports, Files & Config", title: "Capacity & Velocity Planner", desc: "Inspect per-member WIP load, overload warnings, and historical sprint velocity", path: web_capacity_path },
+      { group: "Exports, Files & Config", title: "Changelog Builder", desc: "Generate categorized Markdown changelogs by sprint or date window", path: web_changelog_builder_path },
+      { group: "Exports, Files & Config", title: "Retrospective Action Tracker", desc: "Extract TODO/ACTION items from comments and promote them into tracked issues", path: web_retro_actions_path },
+      { group: "Exports, Files & Config", title: "Blocker Impact Audit", desc: "Rank super-blocker issues by downstream impact and detect dependency cycles", path: web_blocker_audit_path },
+      { group: "Exports, Files & Config", title: "Scope Creep Tracker", desc: "Measure mid-sprint additions and unplanned work against initial sprint baseline", path: web_scope_creep_path },
+      { group: "Exports, Files & Config", title: "Label Taxonomy Audit", desc: "Find unused labels, near-duplicate names, and unlabeled high-priority issues", path: web_label_audit_path },
+      { group: "Exports, Files & Config", title: "Escalation Radar", desc: "Scan recent comments for urgency signals and bump priority in one click", path: web_escalation_radar_path },
+      { group: "Exports, Files & Config", title: "Backlog Grooming Inspector", desc: "Audit unscheduled backlog issues for missing specs, priority, assignee, or labels", path: web_grooming_path }
     ]
 
     filtered = if @query.present?

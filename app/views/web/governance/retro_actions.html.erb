@@ -1,0 +1,46 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Retrospective Action Tracker</h2>
+    <% if current_project && @retro %>
+      <span class="status-pill online"><%= @retro[:total_items] %> action items</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to extract retrospective action items.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Extracted TODO / ACTION Items (Last <%= @days %> Days)</h3>
+      <% if @retro[:items].empty? %>
+        <p class="muted">No TODO:, ACTION:, or unchecked [ ] items found in recent comments.</p>
+      <% else %>
+        <% @retro[:items].each do |item| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <div>
+              <strong><%= item[:text] %></strong>
+              <div>
+                <small class="muted">
+                  From <a href="<%= web_issue_path(item[:issue]) %>">#<%= item[:issue].id %> <%= item[:issue].title %></a>
+                  &middot; By <%= item[:author].name %>
+                </small>
+              </div>
+            </div>
+            <% if @columns.any? %>
+              <%= form_with url: web_promote_retro_action_path, method: :post, local: true, style: "display:flex;gap:8px;align-items:center" do %>
+                <input type="hidden" name="title" value="<%= item[:text] %>">
+                <input type="hidden" name="source_issue_id" value="<%= item[:issue].id %>">
+                <input type="hidden" name="column_id" value="<%= @columns.first.id %>">
+                <button type="submit" class="btn btn-primary btn-sm">Promote to Issue</button>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
