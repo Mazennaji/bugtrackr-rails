@@ -4,6 +4,7 @@
     <span class="prio prio-<%= @sprint.status == 'active' ? 'high' : 'low' %>"><%= @sprint.status %></span>
   </div>
   <div class="topbar-actions">
+    <a href="<%= web_export_sprint_md_path(@sprint) %>" class="btn btn-secondary btn-sm">Export .md</a>
     <a href="<%= web_sprints_path %>" class="btn btn-secondary btn-sm">← All Sprints</a>
     <% if @sprint.status == "planned" %>
       <%= form_with url: web_start_sprint_path(@sprint), method: :patch, local: true do %>
@@ -30,6 +31,16 @@
     <div class="progress-track">
       <div class="progress-fill" style="width:<%= pct %>%"></div>
     </div>
+    <details style="margin-top:10px">
+      <summary class="muted" style="cursor:pointer;font-size:0.82rem">Edit Sprint Name, Goal &amp; Dates</summary>
+      <%= form_with url: web_update_sprint_detail_path(@sprint), method: :patch, local: true, class: "inline-form", style: "margin-top:8px;flex-wrap:wrap" do %>
+        <input type="text" name="name" value="<%= @sprint.name %>" required />
+        <input type="text" name="goal" value="<%= @sprint.goal %>" placeholder="Sprint goal..." />
+        <input type="date" name="starts_at" value="<%= @sprint.starts_at&.to_date %>" />
+        <input type="date" name="ends_at" value="<%= @sprint.ends_at&.to_date %>" />
+        <button type="submit" class="btn btn-primary btn-sm">Save Sprint</button>
+      <% end %>
+    </details>
   </div>
 
   <% if @backlog_issues.any? %>

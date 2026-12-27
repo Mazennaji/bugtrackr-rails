@@ -4,12 +4,26 @@
     <span class="status-pill online"><%= @watched.size %> watching</span>
   </div>
   <div class="topbar-actions">
+    <a href="<%= web_export_watchlist_md_path %>" class="btn btn-secondary btn-sm">Export .md</a>
     <a href="<%= web_bookmarks_path %>" class="btn btn-secondary btn-sm">Bookmarks</a>
     <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
   </div>
 </header>
 
 <section class="view-pane stack">
+  <div class="panel">
+    <%= form_with url: web_watchlist_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+      <input type="search" name="q" value="<%= @query %>" placeholder="Search watched issues..." />
+      <select name="priority" style="max-width:160px">
+        <option value="">All Priorities</option>
+        <% Issue::PRIORITIES.each do |prio| %>
+          <option value="<%= prio %>" <%= "selected" if @priority_filter == prio %>><%= prio.capitalize %></option>
+        <% end %>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <% end %>
+  </div>
+
   <div class="panel">
     <div class="stack">
       <% @watched.each do |w| %>

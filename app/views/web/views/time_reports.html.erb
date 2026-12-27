@@ -8,6 +8,7 @@
   <div class="topbar-actions">
     <% if current_project %>
       <a href="<%= web_export_timesheet_csv_path %>" class="btn btn-primary btn-sm">Export Timesheet CSV</a>
+      <a href="<%= web_export_timesheet_md_path %>" class="btn btn-secondary btn-sm">Export .md</a>
     <% end %>
     <a href="<%= root_path %>" class="btn btn-secondary btn-sm">Back to Board</a>
   </div>
@@ -15,6 +16,23 @@
 
 <section class="view-pane stack">
   <% if current_project %>
+    <div class="panel">
+      <%= form_with url: web_time_reports_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+        <select name="days" style="max-width:160px">
+          <option value="">All Time</option>
+          <option value="7" <%= "selected" if @days == "7" %>>Last 7 Days</option>
+          <option value="30" <%= "selected" if @days == "30" %>>Last 30 Days</option>
+        </select>
+        <select name="user_id" style="max-width:200px">
+          <option value="">All Members</option>
+          <% @team_users.each do |u| %>
+            <option value="<%= u.id %>" <%= "selected" if @user_filter == u.id.to_s %>><%= u.name %></option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <% end %>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-card">
         <small>Total Hours Logged</small>

@@ -125,4 +125,36 @@ RSpec.describe "Interactive Website Features", type: :request do
     post web_create_settings_column_path, params: { name: "QA Review" }
     expect(project.columns.where(name: "QA Review")).to exist
   end
+
+  it "supports sprint detail edit/export, time reports filter/export, triage assign/filter, and watchlist filter/export" do
+    sprint = project.sprints.create!(name: "S1", status: "active")
+    patch web_update_sprint_detail_path(sprint), params: { name: "S1 Updated", goal: "Ship fast" }
+    expect(sprint.reload.name).to eq("S1 Updated")
+
+    get web_export_sprint_md_path(sprint)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("S1 Updated")
+
+    issue.worklogs.create!(user: user, minutes: 45, note: "Debugging")
+    get web_time_reports_path(days: "7", user_id: user.id)
+    expect(response).to have_http_status(:ok)
+
+    get web_export_timesheet_md_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Time Report")
+
+    get web_triage_path(priority: "medium")
+    expect(response).to have_http_status(:ok)
+    patch web_claim_issue_path(issue), params: { assignee_id: user.id, priority: "high" }
+    expect(issue.reload.assignee_id).to eq(user.id)
+
+    issue.issue_watchers.create!(user: user)
+    get web_watchlist_path(q: "login")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Fix login redirect")
+
+    get web_export_watchlist_md_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Watched Issues")
+  end
 end

@@ -15,6 +15,13 @@
 
 <section class="view-pane stack">
   <% if current_project %>
+    <div class="pill-row" style="margin-top:0">
+      <a href="<%= web_triage_path %>" class="btn btn-sm <%= @priority_filter.blank? ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none">All</a>
+      <% Issue::PRIORITIES.each do |prio| %>
+        <a href="<%= web_triage_path(priority: prio) %>" class="btn btn-sm <%= @priority_filter == prio ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none"><%= prio.capitalize %></a>
+      <% end %>
+    </div>
+
     <div class="panel">
       <div class="stack">
         <% @unassigned_issues.each do |issue| %>
@@ -26,12 +33,19 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
               <%= form_with url: web_claim_issue_path(issue), method: :patch, local: true, style: "display:flex;gap:6px;align-items:center" do %>
+                <select name="assignee_id" style="padding:5px 8px;font-size:0.78rem">
+                  <option value="<%= current_user.id %>">Assign to Me</option>
+                  <% @team_users.each do |u| %>
+                    <% next if u.id == current_user.id %>
+                    <option value="<%= u.id %>"><%= u.name %></option>
+                  <% end %>
+                </select>
                 <select name="priority" style="padding:5px 8px;font-size:0.78rem">
                   <% Issue::PRIORITIES.each do |prio| %>
                     <option value="<%= prio %>" <%= "selected" if issue.priority == prio %>><%= prio.capitalize %></option>
                   <% end %>
                 </select>
-                <button type="submit" class="btn btn-primary btn-sm">Assign to Me</button>
+                <button type="submit" class="btn btn-primary btn-sm">Assign</button>
               <% end %>
             </div>
           </div>
