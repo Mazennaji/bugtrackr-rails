@@ -271,6 +271,14 @@ Rails.application.routes.draw do
     get "filter_audit", to: "governance#filter_audit"
     get "access_matrix", to: "governance#access_matrix"
     get "aging_buckets", to: "governance#aging_buckets"
+    get "column_bottleneck", to: "governance#column_bottleneck"
+    get "issue_churn", to: "governance#issue_churn"
+    get "mention_tracker", to: "governance#mention_tracker"
+    get "scope_stability", to: "governance#scope_stability"
+    get "readiness_export", to: "governance#readiness_export"
+    get "readiness_export/download", to: "governance#download_readiness_export", as: :download_readiness_export
+    get "bulk_label", to: "governance#bulk_label"
+    post "bulk_label/apply", to: "governance#apply_bulk_label", as: :apply_bulk_label
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

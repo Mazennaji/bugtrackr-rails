@@ -1,177 +1,203 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" width="1600" height="1120" font-family="Inter, Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1160" width="1600" height="1160" font-family="Inter, Segoe UI, Arial, sans-serif">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
     </marker>
-    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
     </marker>
-    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
     </marker>
   </defs>
 
-  <rect width="1600" height="1120" fill="#ffffff"/>
+  <rect width="1600" height="1160" fill="#ffffff"/>
 
-  <!-- Header -->
-  <text x="800" y="42" text-anchor="middle" fill="#0f172a" font-size="25" font-weight="700">BugTrackr System Design &amp; Multi-Tier Architecture</text>
-  <text x="800" y="66" text-anchor="middle" fill="#475569" font-size="13">Presentation Tier &#8594; Edge &amp; Auth Middleware &#8594; Web/API Routing &#8594; 92 Domain Services &#8594; Async Workers &#8594; Relational DB &amp; Blob Storage</text>
+  <!-- Top Header Banner -->
+  <rect x="40" y="20" width="1520" height="68" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="800" y="48" text-anchor="middle" fill="#0f172a" font-size="24" font-weight="800">BugTrackr System Design &amp; Multi-Tier Architecture</text>
+  <text x="800" y="72" text-anchor="middle" fill="#475569" font-size="13" font-weight="500">Presentation UI &#8594; Edge Security &amp; Auth &#8594; Web &amp; API v1 Routing &#8594; 98 Domain Services &#8594; Async Event Bus &#8594; PostgreSQL (23 Tables) &amp; Blob Storage</text>
 
   <!-- TIER 1: CLIENT & PRESENTATION -->
-  <rect x="40" y="90" width="1520" height="120" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="60" y="114" fill="#0369a1" font-size="13" font-weight="700">1. CLIENT &amp; PRESENTATION TIER</text>
+  <rect x="40" y="108" width="1520" height="128" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="40" y="108" width="6" height="128" rx="3" fill="#0284c7"/>
+  <circle cx="72" cy="130" r="12" fill="#0284c7"/>
+  <text x="72" y="134" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">1</text>
+  <text x="94" y="135" fill="#0369a1" font-size="13" font-weight="800">CLIENT &amp; PRESENTATION TIER</text>
 
-  <rect x="60" y="128" width="340" height="66" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
-  <text x="230" y="153" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Web Workspace UI</text>
-  <text x="230" y="174" text-anchor="middle" fill="#475569" font-size="11">Kanban Drag-and-Drop, List, Calendar, Command Hub</text>
+  <rect x="64" y="150" width="345" height="72" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.8"/>
+  <rect x="64" y="150" width="345" height="4" rx="2" fill="#0284c7"/>
+  <text x="236" y="176" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Web Workspace UI</text>
+  <text x="236" y="198" text-anchor="middle" fill="#475569" font-size="11.5">Kanban Drag-and-Drop, List, Calendar, Command Hub</text>
 
-  <rect x="430" y="128" width="340" height="66" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
-  <text x="600" y="153" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Governance &amp; Analytics Views</text>
-  <text x="600" y="174" text-anchor="middle" fill="#475569" font-size="11">SLA Monitor, Capacity Planner, Changelog, Release Gate</text>
+  <rect x="434" y="150" width="345" height="72" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.8"/>
+  <rect x="434" y="150" width="345" height="4" rx="2" fill="#0284c7"/>
+  <text x="606" y="176" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Governance &amp; Intelligence Views</text>
+  <text x="606" y="198" text-anchor="middle" fill="#475569" font-size="11.5">SLA Monitor, Capacity, Scorecard, Bottlenecks</text>
 
-  <rect x="800" y="128" width="350" height="66" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="975" y="153" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">REST API Consumers &amp; CLI</text>
-  <text x="975" y="174" text-anchor="middle" fill="#475569" font-size="11">JSON API v1 Clients, cURL Console, External Integrations</text>
+  <rect x="804" y="150" width="355" height="72" rx="8" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.8"/>
+  <rect x="804" y="150" width="355" height="4" rx="2" fill="#7c3aed"/>
+  <text x="981" y="176" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">REST API v1 Consumers &amp; CLI</text>
+  <text x="981" y="198" text-anchor="middle" fill="#475569" font-size="11.5">OpenAPI/Swagger Clients, cURL Console, Scripts</text>
 
-  <rect x="1180" y="128" width="360" height="66" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
-  <text x="1360" y="153" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Syndication &amp; Webhook Receivers</text>
-  <text x="1360" y="174" text-anchor="middle" fill="#475569" font-size="11">Atom RFC-4287 Feeds, HMAC-Signed Event Subscribers</text>
+  <rect x="1184" y="150" width="352" height="72" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.8"/>
+  <rect x="1184" y="150" width="352" height="4" rx="2" fill="#16a34a"/>
+  <text x="1360" y="176" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Syndication &amp; Webhook Consumers</text>
+  <text x="1360" y="198" text-anchor="middle" fill="#475569" font-size="11.5">Atom RFC-4287 Feeds, HMAC-Signed Event Hooks</text>
 
-  <!-- Arrows Tier 1 -> Tier 2 -->
-  <line x1="230" y1="210" x2="230" y2="245" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="600" y1="210" x2="600" y2="245" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="975" y1="210" x2="975" y2="245" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Orthogonal Arrows Tier 1 -> Tier 2 -->
+  <line x1="236" y1="236" x2="236" y2="268" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="606" y1="236" x2="606" y2="268" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="981" y1="236" x2="981" y2="268" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
 
   <!-- TIER 2: EDGE & SECURITY MIDDLEWARE -->
-  <rect x="40" y="250" width="1520" height="100" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="60" y="274" fill="#6d28d9" font-size="13" font-weight="700">2. EDGE, SECURITY &amp; AUTHENTICATION TIER</text>
+  <rect x="40" y="272" width="1520" height="106" rx="12" fill="#faf5ff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <rect x="40" y="272" width="6" height="106" rx="3" fill="#7c3aed"/>
+  <circle cx="72" cy="294" r="12" fill="#7c3aed"/>
+  <text x="72" y="298" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2</text>
+  <text x="94" y="299" fill="#6d28d9" font-size="13" font-weight="800">EDGE, SECURITY &amp; AUTHENTICATION TIER</text>
 
-  <rect x="60" y="286" width="280" height="50" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
-  <text x="200" y="310" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Rack::Attack Rate Limiter</text>
-  <text x="200" y="326" text-anchor="middle" fill="#475569" font-size="10">IP Throttling &amp; Brute-Force Protection</text>
+  <rect x="64" y="314" width="278" height="50" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="203" y="336" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Rack::Attack Rate Limiter</text>
+  <text x="203" y="353" text-anchor="middle" fill="#475569" font-size="10.5">IP Throttling &amp; Brute-Force Guard</text>
 
-  <rect x="365" y="286" width="280" height="50" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
-  <text x="505" y="310" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Session &amp; CSRF Guard</text>
-  <text x="505" y="326" text-anchor="middle" fill="#475569" font-size="10">Encrypted Cookie Store &amp; Authenticity Tokens</text>
+  <rect x="366" y="314" width="278" height="50" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="505" y="336" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Session &amp; CSRF Protection</text>
+  <text x="505" y="353" text-anchor="middle" fill="#475569" font-size="10.5">Encrypted Cookie Store &amp; CSRF Tokens</text>
 
-  <rect x="670" y="286" width="280" height="50" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
-  <text x="810" y="310" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">JWT Bearer Auth</text>
-  <text x="810" y="326" text-anchor="middle" fill="#475569" font-size="10">Stateless HS256 Tokens + Refresh Rotation</text>
+  <rect x="668" y="314" width="278" height="50" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="807" y="336" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">JWT Bearer Auth (HS256)</text>
+  <text x="807" y="353" text-anchor="middle" fill="#475569" font-size="10.5">Stateless Tokens + Refresh Rotation</text>
 
-  <rect x="975" y="286" width="275" height="50" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
-  <text x="1112" y="310" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">RBAC &amp; Tenant Scoping</text>
-  <text x="1112" y="326" text-anchor="middle" fill="#475569" font-size="10">Team Membership, Owner &amp; Admin Roles</text>
+  <rect x="970" y="314" width="278" height="50" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="1109" y="336" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">RBAC &amp; Tenant Scoping</text>
+  <text x="1109" y="353" text-anchor="middle" fill="#475569" font-size="10.5">Owner, Manager, Developer, Viewer</text>
 
-  <rect x="1275" y="286" width="265" height="50" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.4"/>
-  <text x="1407" y="310" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Healthcheck &amp; Telemetry</text>
-  <text x="1407" y="326" text-anchor="middle" fill="#475569" font-size="10">GET /up Readiness &amp; Structured Logs</text>
+  <rect x="1272" y="314" width="264" height="50" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="1404" y="336" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Healthcheck &amp; Telemetry</text>
+  <text x="1404" y="353" text-anchor="middle" fill="#475569" font-size="10.5">GET /up Readiness &amp; Logs</text>
 
-  <!-- Arrows Tier 2 -> Tier 3 -->
-  <line x1="505" y1="350" x2="505" y2="385" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="810" y1="350" x2="810" y2="385" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Orthogonal Arrows Tier 2 -> Tier 3 -->
+  <line x1="505" y1="378" x2="505" y2="410" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="807" y1="378" x2="807" y2="410" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
 
   <!-- TIER 3: APPLICATION & ROUTING TIER -->
-  <rect x="40" y="390" width="1520" height="125" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="60" y="414" fill="#0369a1" font-size="13" font-weight="700">3. APPLICATION &amp; ROUTING TIER (44 CONTROLLERS)</text>
+  <rect x="40" y="414" width="1520" height="128" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="40" y="414" width="6" height="128" rx="3" fill="#0284c7"/>
+  <circle cx="72" cy="436" r="12" fill="#0284c7"/>
+  <text x="72" y="440" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">3</text>
+  <text x="94" y="441" fill="#0369a1" font-size="13" font-weight="800">APPLICATION &amp; ROUTING TIER (44 CONTROLLERS)</text>
 
-  <rect x="60" y="428" width="350" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
-  <text x="235" y="454" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Web Core Controllers</text>
-  <text x="235" y="474" text-anchor="middle" fill="#475569" font-size="11">Boards, Issues, Views, Workspace, Docs, Sessions</text>
+  <rect x="64" y="456" width="345" height="72" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.6"/>
+  <text x="236" y="482" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Web Core Controllers</text>
+  <text x="236" y="504" text-anchor="middle" fill="#475569" font-size="11.5">Boards, Issues, Views, Workspace, Docs, Sessions</text>
 
-  <rect x="435" y="428" width="360" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
-  <text x="615" y="454" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Workflows &amp; Operations</text>
-  <text x="615" y="474" text-anchor="middle" fill="#475569" font-size="11">Command Hub, Insights, Intelligence, Batch Grid, Diff</text>
+  <rect x="434" y="456" width="360" height="72" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.6"/>
+  <text x="614" y="482" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Workflows &amp; Operations</text>
+  <text x="614" y="504" text-anchor="middle" fill="#475569" font-size="11.5">Command Hub, Insights, Intelligence, Batch Grid, Diff</text>
 
-  <rect x="820" y="428" width="350" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
-  <text x="995" y="454" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Governance Controller</text>
-  <text x="995" y="474" text-anchor="middle" fill="#475569" font-size="11">SLA Monitor, Capacity, Changelog, Recurring, Onboarding</text>
+  <rect x="819" y="456" width="350" height="72" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.6"/>
+  <text x="994" y="482" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Governance Controller</text>
+  <text x="994" y="504" text-anchor="middle" fill="#475569" font-size="11.5">SLA, Capacity, Bottlenecks, Churn, Readiness Exports</text>
 
-  <rect x="1195" y="428" width="345" height="72" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
-  <text x="1367" y="454" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">REST API v1 Namespace</text>
-  <text x="1367" y="474" text-anchor="middle" fill="#475569" font-size="11">Teams, Projects, Issues, Sprints, Webhooks, Admin</text>
+  <rect x="1194" y="456" width="342" height="72" rx="8" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.6"/>
+  <text x="1365" y="482" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">REST API v1 Namespace</text>
+  <text x="1365" y="504" text-anchor="middle" fill="#475569" font-size="11.5">Teams, Projects, Issues, Sprints, Webhooks, Admin</text>
 
-  <!-- Arrows Tier 3 -> Tier 4 -->
-  <line x1="235" y1="515" x2="235" y2="550" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="615" y1="515" x2="615" y2="550" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="995" y1="515" x2="995" y2="550" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="1367" y1="515" x2="1367" y2="550" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Orthogonal Arrows Tier 3 -> Tier 4 -->
+  <line x1="236" y1="542" x2="236" y2="574" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="614" y1="542" x2="614" y2="574" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="994" y1="542" x2="994" y2="574" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="1365" y1="542" x2="1365" y2="574" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
 
   <!-- TIER 4: DOMAIN SERVICES TIER -->
-  <rect x="40" y="555" width="1520" height="165" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="60" y="580" fill="#15803d" font-size="13" font-weight="700">4. DOMAIN SERVICES TIER (92 MODULAR SERVICE OBJECTS)</text>
+  <rect x="40" y="578" width="1520" height="170" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <rect x="40" y="578" width="6" height="170" rx="3" fill="#16a34a"/>
+  <circle cx="72" cy="600" r="12" fill="#16a34a"/>
+  <text x="72" y="604" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">4</text>
+  <text x="94" y="605" fill="#15803d" font-size="13" font-weight="800">DOMAIN SERVICES TIER (98 MODULAR SERVICE OBJECTS)</text>
 
-  <rect x="60" y="596" width="350" height="106" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="235" y="620" text-anchor="middle" fill="#15803d" font-size="13" font-weight="700">Analytics &amp; Forecasting</text>
-  <text x="235" y="642" text-anchor="middle" fill="#334155" font-size="11">BurndownCalculator, CumulativeFlowCalculator</text>
-  <text x="235" y="660" text-anchor="middle" fill="#334155" font-size="11">CycleTimeAnalyzer, DeliveryForecaster</text>
-  <text x="235" y="678" text-anchor="middle" fill="#334155" font-size="11">EngineeringPulseCalculator, TeamCapacityPlanner</text>
+  <rect x="64" y="622" width="345" height="110" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.6"/>
+  <text x="236" y="646" text-anchor="middle" fill="#15803d" font-size="13" font-weight="700">Analytics &amp; Forecasting</text>
+  <text x="236" y="668" text-anchor="middle" fill="#334155" font-size="11">BurndownCalculator, CumulativeFlowCalculator</text>
+  <text x="236" y="688" text-anchor="middle" fill="#334155" font-size="11">CycleTimeAnalyzer, DeliveryForecaster</text>
+  <text x="236" y="708" text-anchor="middle" fill="#334155" font-size="11">ScopeStabilityScorer, ColumnBottleneckDetector</text>
 
-  <rect x="435" y="596" width="360" height="106" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="615" y="620" text-anchor="middle" fill="#15803d" font-size="13" font-weight="700">Planning &amp; Automation</text>
-  <text x="615" y="642" text-anchor="middle" fill="#334155" font-size="11">SmartTriageEngine, SprintAutoComposer</text>
-  <text x="615" y="660" text-anchor="middle" fill="#334155" font-size="11">RecurringTemplateRunner, PlaybookLauncher</text>
-  <text x="615" y="678" text-anchor="middle" fill="#334155" font-size="11">WorkloadRebalancer, DailyFocusPlanner</text>
+  <rect x="434" y="622" width="360" height="110" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.6"/>
+  <text x="614" y="646" text-anchor="middle" fill="#15803d" font-size="13" font-weight="700">Planning &amp; Automation</text>
+  <text x="614" y="668" text-anchor="middle" fill="#334155" font-size="11">SmartTriageEngine, SprintAutoComposer</text>
+  <text x="614" y="688" text-anchor="middle" fill="#334155" font-size="11">RecurringTemplateRunner, QuickSprintSeeder</text>
+  <text x="614" y="708" text-anchor="middle" fill="#334155" font-size="11">BulkLabelAssigner, WorkloadRebalancer</text>
 
-  <rect x="820" y="596" width="350" height="106" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="995" y="620" text-anchor="middle" fill="#15803d" font-size="13" font-weight="700">Governance, SLA &amp; Release</text>
-  <text x="995" y="642" text-anchor="middle" fill="#334155" font-size="11">SlaEscalationAuditor, ReleaseGateAuditor</text>
-  <text x="995" y="660" text-anchor="middle" fill="#334155" font-size="11">OnboardingReadinessChecker, ChangelogGenerator</text>
-  <text x="995" y="678" text-anchor="middle" fill="#334155" font-size="11">WorkflowHygieneEngine, ProjectScorecardCalculator</text>
+  <rect x="819" y="622" width="350" height="110" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.6"/>
+  <text x="994" y="646" text-anchor="middle" fill="#15803d" font-size="13" font-weight="700">Governance, SLA &amp; Release</text>
+  <text x="994" y="668" text-anchor="middle" fill="#334155" font-size="11">SlaEscalationAuditor, ReleaseGateAuditor</text>
+  <text x="994" y="688" text-anchor="middle" fill="#334155" font-size="11">OnboardingReadinessChecker, IssueChurnAnalyzer</text>
+  <text x="994" y="708" text-anchor="middle" fill="#334155" font-size="11">MentionTrackerService, ProjectScorecardCalculator</text>
 
-  <rect x="1195" y="596" width="345" height="106" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="1367" y="620" text-anchor="middle" fill="#15803d" font-size="13" font-weight="700">Exports, Search &amp; Docs</text>
-  <text x="1367" y="642" text-anchor="middle" fill="#334155" font-size="11">IssueQueryParser, DependencyGraphRenderer</text>
-  <text x="1367" y="660" text-anchor="middle" fill="#334155" font-size="11">ProjectDossierExporter, StakeholderBriefBuilder</text>
-  <text x="1367" y="678" text-anchor="middle" fill="#334155" font-size="11">ProjectJsonBackupExporter, AtomFeedBuilder</text>
+  <rect x="1194" y="622" width="342" height="110" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.6"/>
+  <text x="1365" y="646" text-anchor="middle" fill="#15803d" font-size="13" font-weight="700">Exports, Search &amp; Docs</text>
+  <text x="1365" y="668" text-anchor="middle" fill="#334155" font-size="11">IssueQueryParser, DependencyGraphRenderer</text>
+  <text x="1365" y="688" text-anchor="middle" fill="#334155" font-size="11">ReadinessChecklistExporter, ChangelogGenerator</text>
+  <text x="1365" y="708" text-anchor="middle" fill="#334155" font-size="11">ProjectJsonBackupExporter, AtomFeedBuilder</text>
 
-  <!-- Arrows Tier 4 -> Tier 5 & Tier 6 -->
-  <line x1="410" y1="720" x2="410" y2="758" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber)"/>
-  <line x1="1195" y1="720" x2="1195" y2="758" stroke="#16a34a" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <!-- Orthogonal Arrows Tier 4 -> Tier 5 & Tier 6 -->
+  <line x1="410" y1="748" x2="410" y2="782" stroke="#d97706" stroke-width="2" marker-end="url(#arrAmber)"/>
+  <line x1="1195" y1="748" x2="1195" y2="782" stroke="#16a34a" stroke-width="2" marker-end="url(#arrGreen)"/>
 
-  <!-- TIER 5: ASYNC JOBS & DATA TIER -->
-  <rect x="40" y="762" width="740" height="180" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
-  <text x="60" y="788" fill="#b45309" font-size="13" font-weight="700">5. ASYNCHRONOUS PROCESSING &amp; EVENT BUS</text>
+  <!-- TIER 5 & 6: ASYNC JOBS & DATA TIER -->
+  <rect x="40" y="786" width="740" height="186" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <rect x="40" y="786" width="6" height="186" rx="3" fill="#d97706"/>
+  <circle cx="72" cy="808" r="12" fill="#d97706"/>
+  <text x="72" y="812" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">5</text>
+  <text x="94" y="813" fill="#b45309" font-size="13" font-weight="800">ASYNCHRONOUS PROCESSING &amp; EVENT BUS</text>
 
-  <rect x="60" y="804" width="335" height="58" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
-  <text x="227" y="828" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Background Job Queue</text>
-  <text x="227" y="846" text-anchor="middle" fill="#475569" font-size="11">NotifyMentionsJob, WebhookDeliveryJob, Mailers</text>
+  <rect x="64" y="828" width="332" height="60" rx="8" fill="#ffffff" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="230" y="852" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Solid Queue Background Jobs</text>
+  <text x="230" y="871" text-anchor="middle" fill="#475569" font-size="11">NotifyMentionsJob, DeliverWebhookJob, Mailers</text>
 
-  <rect x="420" y="804" width="340" height="58" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
-  <text x="590" y="828" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Webhook &amp; Notification Engine</text>
-  <text x="590" y="846" text-anchor="middle" fill="#475569" font-size="11">HMAC-SHA256 Signing, Retry Backoff, @Mention Alerts</text>
+  <rect x="420" y="828" width="336" height="60" rx="8" fill="#ffffff" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="588" y="852" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">ActionCable &amp; Webhook Engine</text>
+  <text x="588" y="871" text-anchor="middle" fill="#475569" font-size="11">Redis WebSockets, HMAC-SHA256 Signing, Retries</text>
 
-  <rect x="60" y="874" width="700" height="52" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="410" y="896" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Audit &amp; Activity Event Stream</text>
-  <text x="410" y="914" text-anchor="middle" fill="#475569" font-size="11">Immutable Activity Ledger (status moves, SLA escalations, recurring runs, comments)</text>
+  <rect x="64" y="902" width="692" height="54" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.3"/>
+  <text x="410" y="925" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">Audit &amp; Activity Event Stream</text>
+  <text x="410" y="943" text-anchor="middle" fill="#475569" font-size="11">Immutable Activity Ledger (moves, SLA escalations, bulk tags, recurring runs, comments)</text>
 
-  <rect x="810" y="762" width="750" height="180" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="830" y="788" fill="#15803d" font-size="13" font-weight="700">6. PERSISTENCE, STORAGE &amp; CACHE TIER</text>
+  <rect x="810" y="786" width="750" height="186" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <rect x="810" y="786" width="6" height="186" rx="3" fill="#16a34a"/>
+  <circle cx="842" cy="808" r="12" fill="#16a34a"/>
+  <text x="842" y="812" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">6</text>
+  <text x="864" y="813" fill="#15803d" font-size="13" font-weight="800">PERSISTENCE, STORAGE &amp; CACHE TIER</text>
 
-  <rect x="830" y="804" width="345" height="58" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.4"/>
-  <text x="1002" y="828" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Relational Database (23 Tables)</text>
-  <text x="1002" y="846" text-anchor="middle" fill="#475569" font-size="11">ACID Transactions, Foreign Keys, Composite Indexes</text>
+  <rect x="834" y="828" width="342" height="60" rx="8" fill="#ffffff" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="1005" y="852" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">PostgreSQL Database (23 Tables)</text>
+  <text x="1005" y="871" text-anchor="middle" fill="#475569" font-size="11">ACID Transactions, Foreign Keys, Composite Indexes</text>
 
-  <rect x="1195" y="804" width="345" height="58" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.4"/>
-  <text x="1367" y="828" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Active Storage &amp; Blob Store</text>
-  <text x="1367" y="846" text-anchor="middle" fill="#475569" font-size="11">Avatars, Issue Attachments (10MB limit), Variants</text>
+  <rect x="1196" y="828" width="340" height="60" rx="8" fill="#ffffff" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="1366" y="852" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Active Storage &amp; Blob Store</text>
+  <text x="1366" y="871" text-anchor="middle" fill="#475569" font-size="11">Avatars, Issue Attachments (10MB limit), Variants</text>
 
-  <rect x="830" y="874" width="710" height="52" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="1185" y="896" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="600">Cache &amp; Query Layer</text>
-  <text x="1185" y="914" text-anchor="middle" fill="#475569" font-size="11">Ransack Search Indexing, Eager Loading (N+1 Prevention), Fragment &amp; Session Caching</text>
+  <rect x="834" y="902" width="702" height="54" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.3"/>
+  <text x="1185" y="925" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">Query Optimization &amp; Cache Layer</text>
+  <text x="1185" y="943" text-anchor="middle" fill="#475569" font-size="11">Ransack Search Indexing, Eager Loading (N+1 Prevention), Fragment &amp; Session Caching</text>
 
-  <!-- TIER 6: QUALITY GATES -->
-  <rect x="40" y="962" width="1520" height="120" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="60" y="988" fill="#0f172a" font-size="13" font-weight="700">7. QUALITY GATES, SECURITY SCANNING &amp; CI/CD PIPELINE</text>
+  <!-- TIER 7: QUALITY GATES -->
+  <rect x="40" y="992" width="1520" height="130" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="40" y="992" width="6" height="130" rx="3" fill="#0f172a"/>
+  <circle cx="72" cy="1014" r="12" fill="#0f172a"/>
+  <text x="72" y="1018" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">7</text>
+  <text x="94" y="1019" fill="#0f172a" font-size="13" font-weight="800">QUALITY GATES, SECURITY SCANNING &amp; CI/CD PIPELINE</text>
 
-  <rect x="60" y="1004" width="465" height="60" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
-  <text x="292" y="1029" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">RSpec Test Suite</text>
-  <text x="292" y="1048" text-anchor="middle" fill="#475569" font-size="11">Model, Service, Request &amp; Integration Specs</text>
+  <rect x="64" y="1036" width="465" height="66" rx="8" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+  <text x="296" y="1062" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">RSpec Test Suite</text>
+  <text x="296" y="1082" text-anchor="middle" fill="#475569" font-size="11.5">Model, Service, Request &amp; Integration Specs</text>
 
-  <rect x="565" y="1004" width="465" height="60" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/>
-  <text x="797" y="1029" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">RuboCop Style &amp; Lint Gate</text>
-  <text x="797" y="1048" text-anchor="middle" fill="#475569" font-size="11">Zero-Offense Code Formatting &amp; Complexity Checks</text>
+  <rect x="567" y="1036" width="465" height="66" rx="8" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <text x="799" y="1062" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">RuboCop Style &amp; Lint Gate</text>
+  <text x="799" y="1082" text-anchor="middle" fill="#475569" font-size="11.5">Zero-Offense Code Formatting &amp; Complexity Checks</text>
 
-  <rect x="1070" y="1004" width="470" height="60" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.3"/>
-  <text x="1305" y="1029" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Brakeman Static Security Analysis</text>
-  <text x="1305" y="1048" text-anchor="middle" fill="#475569" font-size="11">SQLi, XSS, Mass Assignment &amp; CSRF Verification</text>
+  <rect x="1070" y="1036" width="466" height="66" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="1303" y="1062" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700">Brakeman Static Security Analysis</text>
+  <text x="1303" y="1082" text-anchor="middle" fill="#475569" font-size="11.5">SQLi, XSS, Mass Assignment &amp; CSRF Verification</text>
 </svg>

@@ -388,7 +388,13 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Priority Capacity Heatmap", desc: "View per-member workload broken down by critical, high, medium, and low", path: web_capacity_heatmap_path },
       { group: "Exports, Files & Config", title: "Saved Filter Audit", desc: "Inspect shared vs private saved views across the project", path: web_filter_audit_path },
       { group: "Exports, Files & Config", title: "Team Access Matrix", desc: "Review team member roles and pending invitations", path: web_access_matrix_path },
-      { group: "Exports, Files & Config", title: "Issue Aging Buckets", desc: "Bucket open issues into age bands from 0-3d up to 30+ days", path: web_aging_buckets_path }
+      { group: "Exports, Files & Config", title: "Issue Aging Buckets", desc: "Bucket open issues into age bands from 0-3d up to 30+ days", path: web_aging_buckets_path },
+      { group: "Exports, Files & Config", title: "Column Bottleneck Finder", desc: "Detect Kanban columns exceeding WIP limits and holding aging issues", path: web_column_bottleneck_path },
+      { group: "Exports, Files & Config", title: "Issue Churn Audit", desc: "Spot open issues with excessive move or reassignment thrashing", path: web_issue_churn_path },
+      { group: "Exports, Files & Config", title: "Mention Tracker", desc: "Scan recent comments for @mentions on active issues", path: web_mention_tracker_path },
+      { group: "Exports, Files & Config", title: "Scope Stability Score", desc: "Score sprint scope stability 0-100 against mid-sprint additions", path: web_scope_stability_path },
+      { group: "Exports, Files & Config", title: "Readiness Packet Export", desc: "Compile onboarding, deploy guard, and health grade into a Markdown packet", path: web_readiness_export_path },
+      { group: "Exports, Files & Config", title: "Bulk Label Assigner", desc: "Apply a project label to multiple open issues in one action", path: web_bulk_label_path }
     ]
 
     filtered = if @query.present?
