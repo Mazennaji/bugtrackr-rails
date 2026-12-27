@@ -595,4 +595,74 @@ class Web::GovernanceController < Web::BaseController
 
     @momentum = ProjectMomentumCalculator.new(project: current_project).call
   end
+
+  def worklog_burn
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 180) : 30
+    @burn = WorklogBurnAnalyzer.new(project: current_project, days_window: @days).call
+  end
+
+  def carryover_risk
+    return unless current_project
+
+    @carryover = CarryoverRiskPredictor.new(project: current_project).call
+  end
+
+  def label_contrast
+    return unless current_project
+
+    @contrast = LabelContrastAuditor.new(project: current_project).call
+  end
+
+  def crunch_radar
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 180) : 30
+    @crunch = CrunchRadarAnalyzer.new(project: current_project, days_ahead: @days).call
+  end
+
+  def contributor_matrix
+    return unless current_project
+
+    @matrix = ContributorMatrixBuilder.new(project: current_project, team: current_team).call
+  end
+
+  def bulk_archive
+    return unless current_project
+
+    @stale_days = params[:stale_days].present? ? params[:stale_days].to_i.clamp(7, 365) : 30
+    @archiver = BulkIssueArchiver.new(project: current_project, stale_days: @stale_days).call
+  end
+
+  def execute_bulk_archive
+    return redirect_to web_bulk_archive_path, alert: "Select a project first." unless current_project
+
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).reject(&:zero?)
+    return redirect_to web_bulk_archive_path, alert: "Select at least one issue to archive." if issue_ids.empty?
+
+    count = BulkIssueArchiver.new(project: current_project).archive_selected!(issue_ids: issue_ids, actor: current_user)
+    redirect_to web_bulk_archive_path, notice: "Archived #{count} issue(s) to Done."
+  end
+
+  def webhook_health
+    return unless current_project
+
+    @webhooks = WebhookHealthChecker.new(project: current_project).call
+  end
+
+  def exec_summary
+    return unless current_project
+
+    @summary = ExecutiveSummaryBuilder.new(project: current_project, team: current_team).call
+  end
+
+  def download_exec_summary
+    return redirect_to web_exec_summary_path, alert: "Select a project first." unless current_project
+
+    pack = ExecutiveSummaryBuilder.new(project: current_project, team: current_team).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-executive-summary.md",
+              type: "text/markdown; charset=utf-8"
+  end
 end

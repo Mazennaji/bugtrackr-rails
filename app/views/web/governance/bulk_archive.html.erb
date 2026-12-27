@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Bulk Issue Sweep &amp; Archive</h2>
+    <% if current_project && @archiver %>
+      <span class="status-pill online"><%= @archiver[:candidate_count] %> stale low-priority</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to sweep stale issues.</p></div>
+  <% elsif @archiver[:candidates].empty? %>
+    <div class="panel"><p class="muted">No stale low-priority issues untouched for &ge;<%= @stale_days %> days.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <%= form_with url: web_execute_bulk_archive_path, method: :post, local: true, class: "stack" do %>
+        <div><button type="submit" class="btn btn-primary btn-sm">Archive Selected to Done</button></div>
+        <% @archiver[:candidates].each do |issue| %>
+          <label class="row-item" style="cursor:pointer">
+            <span style="display:flex;align-items:center;gap:10px">
+              <input type="checkbox" name="issue_ids[]" value="<%= issue.id %>">
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+            </span>
+            <span class="col-count">Updated <%= issue.updated_at.strftime("%Y-%m-%d") %></span>
+          </label>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

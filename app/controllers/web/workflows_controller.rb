@@ -374,7 +374,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Orphaned Work Finder", desc: "Find completely unlinked issues and triage them into the active sprint", path: web_orphan_finder_path },
       { group: "Exports, Files & Config", title: "JSON Backup Exporter", desc: "Export full project structure, labels, subtasks, and issues as JSON", path: web_json_backup_path },
       { group: "Exports, Files & Config", title: "Quick Sprint Seeder", desc: "Create a new sprint and auto-seed top priority backlog issues", path: web_sprint_seeder_path },
-      { group: "Exports, Files & Config", title: "Project Momentum Delta", desc: "Compare last 14 days throughput against the prior 14-day window", path: web_momentum_path }
+      { group: "Exports, Files & Config", title: "Project Momentum Delta", desc: "Compare last 14 days throughput against the prior 14-day window", path: web_momentum_path },
+      { group: "Exports, Files & Config", title: "Worklog Burn Analyzer", desc: "Aggregate logged hours by team member and top time-sink issues", path: web_worklog_burn_path },
+      { group: "Exports, Files & Config", title: "Carryover Risk Predictor", desc: "Flag active sprint issues at risk of slipping past sprint end", path: web_carryover_risk_path },
+      { group: "Exports, Files & Config", title: "Label Contrast Audit", desc: "Check label hex colors for readability and luminance contrast", path: web_label_contrast_path },
+      { group: "Exports, Files & Config", title: "Due Date Crunch Radar", desc: "Spot upcoming deadline spikes where 3+ issues fall on the same day", path: web_crunch_radar_path },
+      { group: "Exports, Files & Config", title: "Contributor Matrix", desc: "Unified view of team roles, open issues, comments, and logged hours", path: web_contributor_matrix_path },
+      { group: "Exports, Files & Config", title: "Bulk Issue Sweep & Archive", desc: "Batch-archive stale low-priority issues directly to Done", path: web_bulk_archive_path },
+      { group: "Exports, Files & Config", title: "Webhook Health Check", desc: "Audit project webhooks for HTTPS, active status, and signing secrets", path: web_webhook_health_path },
+      { group: "Exports, Files & Config", title: "Executive Summary Card", desc: "One-page project health brief with downloadable Markdown export", path: web_exec_summary_path }
     ]
 
     filtered = if @query.present?

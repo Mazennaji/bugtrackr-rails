@@ -1,0 +1,36 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Executive Summary Card</h2>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:8px">
+    <% if current_project %>
+      <a href="<%= web_download_exec_summary_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download .md</a>
+    <% end %>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view the executive summary.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Open Issues</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @summary[:open_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Completed Issues</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @summary[:done_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Open Critical</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#ef4444"><%= @summary[:critical_open] %></div>
+      </div>
+    </div>
+    <div class="panel stack">
+      <h3 style="margin:0">Shareable Markdown Brief</h3>
+      <pre style="white-space:pre-wrap;background:rgba(15,23,42,0.45);padding:16px;border-radius:8px"><%= @summary[:markdown] %></pre>
+    </div>
+  <% end %>
+</section>

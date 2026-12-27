@@ -1,0 +1,36 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Due Date Crunch Radar</h2>
+    <% if current_project && @crunch %>
+      <span class="status-pill <%= @crunch[:crunch_days].zero? ? 'online' : 'offline' %>">
+        <%= @crunch[:crunch_days] %> crunch day(s)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect upcoming due dates.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Upcoming Due Dates (Next <%= @days %> Days)</h3>
+      <% if @crunch[:days].empty? %>
+        <p class="muted">No upcoming deadlines scheduled in the next <%= @days %> days.</p>
+      <% else %>
+        <% @crunch[:days].each do |day| %>
+          <div class="row-item" style="border-left:4px solid <%= day[:crunch] ? '#ef4444' : '#3b82f6' %>">
+            <div>
+              <strong><%= day[:date].strftime("%Y-%m-%d (%a)") %></strong>
+              <div><small class="muted"><%= day[:issues].map { |i| "##{i.id} #{i.title}" }.join(", ").truncate(110) %></small></div>
+            </div>
+            <span class="col-count"><%= day[:count] %> due</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

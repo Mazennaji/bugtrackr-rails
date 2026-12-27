@@ -1,0 +1,45 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Worklog Burn Analyzer</h2>
+    <% if current_project && @burn %>
+      <span class="status-pill online"><%= @burn[:total_hours] %> hrs logged (<%= @days %>d)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to analyze worklog hours.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Hours Logged by Team Member</h3>
+      <% if @burn[:by_user].empty? %>
+        <p class="muted">No worklogs recorded in the last <%= @days %> days.</p>
+      <% else %>
+        <% @burn[:by_user].each do |row| %>
+          <div class="row-item">
+            <strong><%= row[:user].name %></strong>
+            <span class="col-count"><%= row[:hours] %>h (<%= row[:entries] %> entries)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Top Time-Sink Issues</h3>
+      <% if @burn[:top_issues].empty? %>
+        <p class="muted">No issue time logs yet.</p>
+      <% else %>
+        <% @burn[:top_issues].each do |row| %>
+          <div class="row-item">
+            <strong>#<%= row[:issue].id %> <%= row[:issue].title %></strong>
+            <span class="col-count"><%= row[:hours] %>h</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

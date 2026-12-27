@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Webhook Health Check</h2>
+    <% if current_project && @webhooks %>
+      <span class="status-pill online"><%= @webhooks[:healthy_count] %> / <%= @webhooks[:total_hooks] %> healthy</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_webhooks_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Manage Webhooks</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to check webhook health.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Configured Project Webhooks</h3>
+      <% if @webhooks[:checks].empty? %>
+        <p class="muted">No webhooks configured yet.</p>
+      <% else %>
+        <% @webhooks[:checks].each do |chk| %>
+          <div class="row-item" style="border-left:4px solid <%= chk[:healthy] ? '#22c55e' : '#f59e0b' %>">
+            <div>
+              <strong><%= chk[:webhook].url %></strong>
+              <div><small class="muted"><%= chk[:healthy] ? "HTTPS, active, and secret verified" : chk[:warnings].join(" · ") %></small></div>
+            </div>
+            <span class="col-count"><%= chk[:healthy] ? "Healthy" : "Warning" %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
