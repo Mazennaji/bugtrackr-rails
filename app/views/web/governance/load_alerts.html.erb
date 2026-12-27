@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Workload Overload Alerts</h2>
+    <% if current_project && @alerts %>
+      <span class="status-pill <%= @alerts[:alert_count].zero? ? 'online' : 'offline' %>">
+        <%= @alerts[:alert_count] %> alert(s)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to check workload alerts.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Overloaded Members (Team Avg: <%= @alerts[:team_avg] %> open)</h3>
+      <% if @alerts[:alerts].empty? %>
+        <p class="muted">No team members exceed the overload threshold.</p>
+      <% else %>
+        <% @alerts[:alerts].each do |a| %>
+          <div class="row-item" style="border-left:4px solid #ef4444">
+            <strong><%= a[:user].name %></strong>
+            <span class="col-count"><%= a[:open_count] %> open</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

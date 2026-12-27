@@ -300,6 +300,16 @@ Rails.application.routes.draw do
     post "sprint_control/:id/complete", to: "governance#complete_sprint_control", as: :complete_sprint_control
     get "health_brief", to: "governance#health_brief"
     get "health_brief/download", to: "governance#download_health_brief", as: :download_health_brief
+    get "carryover_trend", to: "governance#carryover_trend"
+    get "load_alerts", to: "governance#load_alerts"
+    get "empty_checklists", to: "governance#empty_checklists"
+    get "activity_export", to: "governance#activity_export"
+    get "activity_export/download", to: "governance#download_activity_export", as: :download_activity_export
+    get "label_heatmap", to: "governance#label_heatmap"
+    get "sprint_readiness", to: "governance#sprint_readiness"
+    get "bulk_due_date", to: "governance#bulk_due_date"
+    post "bulk_due_date/apply", to: "governance#apply_bulk_due_date", as: :apply_bulk_due_date
+    get "completion_eta", to: "governance#completion_eta"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

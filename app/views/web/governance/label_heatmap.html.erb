@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Label Priority Heatmap</h2>
+    <% if current_project && @heatmap %>
+      <span class="status-pill online"><%= @heatmap[:label_count] %> label(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view label heatmaps.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Open Issues by Label &amp; Priority</h3>
+      <% if @heatmap[:rows].empty? %>
+        <p class="muted">No labels defined yet.</p>
+      <% else %>
+        <% @heatmap[:rows].each do |row| %>
+          <div class="row-item" style="flex-wrap:wrap;gap:12px">
+            <strong><%= row[:label].name %></strong>
+            <small class="muted">
+              Total: <%= row[:total] %> &middot;
+              Crit: <%= row[:critical] %> &middot;
+              High: <%= row[:high] %> &middot;
+              Med: <%= row[:medium] %> &middot;
+              Low: <%= row[:low] %>
+            </small>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
