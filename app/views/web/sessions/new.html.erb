@@ -23,9 +23,19 @@
       <label>Password
         <input type="password" name="password" placeholder="••••••••" required />
       </label>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
+        <label style="flex-direction:row;align-items:center;gap:6px;margin:0;cursor:pointer">
+          <input type="checkbox" name="remember_me" value="1" />
+          <span>Remember me</span>
+        </label>
+        <a href="<%= web_forgot_password_path %>" style="color:var(--link-accent);text-decoration:none">Forgot password?</a>
+      </div>
       <button type="submit" class="btn btn-primary btn-full">Sign In</button>
     <% end %>
 
-    <p class="auth-footer">API Docs available at <a href="/api-docs" target="_blank">/api-docs</a></p>
+    <p class="auth-footer">
+      New to BugTrackr? <a href="<%= web_register_path %>">Create an account</a> ·
+      <a href="/api-docs" target="_blank">API Docs</a>
+    </p>
   </div>
 </div>

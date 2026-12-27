@@ -178,7 +178,8 @@ class Web::WorkflowsController < Web::BaseController
 
     @team_users = current_team ? current_team.users.order(:name) : []
     @selected_user_id = params[:user_id].presence&.to_i
-    start_date = 11.weeks.ago.beginning_of_week(:sunday).to_date
+    @weeks_count = %w[12 16 24].include?(params[:weeks].to_s) ? params[:weeks].to_i : 12
+    start_date = (@weeks_count - 1).weeks.ago.beginning_of_week(:sunday).to_date
     end_date = Date.current.end_of_week(:sunday)
 
     acts = Activity.joins(issue: :column).where(columns: { project_id: current_project.id }, created_at: start_date.beginning_of_day..end_date.end_of_day)

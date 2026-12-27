@@ -26,7 +26,14 @@
       <label>Confirm Password
         <input type="password" name="password_confirmation" minlength="6" required />
       </label>
+      <label>Workspace / Team Name (optional)
+        <input type="text" name="team_name" placeholder="e.g. Acme Engineering" />
+      </label>
       <button type="submit" class="btn btn-primary btn-full">Create Account</button>
     <% end %>
+
+    <p class="auth-footer">
+      Already have an account? <a href="<%= web_login_path %>">Sign In</a>
+    </p>
   </div>
 </div>

@@ -3,6 +3,7 @@ class User < ApplicationRecord
   MAX_AVATAR_SIZE = 5.megabytes
 
   has_secure_password
+  generates_token_for :password_reset, expires_in: 15.minutes
   has_one_attached :avatar
 
   has_many :team_members, dependent: :destroy
