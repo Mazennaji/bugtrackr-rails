@@ -3,6 +3,11 @@ class Web::ViewsController < Web::BaseController
     if current_project
       project_issues = current_project.issues.includes(:column, :labels)
       @total_issues = project_issues.count
+      @columns = current_project.columns.order(:position)
+      done_col = @columns.size > 1 ? @columns.last : nil
+      @done_count = done_col ? project_issues.where(column_id: done_col.id).count : 0
+      @completion_pct = @total_issues.positive? ? ((@done_count.to_f / @total_issues) * 100).round(1) : 0.0
+      @priority_counts = Issue::PRIORITIES.index_with { |p| project_issues.where(priority: p).count }
       @overdue_issues = project_issues.where("due_date < ?", Time.current).order(:due_date).limit(10)
       @due_soon_issues = project_issues.where(due_date: Time.current..7.days.from_now).order(:due_date).limit(10)
       @active_sprint = current_project.sprints.find_by(status: "active")
@@ -13,6 +18,10 @@ class Web::ViewsController < Web::BaseController
                                    .limit(8)
     else
       @total_issues = 0
+      @columns = []
+      @done_count = 0
+      @completion_pct = 0.0
+      @priority_counts = {}
       @overdue_issues = []
       @due_soon_issues = []
       @recent_activities = []
@@ -25,6 +34,20 @@ class Web::ViewsController < Web::BaseController
                            .limit(8)
     @bookmarked_issues = current_user.bookmarks.includes(issue: :column).order(created_at: :desc).limit(6).map(&:issue)
     @weekly_minutes = Worklog.where(user_id: current_user.id, logged_at: 7.days.ago..Time.current).sum(:minutes)
+  end
+
+  def dashboard_quick_issue
+    return redirect_to web_dashboard_path, alert: "Select a project first." unless current_project
+
+    col = current_project.columns.find_by(id: params[:column_id]) || current_project.columns.order(:position).first
+    return redirect_to web_dashboard_path, alert: "Create a column first." unless col
+
+    prio = Issue::PRIORITIES.include?(params[:priority]) ? params[:priority] : "medium"
+    issue = col.issues.create!(title: params[:title], priority: prio, assignee: current_user)
+    issue.record_activity!(user: current_user, action: "created", metadata: { column: col.name, source: "dashboard" })
+    redirect_to web_dashboard_path, notice: "Created ##{issue.id} '#{issue.title}'."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_dashboard_path, alert: e.message
   end
 
   def activity

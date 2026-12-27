@@ -2,7 +2,7 @@
   <div class="topbar-left">
     <h2>Contribution Activity Heatmap</h2>
     <% if current_project %>
-      <span class="status-pill online"><%= @total_contributions %> events (12w)</span>
+      <span class="status-pill online"><%= @total_contributions %> events (<%= @weeks_count %>w)</span>
     <% end %>
   </div>
   <div class="topbar-actions">
@@ -14,12 +14,18 @@
 <section class="view-pane stack">
   <% if current_project %>
     <div class="panel" style="padding:12px 16px">
-      <%= form_with url: web_heatmap_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
-        <strong style="font-size:0.86rem">Contributor Filter:</strong>
+      <%= form_with url: web_heatmap_path, method: :get, local: true, class: "inline-form", style: "margin-top:0;flex-wrap:wrap" do %>
+        <strong style="font-size:0.86rem">Contributor:</strong>
         <select name="user_id">
           <option value="">Entire Team</option>
           <% @team_users.each do |u| %>
             <option value="<%= u.id %>" <%= "selected" if @selected_user_id == u.id %>><%= u.name %></option>
+          <% end %>
+        </select>
+        <strong style="font-size:0.86rem">Window:</strong>
+        <select name="weeks">
+          <% [ 12, 16, 24 ].each do |w| %>
+            <option value="<%= w %>" <%= "selected" if @weeks_count == w %>><%= w %> Weeks</option>
           <% end %>
         </select>
         <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
@@ -29,6 +35,7 @@
     <div class="stats-grid">
       <div class="stat-card"><small>Total Contributions</small><strong><%= @total_contributions %></strong></div>
       <div class="stat-card"><small>Active Days</small><strong><%= @active_days %></strong></div>
+      <div class="stat-card"><small>Avg / Active Day</small><strong><%= @active_days.positive? ? (@total_contributions.to_f / @active_days).round(1) : 0 %></strong></div>
       <div class="stat-card">
         <small>Peak Day</small>
         <strong><%= @peak_day && @peak_day[:count].positive? ? "#{@peak_day[:count]} (#{@peak_day[:date].strftime('%b %d')})" : "0" %></strong>
@@ -36,21 +43,56 @@
     </div>
 
     <div class="panel stack" style="overflow-x:auto">
-      <div class="panel-header" style="margin-bottom:6px">
-        <h3>12-Week Daily Intensity Grid</h3>
-        <span class="muted">Columns = Weeks · Rows = Sun to Sat</span>
+      <div class="panel-header" style="margin-bottom:6px;flex-wrap:wrap;gap:10px">
+        <h3><%= @weeks_count %>-Week Daily Intensity Grid</h3>
+        <div class="heatmap-legend">
+          <span>Less</span>
+          <span class="heatmap-legend-box heat-0"></span>
+          <span class="heatmap-legend-box heat-1"></span>
+          <span class="heatmap-legend-box heat-2"></span>
+          <span class="heatmap-legend-box heat-3"></span>
+          <span>More</span>
+        </div>
       </div>
-      <div class="heatmap-columns">
-        <% @weeks.each do |week| %>
-          <div class="heatmap-week">
-            <% week.each do |cell| %>
-              <% c = cell[:count] %>
-              <% lvl = c.zero? ? 0 : (c <= 2 ? 1 : (c <= 5 ? 2 : 3)) %>
-              <div class="heatmap-cell heat-<%= lvl %>" title="<%= cell[:date].strftime('%b %d, %Y') %>: <%= c %> event(s)"></div>
-            <% end %>
+
+      <div class="heatmap-wrap">
+        <div class="heatmap-day-labels">
+          <span style="height:20px"></span>
+          <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |day_name| %>
+            <span><%= day_name %></span>
+          <% end %>
+        </div>
+
+        <div class="heatmap-columns" style="--weeks: <%= @weeks.size %>">
+          <% @weeks.each_with_index do |week, idx| %>
+            <div class="heatmap-week">
+              <div class="heatmap-week-label"><%= idx.even? ? week.first[:date].strftime("%b %d") : "" %></div>
+              <% week.each do |cell| %>
+                <% c = cell[:count] %>
+                <% lvl = c.zero? ? 0 : (c <= 2 ? 1 : (c <= 5 ? 2 : 3)) %>
+                <div class="heatmap-cell heat-<%= lvl %>" title="<%= cell[:date].strftime('%b %d, %Y') %>: <%= c %> event(s)">
+                  <%= c if c.positive? %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <% top_days = @days.select { |d| d[:count].positive? }.sort_by { |d| -d[:count] }.first(5) %>
+    <div class="panel stack">
+      <h3>Most Active Days</h3>
+      <% if top_days.empty? %>
+        <p class="muted">No activity recorded in this window yet.</p>
+      <% else %>
+        <% top_days.each do |d| %>
+          <div class="row-item">
+            <strong><%= d[:date].strftime("%A, %b %d, %Y") %></strong>
+            <span class="badge"><%= d[:count] %> event(s)</span>
           </div>
         <% end %>
-      </div>
+      <% end %>
     </div>
   <% else %>
     <div class="panel"><p class="muted">Select or create a project first.</p></div>

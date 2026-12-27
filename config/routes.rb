@@ -15,6 +15,10 @@ Rails.application.routes.draw do
     post "login", to: "sessions#create"
     get "register", to: "sessions#register"
     post "register", to: "sessions#create_registration"
+    get "forgot_password", to: "sessions#forgot_password"
+    post "forgot_password", to: "sessions#send_reset_link"
+    get "reset_password", to: "sessions#reset_password"
+    patch "reset_password", to: "sessions#update_password_reset"
     delete "logout", to: "sessions#destroy"
 
     post "quick_setup", to: "boards#quick_setup"
@@ -58,6 +62,7 @@ Rails.application.routes.draw do
     end
 
     get "dashboard", to: "views#dashboard"
+    post "dashboard/quick_issue", to: "views#dashboard_quick_issue", as: :dashboard_quick_issue
     get "activity", to: "views#activity"
     get "issues_list", to: "views#issues_list"
     get "issues_list/export_csv", to: "views#export_issues_list_csv", as: :export_issues_list_csv

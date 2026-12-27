@@ -20,6 +20,10 @@
       <strong><%= @total_issues %></strong>
     </div>
     <div class="stat-card">
+      <small>Completion Rate</small>
+      <strong style="color:#22c55e"><%= @completion_pct %>%</strong>
+    </div>
+    <div class="stat-card">
       <small>Overdue</small>
       <strong style="color:var(--primary)"><%= @overdue_issues.size %></strong>
     </div>
@@ -32,6 +36,52 @@
       <strong><%= (@weekly_minutes / 60.0).round(1) %>h</strong>
     </div>
   </div>
+
+  <% if current_project %>
+    <div class="two-col" style="margin-bottom:16px">
+      <div class="panel stack">
+        <div class="panel-header">
+          <h3>Quick Add Issue</h3>
+          <small class="muted">Auto-assigned to you</small>
+        </div>
+        <%= form_with url: web_dashboard_quick_issue_path, method: :post, local: true, class: "inline-form", style: "margin-top:0;flex-wrap:wrap" do %>
+          <input type="text" name="title" placeholder="What needs to be done?" required style="flex:1;min-width:180px" />
+          <select name="priority">
+            <% Issue::PRIORITIES.each do |prio| %>
+              <option value="<%= prio %>" <%= "selected" if prio == "medium" %>><%= prio.capitalize %></option>
+            <% end %>
+          </select>
+          <select name="column_id">
+            <% @columns.each do |col| %>
+              <option value="<%= col.id %>"><%= col.name %></option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+        <% end %>
+      </div>
+
+      <div class="panel stack">
+        <div class="panel-header">
+          <h3>Priority Breakdown</h3>
+          <span class="col-count"><%= @done_count %> / <%= @total_issues %> done</span>
+        </div>
+        <div class="pill-row" style="margin-top:0">
+          <% Issue::PRIORITIES.each do |prio| %>
+            <a href="<%= web_issues_list_path(priority: prio) %>" class="prio prio-<%= prio %>" style="text-decoration:none;padding:5px 10px">
+              <%= prio.capitalize %>: <%= @priority_counts[prio].to_i %>
+            </a>
+          <% end %>
+        </div>
+        <div class="pill-row" style="margin-top:4px">
+          <a href="<%= web_my_tasks_path %>" class="btn btn-secondary btn-xs">My Tasks</a>
+          <a href="<%= web_heatmap_path %>" class="btn btn-secondary btn-xs">Heatmap</a>
+          <a href="<%= web_triage_path %>" class="btn btn-secondary btn-xs">Triage</a>
+          <a href="<%= web_calendar_path %>" class="btn btn-secondary btn-xs">Calendar</a>
+          <a href="<%= web_export_csv_path %>" class="btn btn-secondary btn-xs">Export CSV</a>
+        </div>
+      </div>
+    </div>
+  <% end %>
 
   <% if @active_sprint %>
     <div class="panel" style="margin-bottom:16px">

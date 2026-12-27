@@ -157,4 +157,29 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Watched Issues")
   end
+
+  it "supports dashboard quick issue, upgraded heatmap, and forgot/reset password flow" do
+    post web_dashboard_quick_issue_path, params: { title: "Quick dash bug", priority: "high", column_id: todo_col.id }
+    expect(project.issues.where(title: "Quick dash bug", assignee_id: user.id)).to exist
+
+    get web_heatmap_path(weeks: 16)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("16-Week Daily Intensity Grid")
+
+    delete web_logout_path
+    get web_forgot_password_path
+    expect(response).to have_http_status(:ok)
+
+    post web_forgot_password_path, params: { email: user.email }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Open Password Reset")
+
+    token = user.generate_token_for(:password_reset)
+    get web_reset_password_path(token: token)
+    expect(response).to have_http_status(:ok)
+
+    patch web_reset_password_path, params: { token: token, password: "newpassword123", password_confirmation: "newpassword123" }
+    expect(response).to redirect_to(web_login_path)
+    expect(user.reload.authenticate("newpassword123")).to be_truthy
+  end
 end
