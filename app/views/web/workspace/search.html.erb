@@ -7,6 +7,9 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if @query.present? || @priority_filter.present? %>
+      <a href="<%= web_export_search_csv_path(q: @query, priority: @priority_filter) %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Export CSV</a>
+    <% end %>
     <a href="<%= web_commands_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Tools Hub</a>
   </div>
 </header>

@@ -33,7 +33,7 @@
         <label>Column
           <select name="column_id" required>
             <% @columns.each do |col| %>
-              <option value="<%= col.id %>"><%= col.name %></option>
+              <option value="<%= col.id %>" <%= "selected" if @selected_column_id == col.id %>><%= col.name %></option>
             <% end %>
           </select>
         </label>

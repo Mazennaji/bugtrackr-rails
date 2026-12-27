@@ -7,6 +7,7 @@ class Web::BoardsController < Web::BaseController
     @label_filter = params[:label_id].to_s.strip
     @sprint_filter = params[:sprint_id].to_s.strip
     @assignee_filter = params[:assignee_id].to_s.strip
+    @due_filter = params[:due].to_s.strip
     @sort_by = params[:sort].to_s.strip
     @compact_cards = session[:board_density] == "compact"
     @labels = current_project.labels.order(:name)

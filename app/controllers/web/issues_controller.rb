@@ -8,6 +8,7 @@ class Web::IssuesController < Web::BaseController
     @templates = current_project.issue_templates.order(:name)
     @team_users = current_team ? current_team.users.order(:name) : []
     @labels = current_project.labels.order(:name)
+    @selected_column_id = params[:column_id].presence&.to_i
 
     template = params[:template_id].present? ? current_project.issue_templates.find_by(id: params[:template_id]) : nil
     @issue = Issue.new(
@@ -46,6 +47,7 @@ class Web::IssuesController < Web::BaseController
     @templates = current_project.issue_templates.order(:name)
     @team_users = current_team ? current_team.users.order(:name) : []
     @labels = current_project.labels.order(:name)
+    @selected_column_id = params[:column_id].presence&.to_i
     @issue = Issue.new(issue_params)
     render :new, status: :unprocessable_entity
   end
@@ -64,6 +66,7 @@ class Web::IssuesController < Web::BaseController
     @project_issues = current_project.issues.where.not(id: @issue.id).order(:id)
     @prev_issue = current_project.issues.where("issues.id < ?", @issue.id).reorder(id: :desc).first
     @next_issue = current_project.issues.where("issues.id > ?", @issue.id).reorder(id: :asc).first
+    @similar_issues = SimilarIssuesFinder.new(issue: @issue).call
   end
 
   def export_md
@@ -275,6 +278,57 @@ class Web::IssuesController < Web::BaseController
     redirect_to web_issue_path(@issue)
   rescue ActiveRecord::RecordInvalid => e
     redirect_to web_issue_path(@issue), alert: e.message
+  end
+
+  def export_json
+    payload = {
+      id: @issue.id,
+      title: @issue.title,
+      description: @issue.description,
+      priority: @issue.priority,
+      stage: @issue.column.name,
+      assignee: @issue.assignee&.name,
+      sprint: @issue.sprint&.name,
+      due_date: @issue.due_date&.iso8601,
+      labels: @issue.labels.map(&:name),
+      subtasks: @issue.subtasks.map { |s| { title: s.title, completed: s.completed } },
+      comments: @issue.comments.includes(:user).order(created_at: :asc).map { |c| { author: c.user.name, body: c.body, created_at: c.created_at.iso8601 } },
+      worklogs_minutes: @issue.worklogs.sum(:minutes)
+    }
+    send_data JSON.pretty_generate(payload),
+              filename: "issue-#{@issue.id}.json",
+              type: "application/json; charset=utf-8"
+  end
+
+  def assign_me
+    if @issue.assignee_id == current_user.id
+      @issue.update!(assignee_id: nil)
+      @issue.record_activity!(user: current_user, action: "assigned", metadata: { assignee_id: nil })
+      redirect_to web_issue_path(@issue), notice: "Issue unassigned."
+    else
+      @issue.update!(assignee_id: current_user.id)
+      @issue.record_activity!(user: current_user, action: "assigned", metadata: { assignee_id: current_user.id })
+      redirect_to web_issue_path(@issue), notice: "Assigned ##{@issue.id} to you."
+    end
+  end
+
+  def quick_priority
+    prio = params[:priority].to_s
+    return redirect_to web_issue_path(@issue), alert: "Invalid priority." unless Issue::PRIORITIES.include?(prio)
+
+    @issue.update!(priority: prio)
+    @issue.record_activity!(user: current_user, action: "updated", metadata: { field: "priority", to: prio })
+    redirect_to web_issue_path(@issue), notice: "Priority updated to #{prio}."
+  end
+
+  def complete_all_subtasks
+    count = @issue.subtasks.where(completed: false).update_all(completed: true)
+    redirect_to web_issue_path(@issue), notice: "Completed #{count} subtask(s)."
+  end
+
+  def clear_completed_subtasks
+    count = @issue.subtasks.where(completed: true).delete_all
+    redirect_to web_issue_path(@issue), notice: "Cleared #{count} completed subtask(s)."
   end
 
   private

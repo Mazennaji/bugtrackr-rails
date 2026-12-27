@@ -29,8 +29,13 @@ Rails.application.routes.draw do
     resources :issues, only: [ :new, :create, :show, :update, :destroy ] do
       member do
         get :export_md
+        get :export_json
         patch :move
         post :clone
+        post :assign_me
+        patch :quick_priority
+        post :complete_all_subtasks
+        delete :clear_completed_subtasks
         post :comments, action: :create_comment
         delete "comments/:comment_id", action: :destroy_comment, as: :destroy_comment
         post :subtasks, action: :create_subtask
@@ -353,6 +358,7 @@ Rails.application.routes.draw do
     get "retro_export", to: "governance#retro_export"
     get "retro_export/download", to: "governance#download_retro_export", as: :download_retro_export
     get "search", to: "workspace#search"
+    get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
     post "labels", to: "workspace#create_label"

@@ -69,6 +69,17 @@
       <p class="muted">Create a project in the left sidebar to start tracking issues.</p>
     </div>
   <% else %>
+    <div class="pill-row" style="margin-bottom:14px;margin-top:0;align-items:center">
+      <small class="muted">Quick Filters:</small>
+      <a href="<%= root_path %>" class="btn <%= @assignee_filter.blank? && @priority_filter.blank? && @due_filter.blank? && @sprint_filter.blank? ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">All</a>
+      <a href="<%= root_path(assignee_id: 'me') %>" class="btn <%= @assignee_filter == 'me' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">My Issues</a>
+      <a href="<%= root_path(assignee_id: 'unassigned') %>" class="btn <%= @assignee_filter == 'unassigned' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Unassigned</a>
+      <a href="<%= root_path(priority: 'critical') %>" class="btn <%= @priority_filter == 'critical' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Critical</a>
+      <a href="<%= root_path(priority: 'high') %>" class="btn <%= @priority_filter == 'high' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">High</a>
+      <a href="<%= root_path(due: 'soon') %>" class="btn <%= @due_filter == 'soon' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Due Soon / Overdue</a>
+      <a href="<%= root_path(sprint_id: 'none') %>" class="btn <%= @sprint_filter == 'none' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Unscheduled</a>
+    </div>
+
     <% if @saved_filters.any? || @query.present? || @priority_filter.present? || @label_filter.present? %>
       <div class="panel" style="margin-bottom:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div class="pill-row" style="margin-top:0;align-items:center">
@@ -102,14 +113,19 @@
              matches_q = @query.blank? || i.title.downcase.include?(@query.downcase)
              matches_p = @priority_filter.blank? || i.priority == @priority_filter
              matches_l = @label_filter.blank? || i.labels.any? { |l| l.id.to_s == @label_filter }
-             matches_s = @sprint_filter.blank? || i.sprint_id.to_s == @sprint_filter
+             matches_s = case @sprint_filter
+             when "" then true
+             when "none" then i.sprint_id.nil?
+             else i.sprint_id.to_s == @sprint_filter
+             end
+             matches_d = @due_filter != "soon" || (i.due_date.present? && i.due_date <= 3.days.from_now)
              matches_a = case @assignee_filter
              when "" then true
              when "me" then i.assignee_id == current_user.id
              when "unassigned" then i.assignee_id.nil?
              else i.assignee_id.to_s == @assignee_filter
              end
-             matches_q && matches_p && matches_l && matches_s && matches_a
+             matches_q && matches_p && matches_l && matches_s && matches_d && matches_a
            end
            prio_rank = { "critical" => 0, "high" => 1, "medium" => 2, "low" => 3 }
            filtered_issues = case @sort_by
@@ -128,6 +144,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px">
               <span class="col-count"><%= filtered_issues.size %></span>
+              <a href="<%= new_web_issue_path(column_id: col.id) %>" class="icon-btn" style="text-decoration:none;display:grid;place-items:center;font-size:0.95rem" title="Quick add issue to <%= col.name %>">+</a>
               <details style="position:relative">
                 <summary class="icon-btn" style="list-style:none;display:grid;place-items:center;font-size:0.85rem" title="Manage column">⋮</summary>
                 <div class="panel stack" style="position:absolute;right:0;top:34px;width:210px;z-index:20;padding:12px;box-shadow:var(--shadow-md)">
