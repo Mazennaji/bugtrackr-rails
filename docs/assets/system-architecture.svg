@@ -19,7 +19,7 @@
 
   <!-- Header -->
   <text x="800" y="42" text-anchor="middle" fill="#f8fafc" font-size="25" font-weight="700">BugTrackr System Design &amp; Multi-Tier Architecture</text>
-  <text x="800" y="66" text-anchor="middle" fill="#94a3b8" font-size="13">Presentation Tier &rarr; Edge &amp; Auth Middleware &rarr; Web/API Routing &rarr; 48 Domain Services &rarr; Async Workers &rarr; Relational DB &amp; Blob Storage</text>
+  <text x="800" y="66" text-anchor="middle" fill="#94a3b8" font-size="13">Presentation Tier &#8594; Edge &amp; Auth Middleware &#8594; Web/API Routing &#8594; 48 Domain Services &#8594; Async Workers &#8594; Relational DB &amp; Blob Storage</text>
 
   <!-- TIER 1: CLIENT & PRESENTATION -->
   <rect x="40" y="90" width="1520" height="120" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5"/>
