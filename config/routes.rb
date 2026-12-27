@@ -331,6 +331,17 @@ Rails.application.routes.draw do
     post "sprint_pull/execute", to: "governance#execute_sprint_pull", as: :execute_sprint_pull
     get "governance_export", to: "governance#governance_export"
     get "governance_export/download", to: "governance#download_governance_export", as: :download_governance_export
+    get "stale_sprints", to: "governance#stale_sprints"
+    get "orphan_subtasks", to: "governance#orphan_subtasks"
+    post "orphan_subtasks/resolve", to: "governance#resolve_orphan_subtasks", as: :resolve_orphan_subtasks
+    get "priority_drift", to: "governance#priority_drift"
+    get "comment_ratio", to: "governance#comment_ratio"
+    get "velocity_forecast", to: "governance#velocity_forecast"
+    get "auto_assign_unassigned", to: "governance#auto_assign_unassigned"
+    post "auto_assign_unassigned/run", to: "governance#run_auto_assign_unassigned", as: :run_auto_assign_unassigned
+    get "due_clusters", to: "governance#due_clusters"
+    get "quick_digest", to: "governance#quick_digest"
+    get "quick_digest/download", to: "governance#download_quick_digest", as: :download_quick_digest
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

@@ -1125,4 +1125,75 @@ class Web::GovernanceController < Web::BaseController
               filename: "#{current_project.name.parameterize.presence || 'project'}-governance-summary.md",
               type: "text/markdown; charset=utf-8"
   end
+
+  def stale_sprints
+    return unless current_project
+
+    @stale_sprints = StaleSprintDetector.new(project: current_project).call
+  end
+
+  def orphan_subtasks
+    return unless current_project
+
+    @orphan_subtasks = OrphanedSubtaskScanner.new(project: current_project).call
+  end
+
+  def resolve_orphan_subtasks
+    return redirect_to web_orphan_subtasks_path, alert: "Select a project first." unless current_project
+
+    count = OrphanedSubtaskScanner.new(project: current_project).resolve_all!(actor: current_user)
+    redirect_to web_orphan_subtasks_path, notice: "Marked #{count} orphaned subtask(s) as completed."
+  end
+
+  def priority_drift
+    return unless current_project
+
+    @drift = PriorityDriftMonitor.new(project: current_project).call
+  end
+
+  def comment_ratio
+    return unless current_project
+
+    @density = CommentDensityAnalyzer.new(project: current_project).call
+  end
+
+  def velocity_forecast
+    return unless current_project
+
+    @forecast = SprintVelocityForecaster.new(project: current_project).call
+  end
+
+  def auto_assign_unassigned
+    return unless current_project
+
+    @balanced = UnassignedBalancedAssigner.new(project: current_project, team: current_team).call
+  end
+
+  def run_auto_assign_unassigned
+    return redirect_to web_auto_assign_unassigned_path, alert: "Select a project first." unless current_project
+
+    count = UnassignedBalancedAssigner.new(project: current_project, team: current_team).auto_assign!(limit: 5, actor: current_user)
+    redirect_to web_auto_assign_unassigned_path, notice: "Assigned #{count} unassigned issue(s) across the team."
+  end
+
+  def due_clusters
+    return unless current_project
+
+    @clusters = DueDateClusterMapper.new(project: current_project).call
+  end
+
+  def quick_digest
+    return unless current_project
+
+    @digest = ProjectQuickDigestExporter.new(project: current_project).call
+  end
+
+  def download_quick_digest
+    return redirect_to web_quick_digest_path, alert: "Select a project first." unless current_project
+
+    pack = ProjectQuickDigestExporter.new(project: current_project).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-quick-digest.md",
+              type: "text/markdown; charset=utf-8"
+  end
 end

@@ -298,6 +298,14 @@
               <li><a href="<%= web_subtask_bottlenecks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'subtask_bottlenecks' %>">Subtask Bottlenecks</a></li>
               <li><a href="<%= web_sprint_pull_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sprint_pull' %>">Sprint Pull</a></li>
               <li><a href="<%= web_governance_export_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'governance_export' %>">Governance Export</a></li>
+              <li><a href="<%= web_stale_sprints_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'stale_sprints' %>">Stale Sprints</a></li>
+              <li><a href="<%= web_orphan_subtasks_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'orphan_subtasks' %>">Orphan Subtasks</a></li>
+              <li><a href="<%= web_priority_drift_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'priority_drift' %>">Priority Drift</a></li>
+              <li><a href="<%= web_comment_ratio_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'comment_ratio' %>">Comment Density</a></li>
+              <li><a href="<%= web_velocity_forecast_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'velocity_forecast' %>">Velocity Forecast</a></li>
+              <li><a href="<%= web_auto_assign_unassigned_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'auto_assign_unassigned' %>">Balanced Assign</a></li>
+              <li><a href="<%= web_due_clusters_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'due_clusters' %>">Due Clusters</a></li>
+              <li><a href="<%= web_quick_digest_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'quick_digest' %>">Quick Digest</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

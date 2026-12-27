@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Stale Sprint Detector</h2>
+    <% if current_project && @stale_sprints %>
+      <span class="status-pill <%= @stale_sprints[:count].positive? ? 'warning' : 'online' %>"><%= @stale_sprints[:count] %> Stale</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to scan sprints.</p></div>
+  <% elsif @stale_sprints[:rows].empty? %>
+    <div class="panel"><p class="muted">No stale or overdue sprints detected.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <% @stale_sprints[:rows].each do |row| %>
+        <div class="row-between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <strong><%= row[:sprint].name %></strong>
+            <div class="muted" style="font-size:0.85rem"><%= row[:reason] %></div>
+          </div>
+          <span class="badge"><%= row[:open_count] %> open issues</span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

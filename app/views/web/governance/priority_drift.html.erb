@@ -1,0 +1,36 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Priority Drift Monitor</h2>
+    <% if current_project && @drift %>
+      <span class="status-pill online"><%= @drift[:total_events] %> Events (<%= @drift[:days_window] %>d)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to monitor priority drift.</p></div>
+  <% elsif @drift[:events].empty? %>
+    <div class="panel"><p class="muted">No priority change events recorded in the last <%= @drift[:days_window] %> days.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <% @drift[:events].each do |ev| %>
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <strong>#<%= ev.issue_id %> <%= ev.issue&.title %></strong>
+            <span class="muted" style="font-size:0.85rem">by <%= ev.user&.name || "System" %></span>
+          </div>
+          <div>
+            <% if @drift[:thrashing_issue_ids].include?(ev.issue_id) %>
+              <span class="badge" style="background:#ef4444;color:#fff">Thrashing</span>
+            <% end %>
+            <span class="badge"><%= ev.action %></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

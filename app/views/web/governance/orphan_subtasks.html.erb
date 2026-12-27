@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Orphaned Subtask Sweeper</h2>
+    <% if current_project && @orphan_subtasks %>
+      <span class="status-pill <%= @orphan_subtasks[:total_unchecked].positive? ? 'warning' : 'online' %>"><%= @orphan_subtasks[:total_unchecked] %> Unchecked</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project && @orphan_subtasks && @orphan_subtasks[:total_unchecked].positive? %>
+      <%= button_to "Mark All Completed", web_resolve_orphan_subtasks_path, method: :post, class: "btn btn-primary btn-sm" %>
+    <% end %>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect completed issues.</p></div>
+  <% elsif @orphan_subtasks[:items].empty? %>
+    <div class="panel"><p class="muted">All completed issues have their subtasks checked off.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <% @orphan_subtasks[:items].each do |item| %>
+        <div class="row-between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <strong>#<%= item[:issue].id %> <%= item[:issue].title %></strong>
+          </div>
+          <span class="badge"><%= item[:unchecked_count] %> / <%= item[:total_subtasks] %> unchecked</span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

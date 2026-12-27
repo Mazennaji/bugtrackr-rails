@@ -434,7 +434,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Weekday Throughput", desc: "Discover which day of the week ships the most completed issues", path: web_weekday_throughput_path },
       { group: "Exports, Files & Config", title: "Subtask Bottlenecks", desc: "Find open issues with >=3 unchecked checklist items", path: web_subtask_bottlenecks_path },
       { group: "Exports, Files & Config", title: "Sprint Backlog Puller", desc: "Pull unscheduled high/critical backlog issues into the active sprint", path: web_sprint_pull_path },
-      { group: "Exports, Files & Config", title: "Governance Summary Export", desc: "Download a Markdown report combining grade, SLA, config, and ETA", path: web_governance_export_path }
+      { group: "Exports, Files & Config", title: "Governance Summary Export", desc: "Download a Markdown report combining grade, SLA, config, and ETA", path: web_governance_export_path },
+      { group: "Exports, Files & Config", title: "Stale Sprint Detector", desc: "Detect overdue active sprints and planned sprints idle for 14+ days", path: web_stale_sprints_path },
+      { group: "Exports, Files & Config", title: "Orphaned Subtask Sweeper", desc: "Find completed issues with unchecked subtasks and resolve them", path: web_orphan_subtasks_path },
+      { group: "Exports, Files & Config", title: "Priority Drift Monitor", desc: "Track recent priority escalations and downgrades to spot thrashing", path: web_priority_drift_path },
+      { group: "Exports, Files & Config", title: "Comment Density & Silent Urgent", desc: "Measure comments per open issue and flag silent high/critical items", path: web_comment_ratio_path },
+      { group: "Exports, Files & Config", title: "Sprint Velocity Forecast", desc: "Forecast next sprint capacity from the last 3 completed sprints", path: web_velocity_forecast_path },
+      { group: "Exports, Files & Config", title: "Balanced Unassigned Assigner", desc: "Auto-assign unassigned open issues to the least-loaded team members", path: web_auto_assign_unassigned_path },
+      { group: "Exports, Files & Config", title: "Due Date Cluster Map", desc: "Group open due dates into Overdue, This Week, Next Week, and Later", path: web_due_clusters_path },
+      { group: "Exports, Files & Config", title: "Project Quick Digest", desc: "Generate and download a concise Markdown daily standup digest", path: web_quick_digest_path }
     ]
 
     filtered = if @query.present?
