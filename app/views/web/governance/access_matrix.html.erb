@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Team Access Matrix</h2>
+    <% if @access %>
+      <span class="status-pill online"><%= @access[:member_count] %> member(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_team_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Manage Team</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <h3 style="margin:0">Members &amp; Roles (<%= @access[:pending_invite_count] %> pending invite(s))</h3>
+    <% if @access[:members].empty? %>
+      <p class="muted">No team members found.</p>
+    <% else %>
+      <% @access[:members].each do |tm| %>
+        <div class="row-item">
+          <div>
+            <strong><%= tm.user.name %></strong>
+            <small class="muted">(<%= tm.user.email %>)</small>
+          </div>
+          <span class="col-count"><%= tm.role.capitalize %></span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

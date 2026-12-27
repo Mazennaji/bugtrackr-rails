@@ -665,4 +665,46 @@ class Web::GovernanceController < Web::BaseController
               filename: "#{current_project.name.parameterize.presence || 'project'}-executive-summary.md",
               type: "text/markdown; charset=utf-8"
   end
+
+  def sprint_summary
+    return unless current_project
+
+    @summary = SprintGoalSummarizer.new(project: current_project).call
+  end
+
+  def quick_clone
+    return unless current_project
+
+    @cloner = QuickIssueCloner.new(project: current_project).call
+  end
+
+  def duplicate_quick_clone
+    return redirect_to web_quick_clone_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    copy = QuickIssueCloner.new(project: current_project).clone!(issue, actor: current_user)
+    redirect_to web_quick_clone_path, notice: "Cloned Issue ##{issue.id} into ##{copy.id}."
+  end
+
+  def capacity_heatmap
+    return unless current_project
+
+    @heatmap = CapacityHeatmapBuilder.new(project: current_project, team: current_team).call
+  end
+
+  def filter_audit
+    return unless current_project
+
+    @filters = SavedFilterAuditor.new(project: current_project).call
+  end
+
+  def access_matrix
+    @access = TeamAccessAuditor.new(team: current_team).call
+  end
+
+  def aging_buckets
+    return unless current_project
+
+    @aging = IssueAgingCalculator.new(project: current_project).call
+  end
 end

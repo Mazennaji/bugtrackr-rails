@@ -264,6 +264,13 @@ Rails.application.routes.draw do
     get "webhook_health", to: "governance#webhook_health"
     get "exec_summary", to: "governance#exec_summary"
     get "exec_summary/download", to: "governance#download_exec_summary", as: :download_exec_summary
+    get "sprint_summary", to: "governance#sprint_summary"
+    get "quick_clone", to: "governance#quick_clone"
+    post "quick_clone/:id/duplicate", to: "governance#duplicate_quick_clone", as: :duplicate_quick_clone
+    get "capacity_heatmap", to: "governance#capacity_heatmap"
+    get "filter_audit", to: "governance#filter_audit"
+    get "access_matrix", to: "governance#access_matrix"
+    get "aging_buckets", to: "governance#aging_buckets"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
