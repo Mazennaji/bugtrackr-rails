@@ -6,6 +6,9 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_export_heatmap_csv_path(weeks: @weeks_count, user_id: @selected_user_id) %>" class="btn btn-secondary btn-sm">Export CSV</a>
+    <% end %>
     <a href="<%= web_activity_path %>" class="btn btn-secondary btn-sm">Activity Feed</a>
     <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
   </div>
@@ -13,11 +16,11 @@
 
 <section class="view-pane stack">
   <% if current_project %>
-    <div class="panel row-between" style="padding:12px 16px;flex-wrap:wrap;gap:12px">
-      <%= form_with url: web_heatmap_path, method: :get, local: true, class: "inline-form", style: "margin-top:0;flex-wrap:wrap" do %>
+    <div class="panel" style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <%= form_with url: web_heatmap_path, method: :get, local: true, style: "margin:0;width:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap" do %>
         <input type="hidden" name="weeks" value="<%= @weeks_count %>" />
         <strong style="font-size:0.86rem">Contributor:</strong>
-        <select name="user_id">
+        <select name="user_id" style="width:auto">
           <option value="">Entire Team</option>
           <% @team_users.each do |u| %>
             <option value="<%= u.id %>" <%= "selected" if @selected_user_id == u.id %>><%= u.name %></option>

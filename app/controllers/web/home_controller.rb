@@ -31,5 +31,9 @@ class Web::HomeController < Web::BaseController
       { name: "File & Avatar Storage", ok: true, detail: "Uploads and downloads operational" },
       { name: "Webhooks & Notifications", ok: true, detail: "Delivery queue operational" }
     ]
+    respond_to do |format|
+      format.html
+      format.json { render json: { ok: @db_ok, checked_at: @checked_at.iso8601, metrics: @metrics, services: @services } }
+    end
   end
 end

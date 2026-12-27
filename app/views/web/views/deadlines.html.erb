@@ -16,12 +16,19 @@
 
 <section class="view-pane stack">
   <% if current_project %>
+    <div class="pill-row" style="margin-top:0">
+      <% [ [ "All Deadlines", "" ], [ "Overdue", "overdue" ], [ "Due Today", "today" ], [ "This Week", "this_week" ], [ "Later", "later" ] ].each do |label, key| %>
+        <a href="<%= web_deadlines_path(bucket: key.presence) %>" class="btn btn-sm <%= @bucket_filter == key ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none"><%= label %></a>
+      <% end %>
+    </div>
+
     <% buckets = [
-      { title: "Overdue", items: @overdue, accent: "var(--primary)" },
-      { title: "Due Today", items: @today, accent: "#f59e0b" },
-      { title: "Due This Week", items: @this_week, accent: "#3b82f6" },
-      { title: "Upcoming Later", items: @later, accent: "#10b981" }
+      { key: "overdue", title: "Overdue", items: @overdue, accent: "var(--primary)" },
+      { key: "today", title: "Due Today", items: @today, accent: "#f59e0b" },
+      { key: "this_week", title: "Due This Week", items: @this_week, accent: "#3b82f6" },
+      { key: "later", title: "Upcoming Later", items: @later, accent: "#10b981" }
     ] %>
+    <% buckets = buckets.select { |b| b[:key] == @bucket_filter } if @bucket_filter.present? %>
 
     <% buckets.each do |bucket| %>
       <div class="panel">

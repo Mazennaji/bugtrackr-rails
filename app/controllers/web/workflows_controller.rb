@@ -227,6 +227,21 @@ class Web::WorkflowsController < Web::BaseController
     end
   end
 
+  def export_heatmap_csv
+    return redirect_to web_heatmap_path, alert: "Select a project first." unless current_project
+
+    weeks_count = %w[12 26 52].include?(params[:weeks].to_s) ? params[:weeks].to_i : 26
+    start_date = (weeks_count - 1).weeks.ago.beginning_of_week(:sunday).to_date
+    end_date = Date.current.end_of_week(:sunday)
+    acts = Activity.joins(issue: :column).where(columns: { project_id: current_project.id }, created_at: start_date.beginning_of_day..end_date.end_of_day)
+    acts = acts.where(user_id: params[:user_id]) if params[:user_id].present?
+    counts = Hash.new(0)
+    acts.pluck(:created_at).each { |t| counts[t.to_date] += 1 }
+    rows = [ "date,contributions" ]
+    (start_date..end_date).each { |d| rows << "#{d},#{counts[d]}" }
+    send_data "#{rows.join("\n")}\n", filename: "#{current_project.name.parameterize.presence || 'project'}-heatmap-#{weeks_count}w.csv", type: "text/csv; charset=utf-8"
+  end
+
   def bottlenecks
     return unless current_project
 
@@ -537,6 +552,16 @@ class Web::WorkflowsController < Web::BaseController
     send_data csv_data,
               filename: "#{current_project.name.parameterize}-completed-#{Date.current}.csv",
               type: "text/csv; charset=utf-8"
+  end
+
+  def export_completed_md
+    return redirect_to web_completed_path, alert: "Select a project first." unless current_project
+
+    done_col = current_project.columns.order(:position).last
+    items = done_col ? done_col.issues.includes(:assignee).reorder(updated_at: :desc) : []
+    lines = [ "# Completed Archive: #{current_project.name} (#{items.size})", "" ]
+    items.each { |i| lines << "- [x] **##{i.id} #{i.title}** [#{i.priority}] (#{i.assignee&.name || 'Unassigned'})" }
+    send_data lines.join("\n"), filename: "#{current_project.name.parameterize.presence || 'project'}-completed.md", type: "text/markdown; charset=utf-8"
   end
 
   def invitations

@@ -182,4 +182,35 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to redirect_to(web_login_path)
     expect(user.reload.authenticate("newpassword123")).to be_truthy
   end
+
+  it "supports heatmap CSV, activity search/CSV, deadlines filter, saved_filter clone, mark_done, completed md, and status.json" do
+    get web_export_heatmap_csv_path(weeks: 12)
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("text/csv")
+
+    get web_activity_path(q: "login")
+    expect(response).to have_http_status(:ok)
+
+    get web_export_activity_csv_path
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("text/csv")
+
+    get web_deadlines_path(bucket: "overdue")
+    expect(response).to have_http_status(:ok)
+
+    sf = project.saved_filters.create!(user: user, name: "High Bugs", query_params: { priority: "high" })
+    post web_clone_saved_filter_path(sf)
+    expect(project.saved_filters.where(name: "High Bugs (Copy)")).to exist
+
+    post mark_done_web_issue_path(issue)
+    expect(issue.reload.column_id).to eq(done_col.id)
+
+    get web_completed_export_md_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Completed Archive")
+
+    get "#{web_status_path}.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("application/json")
+  end
 end

@@ -54,12 +54,27 @@ class Web::ViewsController < Web::BaseController
     return unless current_project
 
     @action_filter = params[:action_type].to_s.strip
+    @query = params[:q].to_s.strip
     scope = Activity.joins(issue: :column)
                     .where(columns: { project_id: current_project.id })
                     .includes(:user, issue: :column)
                     .recent
     scope = scope.where(action: @action_filter) if @action_filter.present? && Activity::ACTIONS.include?(@action_filter)
+    if @query.present?
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%"
+      scope = scope.where("issues.title ILIKE :q", q: pattern)
+    end
     @activities = scope.limit(100)
+  end
+
+  def export_activity_csv
+    return redirect_to web_activity_path, alert: "Select a project first." unless current_project
+
+    scope = Activity.joins(issue: :column).where(columns: { project_id: current_project.id }).includes(:user, :issue).recent.limit(200)
+    escape = ->(val) { "\"#{val.to_s.gsub('"', '""')}\"" }
+    rows = [ [ "Timestamp", "User", "Action", "Issue ID", "Issue Title" ].map(&escape).join(",") ]
+    scope.each { |a| rows << [ a.created_at.iso8601, a.user.name, a.action, a.issue_id, a.issue.title ].map(&escape).join(",") }
+    send_data "#{rows.join("\n")}\n", filename: "#{current_project.name.parameterize.presence || 'project'}-activity.csv", type: "text/csv; charset=utf-8"
   end
 
   def issues_list
@@ -560,6 +575,7 @@ class Web::ViewsController < Web::BaseController
   def deadlines
     return unless current_project
 
+    @bucket_filter = params[:bucket].to_s.strip
     dated = current_project.issues.where.not(due_date: nil).includes(:column, :assignee).order(:due_date)
     now = Time.current
     @overdue = dated.select { |i| i.due_date < now }

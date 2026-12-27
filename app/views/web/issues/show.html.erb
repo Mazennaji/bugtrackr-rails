@@ -18,6 +18,9 @@
     <%= form_with url: assign_me_web_issue_path(@issue), method: :post, local: true do %>
       <button type="submit" class="btn btn-secondary btn-sm"><%= @issue.assignee_id == current_user.id ? "Unassign Me" : "Assign to Me" %></button>
     <% end %>
+    <%= form_with url: mark_done_web_issue_path(@issue), method: :post, local: true do %>
+      <button type="submit" class="btn btn-primary btn-sm">Mark Done</button>
+    <% end %>
     <%= form_with url: bookmark_web_issue_path(@issue), method: :post, local: true do %>
       <button type="submit" class="btn btn-secondary btn-sm"><%= @is_bookmarked ? "Unbookmark" : "Bookmark" %></button>
     <% end %>
