@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Member Activity Balance</h2>
+    <% if current_project && @activity %>
+      <span class="status-pill online">Last <%= @days %> days</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect member activity.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Activity Events per Member (<%= @days %>d)</h3>
+      <% @activity[:rows].each do |row| %>
+        <div class="row-item">
+          <strong><%= row[:user].name %></strong>
+          <span class="col-count"><%= row[:event_count] %> events</span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

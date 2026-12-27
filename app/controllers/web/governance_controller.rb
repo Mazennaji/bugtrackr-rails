@@ -766,4 +766,61 @@ class Web::GovernanceController < Web::BaseController
     added = BulkLabelAssigner.new(project: current_project).apply!(issue_ids: issue_ids, label: label, actor: current_user)
     redirect_to web_bulk_label_path, notice: "Applied '#{label.name}' to #{added} issue(s)."
   end
+
+  def spec_clarity
+    return unless current_project
+
+    @clarity = SpecClarityAuditor.new(project: current_project).call
+  end
+
+  def unassigned_scope
+    return unless current_project
+
+    @scope = UnassignedScopeAnalyzer.new(project: current_project).call
+  end
+
+  def label_pairs
+    return unless current_project
+
+    @pairs = LabelCooccurrenceAnalyzer.new(project: current_project).call
+  end
+
+  def flow_alignment
+    return unless current_project
+
+    @flow = PriorityFlowChecker.new(project: current_project).call
+  end
+
+  def member_activity
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 90) : 30
+    @activity = MemberActivityBalancer.new(project: current_project, team: current_team, days_window: @days).call
+  end
+
+  def quick_escalate
+    return unless current_project
+
+    @escalator = QuickPriorityEscalator.new(project: current_project).call
+  end
+
+  def bump_quick_escalate
+    return redirect_to web_quick_escalate_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    QuickPriorityEscalator.new(project: current_project).bump_to_high!(issue, actor: current_user)
+    redirect_to web_quick_escalate_path, notice: "Bumped Issue ##{issue.id} to high priority."
+  end
+
+  def milestone_snapshot
+    return unless current_project
+
+    @snapshot = MilestoneSnapshotBuilder.new(project: current_project).call
+  end
+
+  def config_health
+    return unless current_project
+
+    @config = WorkspaceConfigChecker.new(project: current_project).call
+  end
 end

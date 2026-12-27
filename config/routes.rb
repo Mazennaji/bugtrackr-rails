@@ -279,6 +279,15 @@ Rails.application.routes.draw do
     get "readiness_export/download", to: "governance#download_readiness_export", as: :download_readiness_export
     get "bulk_label", to: "governance#bulk_label"
     post "bulk_label/apply", to: "governance#apply_bulk_label", as: :apply_bulk_label
+    get "spec_clarity", to: "governance#spec_clarity"
+    get "unassigned_scope", to: "governance#unassigned_scope"
+    get "label_pairs", to: "governance#label_pairs"
+    get "flow_alignment", to: "governance#flow_alignment"
+    get "member_activity", to: "governance#member_activity"
+    get "quick_escalate", to: "governance#quick_escalate"
+    post "quick_escalate/:id/bump", to: "governance#bump_quick_escalate", as: :bump_quick_escalate
+    get "milestone_snapshot", to: "governance#milestone_snapshot"
+    get "config_health", to: "governance#config_health"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

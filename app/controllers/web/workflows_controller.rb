@@ -394,7 +394,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Mention Tracker", desc: "Scan recent comments for @mentions on active issues", path: web_mention_tracker_path },
       { group: "Exports, Files & Config", title: "Scope Stability Score", desc: "Score sprint scope stability 0-100 against mid-sprint additions", path: web_scope_stability_path },
       { group: "Exports, Files & Config", title: "Readiness Packet Export", desc: "Compile onboarding, deploy guard, and health grade into a Markdown packet", path: web_readiness_export_path },
-      { group: "Exports, Files & Config", title: "Bulk Label Assigner", desc: "Apply a project label to multiple open issues in one action", path: web_bulk_label_path }
+      { group: "Exports, Files & Config", title: "Bulk Label Assigner", desc: "Apply a project label to multiple open issues in one action", path: web_bulk_label_path },
+      { group: "Exports, Files & Config", title: "Spec Clarity Audit", desc: "Flag open issues with missing or overly short descriptions", path: web_spec_clarity_path },
+      { group: "Exports, Files & Config", title: "Unassigned Sprint Scope", desc: "Measure unassigned open issue ratio across active and planned sprints", path: web_unassigned_scope_path },
+      { group: "Exports, Files & Config", title: "Label Co-Occurrence", desc: "Discover label pairs most frequently applied together", path: web_label_pairs_path },
+      { group: "Exports, Files & Config", title: "Priority Flow Alignment", desc: "Spot critical and high issues stalled in the first board column", path: web_flow_alignment_path },
+      { group: "Exports, Files & Config", title: "Member Activity Balance", desc: "Compare 30-day activity event counts across team members", path: web_member_activity_path },
+      { group: "Exports, Files & Config", title: "Quick Priority Escalator", desc: "Promote overdue or high-comment medium/low issues to high priority", path: web_quick_escalate_path },
+      { group: "Exports, Files & Config", title: "Milestone Snapshot", desc: "View per-sprint done, remaining, and open critical issue counts", path: web_milestone_snapshot_path },
+      { group: "Exports, Files & Config", title: "Workspace Config Health", desc: "Audit columns, labels, templates, sprints, and active webhooks", path: web_config_health_path }
     ]
 
     filtered = if @query.present?

@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Priority Flow Alignment</h2>
+    <% if current_project && @flow %>
+      <span class="status-pill <%= @flow[:stalled_count].zero? ? 'online' : 'offline' %>">
+        <%= @flow[:stalled_count] %> stalled urgent
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to check flow alignment.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">High/Critical Issues Still in "<%= @flow[:first_column_name] %>"</h3>
+      <% if @flow[:stalled_issues].empty? %>
+        <p class="muted">No high or critical issues are stalled in the first column.</p>
+      <% else %>
+        <% @flow[:stalled_issues].each do |issue| %>
+          <div class="row-item" style="border-left:4px solid #ef4444">
+            <strong>#<%= issue.id %> <%= issue.title %> (<%= issue.priority %>)</strong>
+            <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

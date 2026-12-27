@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Label Co-Occurrence</h2>
+    <% if current_project && @pairs %>
+      <span class="status-pill online"><%= @pairs[:pair_count] %> pair(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect label co-occurrence.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Most Frequent Label Pairs</h3>
+      <% if @pairs[:pairs].empty? %>
+        <p class="muted">No issues carry multiple labels yet.</p>
+      <% else %>
+        <% @pairs[:pairs].each do |pair| %>
+          <div class="row-item">
+            <strong><%= pair[:label_a] %> + <%= pair[:label_b] %></strong>
+            <span class="col-count"><%= pair[:count] %> issue(s)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

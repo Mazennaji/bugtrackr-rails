@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Milestone Snapshot</h2>
+    <% if current_project && @snapshot %>
+      <span class="status-pill online"><%= @snapshot[:sprint_count] %> sprint(s)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to view milestone snapshots.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Per-Sprint Done vs Remaining</h3>
+      <% if @snapshot[:snapshots].empty? %>
+        <p class="muted">No sprints recorded yet.</p>
+      <% else %>
+        <% @snapshot[:snapshots].each do |snap| %>
+          <div class="row-item">
+            <div>
+              <strong><%= snap[:sprint].name %></strong> <span class="col-count"><%= snap[:sprint].status %></span>
+              <div><small class="muted">Done: <%= snap[:done_count] %> &middot; Remaining: <%= snap[:remaining_count] %> &middot; Critical open: <%= snap[:critical_open] %></small></div>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
