@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Watcher Engagement Audit</h2>
+    <% if current_project && @watchers %>
+      <span class="status-pill <%= @watchers[:blind_spot_count].zero? ? 'online' : 'offline' %>">
+        <%= @watchers[:blind_spot_count] %> blind spot(s)
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit issue watchers.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">High/Critical Open Issues With Zero Watchers</h3>
+      <% if @watchers[:blind_spots].empty? %>
+        <p class="muted">All high and critical open issues have at least one watcher.</p>
+      <% else %>
+        <% @watchers[:blind_spots].each do |issue| %>
+          <div class="row-item">
+            <strong>#<%= issue.id %> <%= issue.title %> (<%= issue.priority %>)</strong>
+            <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

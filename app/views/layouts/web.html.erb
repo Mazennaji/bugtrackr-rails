@@ -11,7 +11,7 @@
 <body>
   <% if current_user %>
     <% insights_actions = %w[release_gate daily_planner questions complexity handoff delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
-    <% config_actions = %w[recurring onboarding sla_monitor capacity changelog_builder retro_actions blocker_audit scope_creep label_audit escalation_radar grooming sprint_rollover dormant_issues deploy_guard kudos template_audit scorecard duplicate_finder after_hours unassigned_urgent hotspots issue_splitter milestone_summary storage_audit velocity_band cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
+    <% config_actions = %w[recurring onboarding sla_monitor capacity changelog_builder retro_actions blocker_audit scope_creep label_audit escalation_radar grooming sprint_rollover dormant_issues deploy_guard kudos template_audit scorecard duplicate_finder after_hours unassigned_urgent hotspots issue_splitter milestone_summary storage_audit velocity_band priority_skew commitment_ratio silo_detector overdue_digest bulk_priority activity_pulse watcher_audit weekend_risk cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
     <div class="app-shell">
@@ -222,6 +222,14 @@
               <li><a href="<%= web_milestone_summary_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'milestone_summary' %>">Milestone Summary</a></li>
               <li><a href="<%= web_storage_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'storage_audit' %>">Storage Audit</a></li>
               <li><a href="<%= web_velocity_band_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'velocity_band' %>">Velocity Band</a></li>
+              <li><a href="<%= web_priority_skew_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'priority_skew' %>">Priority Skew</a></li>
+              <li><a href="<%= web_commitment_ratio_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'commitment_ratio' %>">Commitment Ratio</a></li>
+              <li><a href="<%= web_silo_detector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'silo_detector' %>">Silo Detector</a></li>
+              <li><a href="<%= web_overdue_digest_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'overdue_digest' %>">Overdue Digest</a></li>
+              <li><a href="<%= web_bulk_priority_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'bulk_priority' %>">Bulk Priority</a></li>
+              <li><a href="<%= web_activity_pulse_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'activity_pulse' %>">Activity Pulse</a></li>
+              <li><a href="<%= web_watcher_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'watcher_audit' %>">Watcher Audit</a></li>
+              <li><a href="<%= web_weekend_risk_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'weekend_risk' %>">Release Timing</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

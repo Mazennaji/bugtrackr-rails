@@ -358,7 +358,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Companion Issue Splitter", desc: "Spawn QA, Docs, or Follow-up companion issues from large active tickets", path: web_issue_splitter_path },
       { group: "Exports, Files & Config", title: "Milestone Summary", desc: "Compare completion rates, open counts, and overdue items across all sprints", path: web_milestone_summary_path },
       { group: "Exports, Files & Config", title: "Storage Quota Audit", desc: "Inspect Active Storage attachment counts, total MB used, and largest files", path: web_storage_audit_path },
-      { group: "Exports, Files & Config", title: "Velocity Forecast Band", desc: "View min, average, max, and rolling 3-sprint velocity bands", path: web_velocity_band_path }
+      { group: "Exports, Files & Config", title: "Velocity Forecast Band", desc: "View min, average, max, and rolling 3-sprint velocity bands", path: web_velocity_band_path },
+      { group: "Exports, Files & Config", title: "Priority Skew Audit", desc: "Detect priority inflation when over half of open issues are marked urgent", path: web_priority_skew_path },
+      { group: "Exports, Files & Config", title: "Sprint Commitment Ratio", desc: "Measure sprint delivery reliability against committed scope", path: web_commitment_ratio_path },
+      { group: "Exports, Files & Config", title: "Knowledge Silo Detector", desc: "Identify label areas concentrated on a single team member", path: web_silo_detector_path },
+      { group: "Exports, Files & Config", title: "Overdue Escalation Digest", desc: "Bucket overdue issues by age and export a Markdown escalation report", path: web_overdue_digest_path },
+      { group: "Exports, Files & Config", title: "Bulk Priority Tagger", desc: "Batch-assign priority levels to untagged open issues in one action", path: web_bulk_priority_path },
+      { group: "Exports, Files & Config", title: "Activity Pulse Summary", desc: "Inspect event breakdowns and peak activity days over the last 30 days", path: web_activity_pulse_path },
+      { group: "Exports, Files & Config", title: "Watcher Engagement Audit", desc: "Find high-priority blind spots with zero watchers and noisy closed issues", path: web_watcher_audit_path },
+      { group: "Exports, Files & Config", title: "Weekend Release Risk Check", desc: "Evaluate current UTC release timing against open critical issues", path: web_weekend_risk_path }
     ]
 
     filtered = if @query.present?

@@ -233,6 +233,16 @@ Rails.application.routes.draw do
     get "milestone_summary", to: "governance#milestone_summary"
     get "storage_audit", to: "governance#storage_audit"
     get "velocity_band", to: "governance#velocity_band"
+    get "priority_skew", to: "governance#priority_skew"
+    get "commitment_ratio", to: "governance#commitment_ratio"
+    get "silo_detector", to: "governance#silo_detector"
+    get "overdue_digest", to: "governance#overdue_digest"
+    get "overdue_digest/download", to: "governance#download_overdue_digest", as: :download_overdue_digest
+    get "bulk_priority", to: "governance#bulk_priority"
+    post "bulk_priority/apply", to: "governance#apply_bulk_priority", as: :apply_bulk_priority
+    get "activity_pulse", to: "governance#activity_pulse"
+    get "watcher_audit", to: "governance#watcher_audit"
+    get "weekend_risk", to: "governance#weekend_risk"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

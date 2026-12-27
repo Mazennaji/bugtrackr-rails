@@ -1,0 +1,42 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Bulk Priority Tagger</h2>
+    <% if current_project && @bulk %>
+      <span class="status-pill online"><%= @bulk[:unset_count] %> unset</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to batch-tag issue priorities.</p></div>
+  <% elsif @bulk[:issues].empty? %>
+    <div class="panel"><p class="muted">No open issues found.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <%= form_with url: web_apply_bulk_priority_path, method: :post, local: true, class: "stack" do %>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <label for="priority"><strong>Set Priority</strong></label>
+          <select id="priority" name="priority" class="input">
+            <% Issue::PRIORITIES.each do |p| %>
+              <option value="<%= p %>"><%= p.capitalize %></option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Apply to Selected</button>
+        </div>
+        <% @bulk[:issues].each do |issue| %>
+          <label class="row-item" style="cursor:pointer">
+            <span style="display:flex;align-items:center;gap:10px">
+              <input type="checkbox" name="issue_ids[]" value="<%= issue.id %>" <%= 'checked' if issue.priority.blank? %>>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+            </span>
+            <span class="col-count"><%= issue.priority.presence || "Unset" %></span>
+          </label>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Weekend Release Risk Check</h2>
+    <% if current_project && @timing %>
+      <span class="status-pill <%= @timing[:verdict] == :safe ? 'online' : 'offline' %>">
+        <%= @timing[:verdict].to_s.upcase %>
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to check release timing risk.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Release Window Verdict: <%= @timing[:verdict].to_s.upcase %></h3>
+      <small class="muted">Checked at <%= @timing[:checked_at].strftime("%Y-%m-%d %H:%M UTC") %></small>
+      <% if @timing[:reasons].empty? %>
+        <p class="muted">Standard weekday window with zero open critical issues.</p>
+      <% else %>
+        <% @timing[:reasons].each do |reason| %>
+          <div class="row-item" style="border-left:4px solid #f59e0b">
+            <strong><%= reason %></strong>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
