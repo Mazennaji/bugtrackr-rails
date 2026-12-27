@@ -1,20 +1,45 @@
 <header class="topbar">
-  <div class="topbar-left"><h2>Bookmarked Issues</h2></div>
+  <div class="topbar-left">
+    <h2>Bookmarked Issues</h2>
+    <span class="status-pill online"><%= @bookmarks.size %> saved</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_export_bookmarks_md_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Export .md</a>
+  </div>
 </header>
 
-<section class="view-pane">
+<section class="view-pane stack">
+  <div class="panel">
+    <%= form_with url: web_bookmarks_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+      <input type="search" name="q" value="<%= @query %>" placeholder="Filter bookmarked issues..." />
+      <select name="priority" style="max-width:160px">
+        <option value="">All Priorities</option>
+        <% Issue::PRIORITIES.each do |prio| %>
+          <option value="<%= prio %>" <%= "selected" if @priority_filter == prio %>><%= prio.capitalize %></option>
+        <% end %>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <% end %>
+  </div>
+
   <div class="panel stack">
     <% if @bookmarks.any? %>
       <% @bookmarks.each do |b| %>
         <div class="row-item">
-          <a href="<%= web_issue_path(b.issue) %>" style="color:#93c5fd;text-decoration:none">
-            <strong>#<%= b.issue.id %></strong> <%= b.issue.title %>
-          </a>
-          <small class="muted"><%= b.issue.column.project.name %> · <%= b.issue.column.name %></small>
+          <div>
+            <a href="<%= web_issue_path(b.issue) %>" style="color:#93c5fd;text-decoration:none">
+              <strong>#<%= b.issue.id %></strong> <%= b.issue.title %>
+            </a>
+            <span class="prio prio-<%= b.issue.priority %>" style="margin-left:6px"><%= b.issue.priority %></span>
+            <small class="muted" style="margin-left:6px"><%= b.issue.column.project.name %> · <%= b.issue.column.name %></small>
+          </div>
+          <%= form_with url: web_destroy_bookmark_path(b), method: :delete, local: true do %>
+            <button type="submit" class="btn btn-ghost btn-xs" title="Remove bookmark">&times;</button>
+          <% end %>
         </div>
       <% end %>
     <% else %>
-      <p class="muted">No bookmarked issues yet. Open any issue and click Bookmark.</p>
+      <p class="muted">No bookmarked issues match your filter.</p>
     <% end %>
   </div>
 </section>

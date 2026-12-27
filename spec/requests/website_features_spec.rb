@@ -45,4 +45,28 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response.content_type).to include("text/csv")
     expect(response.body).to include("Fix login redirect")
   end
+
+  it "supports quick_due, advance_stage, bookmark filtering/export, and notification delete" do
+    patch quick_due_web_issue_path(issue, preset: "today")
+    expect(issue.reload.due_date).not_to be_nil
+
+    patch advance_stage_web_issue_path(issue, direction: "next")
+    expect(issue.reload.column_id).to eq(done_col.id)
+
+    bm = user.bookmarks.create!(issue: issue)
+    get web_bookmarks_path(q: "login")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Fix login redirect")
+
+    get web_export_bookmarks_md_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Bookmarked Issues")
+
+    delete web_destroy_bookmark_path(bm)
+    expect(user.bookmarks.count).to eq(0)
+
+    notif = user.notifications.create!(notifiable: issue)
+    delete web_destroy_notification_path(notif)
+    expect(user.notifications.count).to eq(0)
+  end
 end

@@ -82,6 +82,14 @@
             <% end %>
           <% end %>
         </div>
+        <div class="pill-row" style="margin-top:8px;align-items:center">
+          <small class="muted">Quick Due:</small>
+          <% [ [ "Today", "today" ], [ "+3 Days", "3days" ], [ "Next Week", "next_week" ], [ "Clear", "clear" ] ].each do |label, preset| %>
+            <%= form_with url: quick_due_web_issue_path(@issue, preset: preset), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-xs"><%= label %></button>
+            <% end %>
+          <% end %>
+        </div>
       </div>
 
       <div class="panel stack">
@@ -147,6 +155,15 @@
             </div>
           </div>
         <% end %>
+        <div class="pill-row" style="margin-top:4px;align-items:center">
+          <small class="muted">Quick Reply:</small>
+          <% [ "LGTM 👍", "Needs Info ❓", "Ready for QA 🧪", "Blocked 🚧" ].each do |reply| %>
+            <%= form_with url: comments_web_issue_path(@issue), method: :post, local: true do %>
+              <input type="hidden" name="body" value="<%= reply %>" />
+              <button type="submit" class="btn btn-secondary btn-xs"><%= reply %></button>
+            <% end %>
+          <% end %>
+        </div>
         <%= form_with url: comments_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>
           <input type="text" name="body" placeholder="Write a comment... (@name to mention)" required />
           <button type="submit" class="btn btn-primary btn-sm">Post</button>
@@ -157,7 +174,17 @@
     <!-- Right: Move Column + Worklogs + Activity -->
     <div class="stack">
       <div class="panel stack">
-        <h3>Column: <%= @issue.column.name %></h3>
+        <div class="row-between">
+          <h3>Column: <%= @issue.column.name %></h3>
+          <div style="display:flex;gap:6px">
+            <%= form_with url: advance_stage_web_issue_path(@issue, direction: "prev"), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-xs">&larr; Prev</button>
+            <% end %>
+            <%= form_with url: advance_stage_web_issue_path(@issue, direction: "next"), method: :patch, local: true do %>
+              <button type="submit" class="btn btn-secondary btn-xs">Next &rarr;</button>
+            <% end %>
+          </div>
+        </div>
         <%= form_with url: move_web_issue_path(@issue), method: :patch, local: true, class: "inline-form" do %>
           <select name="column_id">
             <% @columns.each do |col| %>
@@ -255,6 +282,16 @@
             </div>
           </div>
         <% end %>
+        <div class="pill-row" style="margin-top:4px;align-items:center">
+          <small class="muted">Quick Log:</small>
+          <% [ [ "+15m", 15 ], [ "+30m", 30 ], [ "+1h", 60 ], [ "+2h", 120 ] ].each do |label, mins| %>
+            <%= form_with url: worklogs_web_issue_path(@issue), method: :post, local: true do %>
+              <input type="hidden" name="minutes" value="<%= mins %>" />
+              <input type="hidden" name="note" value="Quick log #{label}" />
+              <button type="submit" class="btn btn-secondary btn-xs"><%= label %></button>
+            <% end %>
+          <% end %>
+        </div>
         <%= form_with url: worklogs_web_issue_path(@issue), method: :post, local: true, class: "inline-form" do %>
           <input type="number" name="minutes" min="1" placeholder="Mins" required style="max-width:90px" />
           <input type="text" name="note" placeholder="Work note..." />

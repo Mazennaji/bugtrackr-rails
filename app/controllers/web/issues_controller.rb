@@ -14,7 +14,8 @@ class Web::IssuesController < Web::BaseController
     @issue = Issue.new(
       title: template&.title_prefix,
       description: template&.description_template,
-      priority: template&.default_priority || "medium"
+      priority: template&.default_priority || "medium",
+      due_date: params[:due_date].present? ? params[:due_date] : nil
     )
   end
 
@@ -329,6 +330,34 @@ class Web::IssuesController < Web::BaseController
   def clear_completed_subtasks
     count = @issue.subtasks.where(completed: true).delete_all
     redirect_to web_issue_path(@issue), notice: "Cleared #{count} completed subtask(s)."
+  end
+
+  def quick_due
+    preset = params[:preset].to_s
+    new_date = case preset
+    when "today" then Time.current.end_of_day
+    when "3days" then 3.days.from_now.end_of_day
+    when "next_week" then 7.days.from_now.end_of_day
+    when "clear" then nil
+    else
+      return redirect_to web_issue_path(@issue), alert: "Invalid due date preset."
+    end
+    @issue.update!(due_date: new_date)
+    redirect_to web_issue_path(@issue), notice: new_date ? "Due date set to #{new_date.to_date}." : "Due date cleared."
+  end
+
+  def advance_stage
+    cols = current_project.columns.order(:position).to_a
+    idx = cols.index { |c| c.id == @issue.column_id }
+    return redirect_to web_issue_path(@issue), alert: "Column not found." unless idx
+
+    offset = params[:direction] == "prev" ? -1 : 1
+    target = cols[idx + offset]
+    return redirect_to web_issue_path(@issue), alert: "Already at edge stage." unless target
+
+    @issue.update!(column: target)
+    @issue.record_activity!(user: current_user, action: "moved", metadata: { to: target.name })
+    redirect_to web_issue_path(@issue), notice: "Moved ##{@issue.id} to #{target.name}."
   end
 
   private

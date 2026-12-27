@@ -66,7 +66,29 @@ class Web::WorkspaceController < Web::BaseController
   end
 
   def bookmarks
-    @bookmarks = current_user.bookmarks.includes(issue: { column: :project }).order(created_at: :desc)
+    @query = params[:q].to_s.strip
+    @priority_filter = Issue::PRIORITIES.include?(params[:priority]) ? params[:priority] : ""
+    scope = current_user.bookmarks.includes(issue: { column: :project }).order(created_at: :desc)
+    @bookmarks = scope.select do |b|
+      matches_q = @query.blank? || b.issue.title.downcase.include?(@query.downcase)
+      matches_p = @priority_filter.blank? || b.issue.priority == @priority_filter
+      matches_q && matches_p
+    end
+  end
+
+  def destroy_bookmark
+    current_user.bookmarks.find(params[:id]).destroy
+    redirect_to web_bookmarks_path, notice: "Bookmark removed."
+  end
+
+  def export_bookmarks_md
+    bookmarks = current_user.bookmarks.includes(issue: { column: :project }).order(created_at: :desc)
+    lines = [ "# Bookmarked Issues (#{bookmarks.size})", "" ]
+    bookmarks.each do |b|
+      i = b.issue
+      lines << "- **##{i.id} #{i.title}** [#{i.priority}] (#{i.column.project.name} / #{i.column.name})"
+    end
+    send_data lines.join("\n"), filename: "bookmarked-issues.md", type: "text/markdown; charset=utf-8"
   end
 
   def sprints
@@ -144,6 +166,11 @@ class Web::WorkspaceController < Web::BaseController
   def mark_all_notifications_read
     current_user.notifications.unread.update_all(read_at: Time.current)
     redirect_to web_notifications_path, notice: "All notifications marked as read."
+  end
+
+  def destroy_notification
+    current_user.notifications.find(params[:id]).destroy
+    redirect_to web_notifications_path(filter: params[:filter]), notice: "Notification deleted."
   end
 
   def clear_read_notifications

@@ -67,6 +67,9 @@
             <% else %>
               <small class="muted">Read</small>
             <% end %>
+            <%= form_with url: web_destroy_notification_path(n, filter: @filter), method: :delete, local: true do %>
+              <button type="submit" class="btn btn-ghost btn-xs" title="Delete notification">&times;</button>
+            <% end %>
           </div>
         </div>
       <% end %>

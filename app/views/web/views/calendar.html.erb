@@ -28,7 +28,10 @@
         <% (@calendar_start..@calendar_end).each do |day| %>
           <% day_issues = @issues_by_date[day] || [] %>
           <div class="cal-cell <%= 'cal-other-month' if day.month != @month_start.month %> <%= 'cal-today' if day == Date.current %>">
-            <div class="cal-date-num"><%= day.day %></div>
+            <div class="cal-date-num" style="display:flex;justify-content:space-between;align-items:center">
+              <span><%= day.day %></span>
+              <a href="<%= new_web_issue_path(due_date: day.strftime('%Y-%m-%dT17:00')) %>" title="Add issue due <%= day %>" style="text-decoration:none;opacity:0.65;font-size:0.8rem">+</a>
+            </div>
             <div class="cal-events">
               <% day_issues.each do |issue| %>
                 <a href="<%= web_issue_path(issue) %>" class="cal-event prio-<%= issue.priority %>" title="#<%= issue.id %> <%= issue.title %>">
