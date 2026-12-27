@@ -254,6 +254,16 @@ Rails.application.routes.draw do
     get "sprint_seeder", to: "governance#sprint_seeder"
     post "sprint_seeder/create", to: "governance#create_seeded_sprint", as: :create_seeded_sprint
     get "momentum", to: "governance#momentum"
+    get "worklog_burn", to: "governance#worklog_burn"
+    get "carryover_risk", to: "governance#carryover_risk"
+    get "label_contrast", to: "governance#label_contrast"
+    get "crunch_radar", to: "governance#crunch_radar"
+    get "contributor_matrix", to: "governance#contributor_matrix"
+    get "bulk_archive", to: "governance#bulk_archive"
+    post "bulk_archive/execute", to: "governance#execute_bulk_archive", as: :execute_bulk_archive
+    get "webhook_health", to: "governance#webhook_health"
+    get "exec_summary", to: "governance#exec_summary"
+    get "exec_summary/download", to: "governance#download_exec_summary", as: :download_exec_summary
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"
