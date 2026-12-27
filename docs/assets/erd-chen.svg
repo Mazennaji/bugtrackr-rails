@@ -4,9 +4,6 @@
       <stop offset="0%" stop-color="#0b1120"/>
       <stop offset="100%" stop-color="#0f172a"/>
     </linearGradient>
-    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.45"/>
-    </filter>
   </defs>
 
   <rect width="1800" height="1320" fill="url(#bgGrad)"/>
@@ -125,7 +122,7 @@
 
   <!-- ==================== STRONG ENTITIES ==================== -->
   <!-- USERS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="60" y="185" width="170" height="68" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="2.5"/>
     <text x="145" y="213" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">USERS</text>
     <text x="145" y="233" text-anchor="middle" fill="#94a3b8" font-size="11">Strong Entity (id PK)</text>
@@ -144,7 +141,7 @@
   <line x1="270" y1="144" x2="215" y2="185" stroke="#64748b" stroke-width="1.2"/>
 
   <!-- TEAMS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="890" y="185" width="150" height="68" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="2.5"/>
     <text x="965" y="213" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">TEAMS</text>
     <text x="965" y="233" text-anchor="middle" fill="#94a3b8" font-size="11">Strong Entity (id PK)</text>
@@ -154,7 +151,7 @@
   <line x1="965" y1="148" x2="965" y2="185" stroke="#64748b" stroke-width="1.2"/>
 
   <!-- PROJECTS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="885" y="455" width="160" height="68" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="2.5"/>
     <text x="965" y="483" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">PROJECTS</text>
     <text x="965" y="503" text-anchor="middle" fill="#94a3b8" font-size="11">Strong Entity (id PK)</text>
@@ -165,7 +162,7 @@
   <line x1="850" y1="412" x2="905" y2="455" stroke="#64748b" stroke-width="1.2"/>
 
   <!-- SPRINTS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="1325" y="455" width="150" height="64" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="2.5"/>
     <text x="1400" y="483" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">SPRINTS</text>
     <text x="1400" y="503" text-anchor="middle" fill="#94a3b8" font-size="11">Strong Entity (id PK)</text>
@@ -175,7 +172,7 @@
   <line x1="1400" y1="413" x2="1400" y2="455" stroke="#64748b" stroke-width="1.2"/>
 
   <!-- ISSUES -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="420" y="700" width="190" height="70" rx="6" fill="#1e293b" stroke="#f8fafc" stroke-width="2.5"/>
     <text x="515" y="728" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700">ISSUES</text>
     <text x="515" y="748" text-anchor="middle" fill="#94a3b8" font-size="11">Core Entity (id PK, priority, due_date)</text>
@@ -185,7 +182,7 @@
   <line x1="365" y1="685" x2="420" y2="715" stroke="#64748b" stroke-width="1.2"/>
 
   <!-- ACTIVE STORAGE BLOBS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="1395" y="700" width="225" height="70" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
     <text x="1507" y="728" text-anchor="middle" fill="#fef3c7" font-size="14" font-weight="700">ACTIVE_STORAGE_BLOBS</text>
     <text x="1507" y="748" text-anchor="middle" fill="#fcd34d" font-size="11">Strong Entity (id PK, key, checksum)</text>
@@ -193,7 +190,7 @@
 
   <!-- ==================== WEAK ENTITIES (DOUBLE BORDER) ==================== -->
   <!-- TEAM_MEMBERS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="555" y="185" width="140" height="68" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="560" y="190" width="130" height="58" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="625" y="213" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">TEAM_MEMBERS</text>
@@ -201,7 +198,7 @@
   </g>
 
   <!-- TEAM_INVITATIONS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="1290" y="185" width="165" height="68" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="1295" y="190" width="155" height="58" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="1372" y="213" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">TEAM_INVITATIONS</text>
@@ -209,7 +206,7 @@
   </g>
 
   <!-- NOTIFICATIONS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="165" y="365" width="165" height="64" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="170" y="370" width="155" height="54" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="247" y="393" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">NOTIFICATIONS</text>
@@ -217,7 +214,7 @@
   </g>
 
   <!-- COLUMNS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="430" y="455" width="160" height="64" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="435" y="460" width="150" height="54" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="510" y="483" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">COLUMNS</text>
@@ -225,7 +222,7 @@
   </g>
 
   <!-- PROJECT CONFIG WEAK ENTITIES GROUP -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="1325" y="575" width="415" height="90" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="1330" y="580" width="405" height="80" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="1532" y="604" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">PROJECT-DEPENDENT WEAK ENTITIES (1:N)</text>
@@ -234,42 +231,42 @@
   </g>
 
   <!-- ISSUE WEAK ENTITIES ROW -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="75" y="910" width="170" height="65" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="80" y="915" width="160" height="55" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="160" y="938" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">COMMENTS</text>
     <text x="160" y="956" text-anchor="middle" fill="#7dd3fc" font-size="10">Weak (partial: created_at)</text>
   </g>
 
-  <g filter="url(#shadow)">
+  <g>
     <rect x="285" y="910" width="170" height="65" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="290" y="915" width="160" height="55" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="370" y="938" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">SUBTASKS</text>
     <text x="370" y="956" text-anchor="middle" fill="#7dd3fc" font-size="10">Weak (partial: position)</text>
   </g>
 
-  <g filter="url(#shadow)">
+  <g>
     <rect x="485" y="910" width="170" height="65" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="490" y="915" width="160" height="55" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="570" y="938" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">WORKLOGS</text>
     <text x="570" y="956" text-anchor="middle" fill="#7dd3fc" font-size="10">Weak (partial: logged_on)</text>
   </g>
 
-  <g filter="url(#shadow)">
+  <g>
     <rect x="685" y="910" width="170" height="65" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="690" y="915" width="160" height="55" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="770" y="938" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">ACTIVITIES</text>
     <text x="770" y="956" text-anchor="middle" fill="#7dd3fc" font-size="10">Weak (partial: action)</text>
   </g>
 
-  <g filter="url(#shadow)">
+  <g>
     <rect x="885" y="910" width="180" height="65" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="890" y="915" width="170" height="55" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="975" y="938" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700">ISSUE_LABELS &amp; DEPS</text>
     <text x="975" y="956" text-anchor="middle" fill="#7dd3fc" font-size="10">Weak M:N (issue_id+fk)</text>
   </g>
 
-  <g filter="url(#shadow)">
+  <g>
     <rect x="1090" y="910" width="185" height="65" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="1095" y="915" width="175" height="55" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="1182" y="938" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700">WATCHERS &amp; BOOKMARKS</text>
@@ -277,7 +274,7 @@
   </g>
 
   <!-- COMMENT_REACTIONS -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="70" y="1040" width="185" height="64" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
     <rect x="75" y="1045" width="175" height="54" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
     <text x="162" y="1068" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">COMMENT_REACTIONS</text>
@@ -285,14 +282,14 @@
   </g>
 
   <!-- ACTIVE STORAGE WEAK ENTITIES -->
-  <g filter="url(#shadow)">
+  <g>
     <rect x="1300" y="910" width="190" height="65" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
     <rect x="1305" y="915" width="180" height="55" rx="3" fill="none" stroke="#f59e0b" stroke-width="1.4"/>
     <text x="1395" y="938" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">STORAGE_ATTACHMENTS</text>
     <text x="1395" y="956" text-anchor="middle" fill="#fcd34d" font-size="10">Weak (partial: name, record)</text>
   </g>
 
-  <g filter="url(#shadow)">
+  <g>
     <rect x="1520" y="910" width="205" height="65" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
     <rect x="1525" y="915" width="195" height="55" rx="3" fill="none" stroke="#f59e0b" stroke-width="1.4"/>
     <text x="1622" y="938" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">STORAGE_VARIANT_RECORDS</text>

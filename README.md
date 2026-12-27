@@ -17,7 +17,7 @@ BugTrackr is a full-stack issue tracking and Kanban project management platform 
 ## System Architecture
 
 <p align="center">
-  <img src="docs/assets/system-architecture.svg" alt="BugTrackr System Architecture" width="100%" />
+  <img src="docs/assets/system-architecture.svg" alt="BugTrackr System Architecture" width="960" />
 </p>
 
 > **System Design Tiers**: Presentation UI & API Clients, Edge Security & Auth Middleware (Rate Limiting, CSRF, JWT HS256, RBAC), Web & API v1 Routing, 48 Modular Domain Services, Asynchronous Job & Webhook Bus, Relational Database (23 tables) & Active Storage, and Automated Quality Gates.
@@ -34,7 +34,7 @@ BugTrackr is a full-stack issue tracking and Kanban project management platform 
 ## Entity Relationship Diagram
 
 <p align="center">
-  <img src="docs/assets/erd-chen.svg" alt="BugTrackr ERD in Chen Notation" width="100%" />
+  <img src="docs/assets/erd-chen.svg" alt="BugTrackr ERD in Chen Notation" width="960" />
 </p>
 
 > **Chen ERD Modeling**: Includes Strong Entities (`users`, `teams`, `projects`, `sprints`, `issues`, `active_storage_blobs`), Weak Entities (double-bordered rectangles such as `columns`, `comments`, `subtasks`, `worklogs`, `activities`, `comment_reactions`, `team_members`, `team_invitations`, `issue_labels`, `issue_dependencies`, `issue_watchers`, `bookmarks`, `active_storage_attachments`), Identifying Relationships (double-bordered diamonds with total participation double lines), explicit `1:N` / `M:N` `(min,max)` cardinalities, plus derived and multivalued attributes.
