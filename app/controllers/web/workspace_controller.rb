@@ -204,8 +204,39 @@ class Web::WorkspaceController < Web::BaseController
   end
 
   def team
-    @members = current_team ? current_team.team_members.includes(:user).order(:created_at) : []
-    @invitations = current_team ? current_team.team_invitations.pending.order(created_at: :desc) : []
+    @query = params[:q].to_s.strip
+    @role_filter = TeamMember::ROLES.include?(params[:role]) ? params[:role] : ""
+    if current_team
+      members = current_team.team_members.includes(:user).order(:created_at).to_a
+      if @query.present?
+        q_down = @query.downcase
+        members = members.select { |m| m.user.name.downcase.include?(q_down) || m.user.email.downcase.include?(q_down) }
+      end
+      members = members.select { |m| m.role == @role_filter } if @role_filter.present?
+      @members = members
+      @invitations = current_team.team_invitations.pending.order(created_at: :desc)
+    else
+      @members = []
+      @invitations = []
+    end
+  end
+
+  def export_team_csv
+    return redirect_to web_team_path, alert: "Create a team first." unless current_team
+
+    escape = ->(val) { "\"#{val.to_s.gsub('"', '""')}\"" }
+    rows = [ [ "Name", "Email", "Role", "Joined At" ].map(&escape).join(",") ]
+    current_team.team_members.includes(:user).order(:created_at).each do |m|
+      rows << [ m.user.name, m.user.email, m.role, m.created_at.to_date ].map(&escape).join(",")
+    end
+    send_data "#{rows.join("\n")}\n", filename: "#{current_team.name.parameterize.presence || 'team'}-roster.csv", type: "text/csv; charset=utf-8"
+  end
+
+  def destroy_invitation
+    return redirect_to web_team_path, alert: "Create a team first." unless current_team
+
+    current_team.team_invitations.find(params[:id]).destroy
+    redirect_to web_team_path, notice: "Invitation revoked."
   end
 
   def invite_member
@@ -442,6 +473,28 @@ class Web::WorkspaceController < Web::BaseController
     hook = current_project.webhooks.find(params[:id])
     hook.update!(active: !hook.active?)
     redirect_to web_webhooks_path, notice: "Webhook #{hook.active? ? 'activated' : 'paused'}."
+  end
+
+  def rotate_webhook_secret
+    return redirect_to web_webhooks_path, alert: "Select a project first." unless current_project
+
+    hook = current_project.webhooks.find(params[:id])
+    hook.update!(secret: SecureRandom.hex(24))
+    redirect_to web_webhooks_path, notice: "Rotated HMAC signing secret for webhook ##{hook.id}."
+  end
+
+  def pause_all_webhooks
+    return redirect_to web_webhooks_path, alert: "Select a project first." unless current_project
+
+    count = current_project.webhooks.where(active: true).update_all(active: false, updated_at: Time.current)
+    redirect_to web_webhooks_path, notice: "Paused #{count} active webhook(s)."
+  end
+
+  def resume_all_webhooks
+    return redirect_to web_webhooks_path, alert: "Select a project first." unless current_project
+
+    count = current_project.webhooks.where(active: false).update_all(active: true, updated_at: Time.current)
+    redirect_to web_webhooks_path, notice: "Resumed #{count} paused webhook(s)."
   end
 
   def test_webhook

@@ -23,6 +23,14 @@
         <% end %>
 
         <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px" class="stack">
+          <strong style="font-size:0.88rem">Quick Add Board Column</strong>
+          <%= form_with url: web_create_settings_column_path, method: :post, local: true, class: "inline-form", style: "margin-top:0" do %>
+            <input type="text" name="name" placeholder="e.g. QA Review" required />
+            <button type="submit" class="btn btn-secondary btn-sm">+ Add Column</button>
+          <% end %>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px" class="stack">
           <strong style="font-size:0.88rem">Export &amp; Backup</strong>
           <div class="pill-row" style="margin-top:0">
             <a href="<%= web_export_csv_path %>" class="btn btn-secondary btn-sm">Export Issues CSV</a>

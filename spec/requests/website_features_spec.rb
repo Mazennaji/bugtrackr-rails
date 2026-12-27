@@ -97,4 +97,32 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.content_type).to include("application/json")
   end
+
+  it "supports issues_list CSV export, team filter/CSV/revoke, webhook rotate/pause/resume, and settings column add" do
+    get web_export_issues_list_csv_path(unassigned: "1")
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("text/csv")
+
+    get web_export_team_csv_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(user.email)
+
+    inv = team.team_invitations.create!(email: "newdev@example.com", role: "developer", invited_by: user)
+    delete web_destroy_invitation_path(inv)
+    expect(team.team_invitations.count).to eq(0)
+
+    hook = project.webhooks.create!(url: "https://hooks.example.com/test", events: [ "issue.created" ])
+    old_secret = hook.secret
+    post web_rotate_webhook_secret_path(hook)
+    expect(hook.reload.secret).not_to eq(old_secret)
+
+    post web_pause_all_webhooks_path
+    expect(hook.reload.active).to be(false)
+
+    post web_resume_all_webhooks_path
+    expect(hook.reload.active).to be(true)
+
+    post web_create_settings_column_path, params: { name: "QA Review" }
+    expect(project.columns.where(name: "QA Review")).to exist
+  end
 end

@@ -1,5 +1,10 @@
 <header class="topbar">
   <div class="topbar-left"><h2><%= current_team ? "#{current_team.name} — Team & Invitations" : "Team & Invitations" %></h2></div>
+  <div class="topbar-actions">
+    <% if current_team %>
+      <a href="<%= web_export_team_csv_path %>" class="btn btn-secondary btn-sm">Export Roster CSV</a>
+    <% end %>
+  </div>
 </header>
 
 <section class="view-pane stack">
@@ -7,6 +12,18 @@
     <!-- Members List -->
     <div class="panel stack">
       <h3>Team Members (<%= @members.size %>)</h3>
+      <% if current_team %>
+        <%= form_with url: web_team_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+          <input type="search" name="q" value="<%= @query %>" placeholder="Search name or email..." />
+          <select name="role" style="max-width:130px">
+            <option value="">All Roles</option>
+            <% TeamMember::ROLES.each do |r| %>
+              <option value="<%= r %>" <%= "selected" if @role_filter == r %>><%= r %></option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        <% end %>
+      <% end %>
       <% @members.each do |m| %>
         <div class="row-item">
           <div>
@@ -62,7 +79,12 @@
         <% @invitations.each do |inv| %>
           <div class="row-item">
             <span><strong><%= inv.email %></strong> (<%= inv.role %>)</span>
-            <code style="font-size:0.72rem;color:#93c5fd"><%= inv.token %></code>
+            <div style="display:flex;align-items:center;gap:6px">
+              <code style="font-size:0.72rem;color:#93c5fd"><%= inv.token %></code>
+              <%= form_with url: web_destroy_invitation_path(inv), method: :delete, local: true do %>
+                <button type="submit" class="btn btn-ghost btn-xs" title="Revoke invitation">&times;</button>
+              <% end %>
+            </div>
           </div>
         <% end %>
       <% end %>
