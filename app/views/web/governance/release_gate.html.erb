@@ -1,0 +1,77 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Release Readiness &amp; Launch Gate</h2>
+    <% if @gate %>
+      <span class="color-pill" style="background:<%= @gate[:verdict_color] %>"><%= @gate[:verdict] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions" style="display:flex;gap:8px;align-items:center">
+    <% if current_project %>
+      <a href="<%= web_download_release_gate_path(sprint_id: @sprint&.id) %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download Sign-Off (.md)</a>
+    <% end %>
+    <a href="<%= web_release_notes_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Release Notes</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if current_project && @gate %>
+    <div class="panel">
+      <%= form_with url: web_release_gate_path, method: :get, local: true, class: "inline-form", style: "margin:0" do %>
+        <select name="sprint_id" style="max-width:260px">
+          <option value="">Full Project Release Scope</option>
+          <% @sprints.each do |sp| %>
+            <option value="<%= sp.id %>" <%= "selected" if @sprint&.id == sp.id %>><%= sp.name %> (<%= sp.status %>)</option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Run Gate Audit</button>
+      <% end %>
+    </div>
+
+    <div class="card-grid">
+      <div class="panel" style="border-left:4px solid <%= @gate[:verdict_color] %>">
+        <small class="muted">Launch Verdict</small>
+        <h2 style="margin:6px 0 2px 0;color:<%= @gate[:verdict_color] %>"><%= @gate[:verdict] %></h2>
+        <small class="muted"><%= @gate[:scope_label] %></small>
+      </div>
+      <div class="panel">
+        <small class="muted">Gate Checks Passed</small>
+        <h2 style="margin:6px 0 2px 0"><%= @gate[:pass_count] %> / <%= @gate[:gates].size %></h2>
+        <small class="muted"><%= @gate[:warn_count] %> warnings · <%= @gate[:fail_count] %> failed</small>
+      </div>
+      <div class="panel">
+        <small class="muted">Release Scope Progress</small>
+        <h2 style="margin:6px 0 2px 0"><%= @gate[:done_count] %> / <%= @gate[:total_count] %></h2>
+        <small class="muted"><%= @gate[:open_count] %> remaining open</small>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3>6-Point Launch Checklist Audit</h3>
+      <% @gate[:gates].each do |g| %>
+        <div class="row-item" style="border-left:4px solid <%= g[:color] %>;flex-wrap:wrap;gap:10px">
+          <div>
+            <strong><%= g[:title] %></strong>
+            <div class="muted" style="font-size:0.82rem"><%= g[:detail] %></div>
+          </div>
+          <span class="color-pill" style="background:<%= g[:color] %>;font-size:0.74rem"><%= g[:status].upcase %> · <%= g[:metric] %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @gate[:blocking_items].any? %>
+      <div class="panel stack">
+        <h3>Launch Blockers Requiring Action</h3>
+        <% @gate[:blocking_items].each do |issue| %>
+          <div class="row-item">
+            <a href="<%= web_issue_path(issue) %>" style="color:#93c5fd;text-decoration:none;font-weight:700">
+              #<%= issue.id %> <%= issue.title %>
+            </a>
+            <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="panel"><p class="muted">Select or create a project first.</p></div>
+  <% end %>
+</section>
