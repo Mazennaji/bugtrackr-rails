@@ -92,11 +92,36 @@ class Web::WorkspaceController < Web::BaseController
   end
 
   def sprints
-    @sprints = current_project ? current_project.sprints.order(created_at: :desc) : []
+    @status_filter = Sprint::STATUSES.include?(params[:status]) ? params[:status] : ""
+    if current_project
+      scope = current_project.sprints.order(created_at: :desc)
+      scope = scope.where(status: @status_filter) if @status_filter.present?
+      @sprints = scope
+    else
+      @sprints = []
+    end
   end
 
   def labels
-    @labels = current_project ? current_project.labels.includes(:issues).order(:name) : []
+    @query = params[:q].to_s.strip
+    @unused_only = params[:unused] == "1"
+    if current_project
+      scope = current_project.labels.includes(:issues).order(:name).to_a
+      scope = scope.select { |l| l.name.downcase.include?(@query.downcase) } if @query.present?
+      scope = scope.select { |l| l.issues.empty? } if @unused_only
+      @labels = scope
+    else
+      @labels = []
+    end
+  end
+
+  def purge_unused_labels
+    return redirect_to web_labels_path, alert: "Select a project first." unless current_project
+
+    unused = current_project.labels.left_joins(:issue_labels).where(issue_labels: { id: nil })
+    count = unused.count
+    unused.destroy_all
+    redirect_to web_labels_path, notice: "Removed #{count} unused label(s)."
   end
 
   def create_label
@@ -263,6 +288,28 @@ class Web::WorkspaceController < Web::BaseController
   def destroy_template
     current_project.issue_templates.find(params[:id]).destroy
     redirect_to web_templates_path, notice: "Template deleted."
+  end
+
+  def clone_template
+    return redirect_to web_templates_path, alert: "Select a project first." unless current_project
+
+    tpl = current_project.issue_templates.find(params[:id])
+    copy = current_project.issue_templates.create!(
+      name: "#{tpl.name} (Copy)",
+      title_prefix: tpl.title_prefix,
+      description_template: tpl.description_template,
+      default_priority: tpl.default_priority
+    )
+    redirect_to web_templates_path, notice: "Cloned template '#{copy.name}'."
+  end
+
+  def export_templates_json
+    return redirect_to web_templates_path, alert: "Select a project first." unless current_project
+
+    payload = current_project.issue_templates.order(:name).map do |t|
+      { name: t.name, title_prefix: t.title_prefix, default_priority: t.default_priority, description_template: t.description_template }
+    end
+    send_data JSON.pretty_generate(payload), filename: "#{current_project.name.parameterize.presence || 'project'}-templates.json", type: "application/json; charset=utf-8"
   end
 
   def update_template
@@ -447,10 +494,22 @@ class Web::WorkspaceController < Web::BaseController
   def create_sprint
     return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
 
-    current_project.sprints.create!(name: params[:name], goal: params[:goal])
+    current_project.sprints.create!(
+      name: params[:name],
+      goal: params[:goal],
+      starts_at: params[:starts_at].presence,
+      ends_at: params[:ends_at].presence
+    )
     redirect_to web_sprints_path, notice: "Sprint created."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to web_sprints_path, alert: e.message
+  end
+
+  def destroy_sprint
+    return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
+
+    current_project.sprints.find(params[:id]).destroy
+    redirect_to web_sprints_path, notice: "Sprint deleted."
   end
 
   def start_sprint

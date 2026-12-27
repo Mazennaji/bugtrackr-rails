@@ -3,10 +3,19 @@
 </header>
 
 <section class="view-pane stack">
+  <div class="pill-row" style="margin-top:0">
+    <a href="<%= web_sprints_path %>" class="btn btn-sm <%= @status_filter.blank? ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none">All</a>
+    <% Sprint::STATUSES.each do |st| %>
+      <a href="<%= web_sprints_path(status: st) %>" class="btn btn-sm <%= @status_filter == st ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none"><%= st.capitalize %></a>
+    <% end %>
+  </div>
+
   <div class="panel">
     <%= form_with url: web_sprints_path, method: :post, local: true, class: "inline-form" do %>
       <input type="text" name="name" placeholder="Sprint name (e.g. Sprint 1)" required />
       <input type="text" name="goal" placeholder="Sprint goal..." />
+      <input type="date" name="starts_at" title="Start date" />
+      <input type="date" name="ends_at" title="End date" />
       <button type="submit" class="btn btn-primary btn-sm">+ Create Sprint</button>
     <% end %>
   </div>
@@ -29,6 +38,11 @@
           <% elsif s.status == "active" %>
             <%= form_with url: web_complete_sprint_path(s), method: :patch, local: true do %>
               <button type="submit" class="btn btn-secondary btn-sm">Complete</button>
+            <% end %>
+          <% end %>
+          <% unless s.status == "active" %>
+            <%= form_with url: web_destroy_sprint_path(s), method: :delete, local: true do %>
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
             <% end %>
           <% end %>
         </div>

@@ -10,6 +10,9 @@
       <%= form_with url: web_seed_labels_path, method: :post, local: true do %>
         <button type="submit" class="btn btn-secondary btn-sm">+ Seed 8 Standard Labels</button>
       <% end %>
+      <%= form_with url: web_purge_unused_labels_path, method: :delete, local: true do %>
+        <button type="submit" class="btn btn-ghost btn-sm">Purge Unused</button>
+      <% end %>
     <% end %>
     <a href="<%= web_label_insights_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Label Analytics</a>
   </div>
@@ -17,11 +20,16 @@
 
 <section class="view-pane stack">
   <% if current_project %>
-    <div class="panel">
+    <div class="panel stack">
       <%= form_with url: web_labels_path, method: :post, local: true, class: "inline-form" do %>
         <input type="text" name="name" placeholder="Label name (e.g. bug, urgent, ui)" required />
         <input type="color" name="color" value="#ef4444" style="width:52px;padding:3px;height:38px" />
         <button type="submit" class="btn btn-primary btn-sm">+ Create Label</button>
+      <% end %>
+      <%= form_with url: web_labels_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+        <input type="search" name="q" value="<%= @query %>" placeholder="Search labels..." />
+        <label style="flex-direction:row;align-items:center;gap:4px;font-size:0.82rem"><input type="checkbox" name="unused" value="1" <%= "checked" if @unused_only %> /> Unused only</label>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
       <% end %>
     </div>
 

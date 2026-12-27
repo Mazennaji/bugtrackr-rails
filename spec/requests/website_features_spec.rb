@@ -69,4 +69,32 @@ RSpec.describe "Interactive Website Features", type: :request do
     delete web_destroy_notification_path(notif)
     expect(user.notifications.count).to eq(0)
   end
+
+  it "supports my_tasks export/complete, label purge, sprint status filter/delete, and template clone/export" do
+    issue.update!(assignee: user)
+    get web_export_my_tasks_md_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Fix login redirect")
+
+    post web_complete_my_task_path(issue)
+    expect(issue.reload.column_id).to eq(done_col.id)
+
+    project.labels.create!(name: "UnusedTag", color: "#ef4444")
+    delete web_purge_unused_labels_path
+    expect(project.labels.where(name: "UnusedTag")).to be_empty
+
+    sprint = project.sprints.create!(name: "Planned S", status: "planned")
+    get web_sprints_path(status: "planned")
+    expect(response.body).to include("Planned S")
+    delete web_destroy_sprint_path(sprint)
+    expect(project.sprints.count).to eq(0)
+
+    tpl = project.issue_templates.create!(name: "Bug", title_prefix: "[BUG] ", default_priority: "high")
+    post web_clone_template_path(tpl)
+    expect(project.issue_templates.where(name: "Bug (Copy)")).to exist
+
+    get web_export_templates_json_path
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("application/json")
+  end
 end
