@@ -1,0 +1,76 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Capacity &amp; Velocity Planner</h2>
+    <% if current_project && @capacity %>
+      <span class="status-pill online">Avg velocity: <%= @capacity[:avg_velocity] %> issues/sprint</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect team capacity.</p></div>
+  <% else %>
+    <div class="panel">
+      <%= form_with url: web_capacity_path, method: :get, local: true, style: "display:flex;align-items:center;gap:12px;flex-wrap:wrap" do %>
+        <label for="wip_limit"><strong>WIP Limit per Member</strong></label>
+        <input type="number" id="wip_limit" name="wip_limit" value="<%= @wip_limit %>" min="1" max="25" class="input" style="width:90px">
+        <button type="submit" class="btn btn-primary btn-sm">Recalculate</button>
+      <% end %>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Open Issues</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @capacity[:total_open] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Unassigned</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @capacity[:unassigned_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Team Utilization</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @capacity[:team_utilization_pct] %>%</div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Member Workload</h3>
+      <% if @capacity[:member_loads].empty? %>
+        <p class="muted">No team members found.</p>
+      <% else %>
+        <% @capacity[:member_loads].each do |m| %>
+          <% color = m[:capacity_status] == :overloaded ? '#ef4444' : (m[:capacity_status] == :near_capacity ? '#f59e0b' : '#22c55e') %>
+          <div class="row-item" style="border-left:4px solid <%= color %>;flex-wrap:wrap;gap:12px">
+            <div>
+              <strong><%= m[:user].name %></strong>
+              <small class="muted">
+                Open: <%= m[:open_count] %> / <%= @capacity[:wip_limit] %> (<%= m[:utilization_pct] %>%)
+                &middot; High/Critical: <%= m[:high_priority_count] %>
+                &middot; Overdue: <%= m[:overdue_count] %>
+              </small>
+            </div>
+            <span class="col-count"><%= m[:capacity_status].to_s.tr('_', ' ').upcase %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Recent Completed Sprints</h3>
+      <% if @capacity[:sprint_history].empty? %>
+        <p class="muted">No completed sprints recorded yet.</p>
+      <% else %>
+        <% @capacity[:sprint_history].each do |s| %>
+          <div class="row-item">
+            <strong><%= s[:sprint].name %></strong>
+            <span class="col-count"><%= s[:completed_issues] %> / <%= s[:total_issues] %> done (<%= s[:completion_rate] %>%)</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

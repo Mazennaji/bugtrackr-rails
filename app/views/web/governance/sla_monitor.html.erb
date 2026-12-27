@@ -1,0 +1,63 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>SLA &amp; Escalation Monitor</h2>
+    <% if current_project && @sla %>
+      <span class="status-pill <%= @sla[:breached_count].zero? ? 'online' : 'offline' %>">
+        <%= @sla[:compliance_rate] %>% compliant
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to monitor SLA targets.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Breached SLA</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#ef4444"><%= @sla[:breached_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">At Risk (&ge;75%)</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @sla[:at_risk_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Healthy Active</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @sla[:healthy_count] %></div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Active Issue SLA Queue</h3>
+      <% if @sla[:entries].empty? %>
+        <p class="muted">No active issues in this project.</p>
+      <% else %>
+        <% @sla[:entries].each do |entry| %>
+          <% issue = entry[:issue] %>
+          <% border_color = entry[:sla_status] == :breached ? '#ef4444' : (entry[:sla_status] == :at_risk ? '#f59e0b' : '#22c55e') %>
+          <div class="row-item" style="border-left:4px solid <%= border_color %>;flex-wrap:wrap;gap:12px">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong>#<%= issue.id %> <%= issue.title %></strong>
+                <span class="col-count"><%= entry[:priority].capitalize %></span>
+                <span class="col-count"><%= entry[:sla_status].to_s.tr('_', ' ').upcase %></span>
+              </div>
+              <small class="muted">
+                Age: <%= entry[:age_hours] %>h / Target: <%= entry[:target_hours] %>h (<%= entry[:utilization_pct] %>%)
+                <% if issue.assignee %> &middot; Assignee: <%= issue.assignee.name %><% end %>
+              </small>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+              <%= button_to "Escalate", web_escalate_sla_path(issue), method: :post, class: "btn btn-primary btn-sm" %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

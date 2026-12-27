@@ -1,0 +1,65 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Scope Creep Tracker</h2>
+    <% if current_project && @creep && @creep[:sprint] %>
+      <span class="status-pill <%= @creep[:scope_creep_pct] <= 20 ? 'online' : 'offline' %>">
+        <%= @creep[:scope_creep_pct] %>% creep
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect sprint scope creep.</p></div>
+  <% elsif @creep[:sprint].nil? %>
+    <div class="panel"><p class="muted">No sprints found in this project.</p></div>
+  <% else %>
+    <div class="panel">
+      <%= form_with url: web_scope_creep_path, method: :get, local: true, style: "display:flex;align-items:center;gap:12px;flex-wrap:wrap" do %>
+        <label for="sprint_id"><strong>Sprint</strong></label>
+        <select id="sprint_id" name="sprint_id" class="input">
+          <% @sprints.each do |sp| %>
+            <option value="<%= sp.id %>" <%= 'selected' if @creep[:sprint].id == sp.id %>><%= sp.name %> (<%= sp.status %>)</option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Analyze</button>
+      <% end %>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Initial Baseline</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @creep[:initial_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Added Mid-Sprint</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @creep[:added_count] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Scope Creep %</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @creep[:scope_creep_pct] %>%</div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h3 style="margin:0">Mid-Sprint Additions</h3>
+      <% if @creep[:added_issues].empty? %>
+        <p class="muted">No unplanned additions after sprint baseline.</p>
+      <% else %>
+        <% @creep[:added_issues].each do |issue| %>
+          <div class="row-item">
+            <div>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+              <small class="muted">Added <%= issue.created_at.strftime("%Y-%m-%d") %></small>
+            </div>
+            <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Open</a>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

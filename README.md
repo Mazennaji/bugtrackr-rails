@@ -20,6 +20,8 @@ BugTrackr is a full-stack issue tracking and Kanban project management platform 
   <img src="docs/assets/system-architecture.svg" alt="BugTrackr System Architecture" width="100%" />
 </p>
 
+> **System Design Tiers**: Presentation UI & API Clients, Edge Security & Auth Middleware (Rate Limiting, CSRF, JWT HS256, RBAC), Web & API v1 Routing, 48 Modular Domain Services, Asynchronous Job & Webhook Bus, Relational Database (23 tables) & Active Storage, and Automated Quality Gates.
+
 ### How a request moves through the app
 
 1. **Web & API Authentication** — Web routes authenticate via `Web::BaseController` (`session[:user_id]`), while `/api/v1/*` endpoints check `Authorization: Bearer <token>` in `ApplicationController#authenticate_user!`, decode the JWT via `JsonWebToken`, and reject banned accounts with `403 Forbidden`.
@@ -34,6 +36,8 @@ BugTrackr is a full-stack issue tracking and Kanban project management platform 
 <p align="center">
   <img src="docs/assets/erd-chen.svg" alt="BugTrackr ERD in Chen Notation" width="100%" />
 </p>
+
+> **Chen ERD Modeling**: Includes Strong Entities (`users`, `teams`, `projects`, `sprints`, `issues`, `active_storage_blobs`), Weak Entities (double-bordered rectangles such as `columns`, `comments`, `subtasks`, `worklogs`, `activities`, `comment_reactions`, `team_members`, `team_invitations`, `issue_labels`, `issue_dependencies`, `issue_watchers`, `bookmarks`, `active_storage_attachments`), Identifying Relationships (double-bordered diamonds with total participation double lines), explicit `1:N` / `M:N` `(min,max)` cardinalities, plus derived and multivalued attributes.
 
 - **Users & Teams**: A user can own multiple teams (`1:N`), join teams via `team_members` (`M:N` with `role`), and accept token-based `team_invitations`.
 - **Workspace Hierarchy**: Teams own `projects`, which contain ordered `columns`, `sprints`, color `labels`, `issue_templates`, `saved_filters`, and `webhooks`.
@@ -244,9 +248,9 @@ Permissions are scoped per team through `TeamAuthorizable`:
 
 Open **`http://localhost:3000/`** for the full-stack Web Workspace:
 - **Core Planning**: Kanban Board (`/board`) with drag-and-drop and compact/detailed cards, Swimlanes (`/swimlanes`), Backlog Grooming (`/backlog`), Spreadsheet Grid Batch Editor (`/grid_edit`), Due-Date Calendar (`/calendar` + `.ics` export), Gantt Schedule & Collision Detector (`/gantt`), Sprints (`/sprints`), Capacity Planner (`/planner`), and Sprint Auto-Composer (`/sprint_composer`).
-- **Engineering Intelligence**: Delivery Forecast (`/forecast`), Sprint Burndown (`/burndown`), Cumulative Flow (`/cfd`), Cycle-Time Percentiles (`/cycle_time`), Delivery Pulse (`/delivery_pulse`), OKR Objectives (`/okrs`), Sprint Health (`/sprint_health`), Sprint Diff (`/sprint_diff`), Visual Dependency Graph (`/dependency_graph`), Critical Path (`/critical_path`), Board Hygiene Scanner (`/hygiene`), Project Risk Register (`/risks`), and Project Benchmarks (`/benchmarks`).
-- **Automation & Operations**: Smart Auto-Triage (`/auto_triage`), Workload Rebalancer (`/rebalance`), Critical Incident War Room (`/incidents`), Engineering Playbooks (`/playbooks`), Recurring Rituals (`/recurring`), Structured Query Console (`/query`), Decision Log ADR Hub (`/decisions`), Unanswered Questions Radar (`/questions`), Email Notification Studio (`/emails`), Atom Syndication Feeds (`/feeds` + `/feeds/project.atom`), and Workspace Audit Log (`/audit_log`).
-- **Personal & Executive Exports**: Daily Focus Planner (`/daily_planner`), Focus Mode (`/focus`), Personal 1:1 Impact Review (`/my_review`), Stakeholder & Client Brief (`/stakeholder_brief`), Release Readiness Gate (`/release_gate`), Project Dossier (`/dossier`), Markdown Checklist Importer (`/markdown_import`), API Token & cURL Builder (`/api_console`), Onboarding Checklist (`/onboarding`), and Workspace Cleanup Assistant (`/cleanup`).
+- **Engineering Intelligence**: Delivery Forecast (`/forecast`), Sprint Burndown (`/burndown`), Cumulative Flow (`/cfd`), Cycle-Time Percentiles (`/cycle_time`), Delivery Pulse (`/delivery_pulse`), OKR Objectives (`/okrs`), Sprint Health (`/sprint_health`), Sprint Diff (`/sprint_diff`), Scope Creep Tracker (`/scope_creep`), Visual Dependency Graph (`/dependency_graph`), Blocker Impact Audit (`/blocker_audit`), Critical Path (`/critical_path`), Board Hygiene Scanner (`/hygiene`), Label Taxonomy Audit (`/label_audit`), Backlog Grooming Inspector (`/grooming`), Project Risk Register (`/risks`), and Project Benchmarks (`/benchmarks`).
+- **Automation & Operations**: Smart Auto-Triage (`/auto_triage`), Workload Rebalancer (`/rebalance`), SLA & Escalation Monitor (`/sla_monitor`), Escalation Radar (`/escalation_radar`), Capacity & Velocity Planner (`/capacity`), Critical Incident War Room (`/incidents`), Engineering Playbooks (`/playbooks`), Recurring Rituals (`/recurring`), Retro Action Tracker (`/retro_actions`), Structured Query Console (`/query`), Decision Log ADR Hub (`/decisions`), Unanswered Questions Radar (`/questions`), Email Notification Studio (`/emails`), Atom Syndication Feeds (`/feeds` + `/feeds/project.atom`), and Workspace Audit Log (`/audit_log`).
+- **Personal & Executive Exports**: Daily Focus Planner (`/daily_planner`), Focus Mode (`/focus`), Personal 1:1 Impact Review (`/my_review`), Stakeholder & Client Brief (`/stakeholder_brief`), Release Readiness Gate (`/release_gate`), Changelog Builder (`/changelog_builder`), Project Dossier (`/dossier`), Markdown Checklist Importer (`/markdown_import`), API Token & cURL Builder (`/api_console`), Onboarding Checklist (`/onboarding`), and Workspace Cleanup Assistant (`/cleanup`).
 
 ---
 

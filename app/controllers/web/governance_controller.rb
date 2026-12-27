@@ -190,4 +190,112 @@ class Web::GovernanceController < Web::BaseController
       user: current_user
     ).call
   end
+
+  def sla_monitor
+    return unless current_project
+
+    @sla = SlaEscalationAuditor.new(project: current_project).call
+  end
+
+  def escalate_sla
+    return redirect_to web_sla_monitor_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    new_priority = SlaEscalationAuditor.new(project: current_project).escalate!(issue, actor: current_user)
+    redirect_to web_sla_monitor_path, notice: "Escalated Issue ##{issue.id} to #{new_priority} priority."
+  end
+
+  def capacity
+    return unless current_project
+
+    @wip_limit = params[:wip_limit].present? ? params[:wip_limit].to_i.clamp(1, 25) : 5
+    @capacity = TeamCapacityPlanner.new(project: current_project, team: current_team, wip_limit: @wip_limit).call
+  end
+
+  def changelog_builder
+    return unless current_project
+
+    @sprints = current_project.sprints.order(created_at: :desc).to_a
+    @sprint = params[:sprint_id].present? ? @sprints.find { |s| s.id == params[:sprint_id].to_i } : nil
+    @days = params[:days].present? ? params[:days].to_i.clamp(1, 365) : 30
+    @changelog = ChangelogGenerator.new(project: current_project, sprint: @sprint, days_window: @days).call
+  end
+
+  def download_changelog_builder
+    return redirect_to web_changelog_builder_path, alert: "Select a project first." unless current_project
+
+    sprint = params[:sprint_id].present? ? current_project.sprints.find_by(id: params[:sprint_id]) : nil
+    days = params[:days].present? ? params[:days].to_i.clamp(1, 365) : 30
+    pack = ChangelogGenerator.new(project: current_project, sprint: sprint, days_window: days).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-changelog.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def retro_actions
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(1, 180) : 30
+    @columns = current_project.columns.order(:position).to_a
+    @retro = RetroActionExtractor.new(project: current_project, days_window: @days).call
+  end
+
+  def promote_retro_action
+    return redirect_to web_retro_actions_path, alert: "Select a project first." unless current_project
+
+    column = current_project.columns.find_by(id: params[:column_id]) || current_project.columns.order(:position).first
+    return redirect_to web_retro_actions_path, alert: "Create a board column first." unless column
+
+    source = params[:source_issue_id].present? ? current_project.issues.find_by(id: params[:source_issue_id]) : nil
+    issue = RetroActionExtractor.new(project: current_project).promote_to_issue!(
+      title: params[:title],
+      column: column,
+      actor: current_user,
+      source_issue: source
+    )
+    redirect_to web_retro_actions_path, notice: "Promoted action item to Issue ##{issue.id}."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_retro_actions_path, alert: e.message
+  end
+
+  def blocker_audit
+    return unless current_project
+
+    @audit = BlockerImpactAnalyzer.new(project: current_project).call
+  end
+
+  def scope_creep
+    return unless current_project
+
+    @sprints = current_project.sprints.order(created_at: :desc).to_a
+    @sprint = params[:sprint_id].present? ? @sprints.find { |s| s.id == params[:sprint_id].to_i } : nil
+    @creep = ScopeCreepAnalyzer.new(project: current_project, sprint: @sprint).call
+  end
+
+  def label_audit
+    return unless current_project
+
+    @taxonomy = LabelTaxonomyAuditor.new(project: current_project).call
+  end
+
+  def escalation_radar
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(1, 90) : 14
+    @radar = EscalationRadarScanner.new(project: current_project, days_window: @days).call
+  end
+
+  def bump_escalation_radar
+    return redirect_to web_escalation_radar_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    EscalationRadarScanner.new(project: current_project).bump_to_critical!(issue, actor: current_user)
+    redirect_to web_escalation_radar_path, notice: "Bumped Issue ##{issue.id} to critical priority."
+  end
+
+  def grooming
+    return unless current_project
+
+    @grooming = BacklogGroomingInspector.new(project: current_project).call
+  end
 end
