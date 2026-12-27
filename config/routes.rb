@@ -195,6 +195,9 @@ Rails.application.routes.draw do
     post "questions/:issue_id/reply", to: "governance#reply_question", as: :reply_question
     get "cleanup", to: "governance#cleanup"
     post "cleanup/run", to: "governance#run_cleanup", as: :run_cleanup
+    get "release_gate", to: "governance#release_gate"
+    get "release_gate/download", to: "governance#download_release_gate", as: :download_release_gate
+    get "daily_planner", to: "governance#daily_planner"
     get "search", to: "workspace#search"
     get "bookmarks", to: "workspace#bookmarks"
     get "labels", to: "workspace#labels"

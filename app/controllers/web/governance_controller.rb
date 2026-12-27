@@ -131,4 +131,26 @@ class Web::GovernanceController < Web::BaseController
     ).execute!(params[:category])
     redirect_to web_cleanup_path, notice: "Cleaned up #{removed} stale record(s)."
   end
+
+  def release_gate
+    return unless current_project
+
+    @sprints = current_project.sprints.order(created_at: :desc).to_a
+    @sprint = params[:sprint_id].present? ? @sprints.find { |s| s.id == params[:sprint_id].to_i } : nil
+    @gate = ReleaseGateAuditor.new(project: current_project, sprint: @sprint).call
+  end
+
+  def download_release_gate
+    return redirect_to web_release_gate_path, alert: "Select a project first." unless current_project
+
+    sprint = params[:sprint_id].present? ? current_project.sprints.find_by(id: params[:sprint_id]) : nil
+    gate = ReleaseGateAuditor.new(project: current_project, sprint: sprint).call
+    send_data gate[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-release-gate.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def daily_planner
+    @planner = DailyFocusPlanner.new(user: current_user).call
+  end
 end
