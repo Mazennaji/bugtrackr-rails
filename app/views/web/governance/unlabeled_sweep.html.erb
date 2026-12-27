@@ -1,0 +1,46 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Unlabeled Issue Sweep</h2>
+    <% if current_project && @sweeper %>
+      <span class="status-pill <%= @sweeper[:unlabeled_count].zero? ? 'online' : 'offline' %>">
+        <%= @sweeper[:unlabeled_count] %> unlabeled
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to sweep unlabeled issues.</p></div>
+  <% elsif @sweeper[:unlabeled_issues].empty? %>
+    <div class="panel"><p class="muted">Every open issue has at least one label.</p></div>
+  <% elsif @sweeper[:labels].empty? %>
+    <div class="panel"><p class="muted">Create at least one label first.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <%= form_with url: web_apply_unlabeled_sweep_path, method: :post, local: true, class: "stack" do %>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <label for="label_id"><strong>Tag With Label</strong></label>
+          <select id="label_id" name="label_id" class="input">
+            <% @sweeper[:labels].each do |lbl| %>
+              <option value="<%= lbl.id %>"><%= lbl.name %></option>
+            <% end %>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Tag Selected</button>
+        </div>
+        <% @sweeper[:unlabeled_issues].each do |issue| %>
+          <label class="row-item" style="cursor:pointer">
+            <span style="display:flex;align-items:center;gap:10px">
+              <input type="checkbox" name="issue_ids[]" value="<%= issue.id %>" checked>
+              <strong>#<%= issue.id %> <%= issue.title %></strong>
+            </span>
+            <span class="col-count"><%= issue.column&.name %></span>
+          </label>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

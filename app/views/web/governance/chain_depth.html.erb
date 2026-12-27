@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Blocker Chain Depth</h2>
+    <% if current_project && @chains %>
+      <span class="status-pill <%= @chains[:max_depth] <= 1 ? 'online' : 'offline' %>">
+        Max depth: <%= @chains[:max_depth] %>
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to calculate blocker chain depths.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Deepest Blocked Issues (<%= @chains[:chained_count] %>)</h3>
+      <% if @chains[:chains].empty? %>
+        <p class="muted">No active dependency chains detected.</p>
+      <% else %>
+        <% @chains[:chains].each do |entry| %>
+          <div class="row-item">
+            <strong>#<%= entry[:issue].id %> <%= entry[:issue].title %></strong>
+            <span class="col-count">Depth <%= entry[:depth] %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
