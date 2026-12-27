@@ -226,6 +226,35 @@ class Web::ViewsController < Web::BaseController
     @backlog_issues = current_project.issues.where(sprint_id: nil).includes(:column).reorder(created_at: :desc)
   end
 
+  def update_sprint_detail
+    return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
+
+    sprint = current_project.sprints.find(params[:id])
+    sprint.update!(
+      name: params[:name],
+      goal: params[:goal],
+      starts_at: params[:starts_at].presence,
+      ends_at: params[:ends_at].presence
+    )
+    redirect_to web_sprint_detail_path(sprint), notice: "Sprint updated."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_sprint_detail_path(sprint), alert: e.message
+  end
+
+  def export_sprint_md
+    return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
+
+    sprint = current_project.sprints.find(params[:id])
+    lines = [ "# Sprint: #{sprint.name} (#{sprint.status})", "Goal: #{sprint.goal.presence || 'None'}", "" ]
+    current_project.columns.order(:position).each do |col|
+      col_issues = sprint.issues.where(column_id: col.id).by_severity
+      lines << "## #{col.name} (#{col_issues.size})"
+      col_issues.each { |i| lines << "- ##{i.id} #{i.title} [#{i.priority}]" }
+      lines << ""
+    end
+    send_data lines.join("\n"), filename: "#{sprint.name.parameterize.presence || 'sprint'}.md", type: "text/markdown; charset=utf-8"
+  end
+
   def assign_sprint_issue
     return redirect_to web_sprints_path, alert: "Select a project first." unless current_project
 
@@ -247,13 +276,32 @@ class Web::ViewsController < Web::BaseController
   def time_reports
     return unless current_project
 
-    @worklogs = Worklog.joins(issue: :column)
-                       .where(columns: { project_id: current_project.id })
-                       .includes(:user, issue: :column)
-                       .recent
+    @days = params[:days].to_s
+    @user_filter = params[:user_id].to_s.strip
+    @team_users = current_team ? current_team.users.order(:name) : []
+    scope = Worklog.joins(issue: :column)
+                   .where(columns: { project_id: current_project.id })
+                   .includes(:user, issue: :column)
+                   .recent
+    scope = scope.where("worklogs.created_at >= ?", @days.to_i.days.ago) if %w[7 30].include?(@days)
+    scope = scope.where(user_id: @user_filter) if @user_filter.present?
+    @worklogs = scope
     @total_minutes = @worklogs.sum(:minutes)
     @by_user = @worklogs.group_by(&:user).transform_values { |logs| logs.sum(&:minutes) }.sort_by { |_, mins| -mins }
     @by_issue = @worklogs.group_by(&:issue).transform_values { |logs| logs.sum(&:minutes) }.sort_by { |_, mins| -mins }
+  end
+
+  def export_timesheet_md
+    return redirect_to web_time_reports_path, alert: "Select a project first." unless current_project
+
+    logs = Worklog.joins(issue: :column).where(columns: { project_id: current_project.id }).includes(:user, :issue).to_a
+    total_mins = logs.sum(&:minutes)
+    lines = [ "# Time Report: #{current_project.name}", "Total: #{(total_mins / 60.0).round(2)}h (#{total_mins}m)", "", "## By Member" ]
+    logs.group_by(&:user).each do |u, list|
+      mins = list.sum(&:minutes)
+      lines << "- **#{u.name}**: #{(mins / 60.0).round(2)}h (#{mins}m)"
+    end
+    send_data lines.join("\n"), filename: "#{current_project.name.parameterize.presence || 'project'}-time-report.md", type: "text/markdown; charset=utf-8"
   end
 
   def export_timesheet_csv
@@ -444,18 +492,27 @@ class Web::ViewsController < Web::BaseController
     return unless current_project
 
     @columns = current_project.columns.order(:position)
-    @unassigned_issues = current_project.issues.where(assignee_id: nil).includes(:column, :labels).by_severity
+    @priority_filter = Issue::PRIORITIES.include?(params[:priority]) ? params[:priority] : ""
+    @team_users = current_team ? current_team.users.order(:name) : []
+    scope = current_project.issues.where(assignee_id: nil).includes(:column, :labels)
+    scope = scope.where(priority: @priority_filter) if @priority_filter.present?
+    @unassigned_issues = scope.by_severity
   end
 
   def claim_issue
     return redirect_to web_triage_path, alert: "Select a project first." unless current_project
 
     issue = current_project.issues.find(params[:id])
-    updates = { assignee_id: current_user.id }
+    target_user = if params[:assignee_id].present? && current_team
+      current_team.users.find_by(id: params[:assignee_id]) || current_user
+    else
+      current_user
+    end
+    updates = { assignee_id: target_user.id }
     updates[:priority] = params[:priority] if params[:priority].present? && Issue::PRIORITIES.include?(params[:priority])
     issue.update!(updates)
-    issue.record_activity!(user: current_user, action: "assigned", metadata: { assignee: current_user.name })
-    redirect_to web_triage_path, notice: "Assigned Issue ##{issue.id} to you."
+    issue.record_activity!(user: current_user, action: "assigned", metadata: { assignee: target_user.name })
+    redirect_to web_triage_path, notice: "Assigned Issue ##{issue.id} to #{target_user.name}."
   end
 
   def workload
@@ -571,9 +628,26 @@ class Web::ViewsController < Web::BaseController
   end
 
   def watchlist
-    @watched = IssueWatcher.where(user_id: current_user.id)
-                           .includes(issue: [ :labels, { column: :project } ])
-                           .order(created_at: :desc)
+    @query = params[:q].to_s.strip
+    @priority_filter = Issue::PRIORITIES.include?(params[:priority]) ? params[:priority] : ""
+    scope = IssueWatcher.where(user_id: current_user.id)
+                        .includes(issue: [ :labels, { column: :project } ])
+                        .order(created_at: :desc)
+    @watched = scope.select do |w|
+      matches_q = @query.blank? || w.issue.title.downcase.include?(@query.downcase)
+      matches_p = @priority_filter.blank? || w.issue.priority == @priority_filter
+      matches_q && matches_p
+    end
+  end
+
+  def export_watchlist_md
+    watched = IssueWatcher.where(user_id: current_user.id).includes(issue: { column: :project }).order(created_at: :desc)
+    lines = [ "# Watched Issues (#{watched.size})", "" ]
+    watched.each do |w|
+      i = w.issue
+      lines << "- **##{i.id} #{i.title}** [#{i.priority}] (#{i.column.project.name} / #{i.column.name})"
+    end
+    send_data lines.join("\n"), filename: "watchlist.md", type: "text/markdown; charset=utf-8"
   end
 
   def unwatch_item

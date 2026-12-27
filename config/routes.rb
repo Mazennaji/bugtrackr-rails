@@ -65,10 +65,13 @@ Rails.application.routes.draw do
     get "calendar", to: "views#calendar"
     get "calendar/export_ics", to: "views#export_calendar_ics", as: :calendar_export_ics
     get "sprints/:id", to: "views#sprint_detail", as: :sprint_detail
+    patch "sprints/:id", to: "views#update_sprint_detail", as: :update_sprint_detail
+    get "sprints/:id/export_md", to: "views#export_sprint_md", as: :export_sprint_md
     post "sprints/:id/issues", to: "views#assign_sprint_issue", as: :assign_sprint_issue
     delete "sprints/:id/issues/:issue_id", to: "views#remove_sprint_issue", as: :remove_sprint_issue
     get "time_reports", to: "views#time_reports"
     get "time_reports/export_csv", to: "views#export_timesheet_csv", as: :export_timesheet_csv
+    get "time_reports/export_md", to: "views#export_timesheet_md", as: :export_timesheet_md
     get "settings", to: "views#settings"
     patch "settings/project", to: "views#update_project_settings", as: :update_project_settings
     post "settings/clone_project", to: "views#clone_project", as: :clone_project
@@ -94,6 +97,7 @@ Rails.application.routes.draw do
     get "directory", to: "views#directory"
     get "velocity", to: "views#velocity"
     get "watchlist", to: "views#watchlist"
+    get "watchlist/export_md", to: "views#export_watchlist_md", as: :export_watchlist_md
     delete "watchlist/:id", to: "views#unwatch_item", as: :unwatch_item
     get "focus", to: "views#focus"
     post "focus/:id/pomodoro", to: "views#log_pomodoro", as: :focus_pomodoro
