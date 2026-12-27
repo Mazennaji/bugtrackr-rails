@@ -298,4 +298,81 @@ class Web::GovernanceController < Web::BaseController
 
     @grooming = BacklogGroomingInspector.new(project: current_project).call
   end
+
+  def sprint_rollover
+    return unless current_project
+
+    source = params[:source_sprint_id].present? ? current_project.sprints.find_by(id: params[:source_sprint_id]) : nil
+    @rollover = SprintRolloverPlanner.new(project: current_project, source_sprint: source).call
+  end
+
+  def execute_sprint_rollover
+    return redirect_to web_sprint_rollover_path, alert: "Select a project first." unless current_project
+
+    source = params[:source_sprint_id].present? ? current_project.sprints.find_by(id: params[:source_sprint_id]) : nil
+    target = params[:target_sprint_id].present? ? current_project.sprints.find_by(id: params[:target_sprint_id]) : nil
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).reject(&:zero?)
+
+    if issue_ids.empty?
+      return redirect_to web_sprint_rollover_path(source_sprint_id: source&.id), alert: "Select at least one issue to roll over."
+    end
+
+    moved = SprintRolloverPlanner.new(project: current_project, source_sprint: source).rollover!(
+      issue_ids: issue_ids,
+      target_sprint: target,
+      actor: current_user
+    )
+    redirect_to web_sprint_rollover_path(source_sprint_id: source&.id), notice: "Rolled over #{moved} issue(s)."
+  end
+
+  def dormant_issues
+    return unless current_project
+
+    @stale_days = params[:stale_days].present? ? params[:stale_days].to_i.clamp(3, 180) : 14
+    @dormant = DormantIssueDetector.new(project: current_project, stale_days: @stale_days).call
+  end
+
+  def nudge_dormant_issue
+    return redirect_to web_dormant_issues_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    DormantIssueDetector.new(project: current_project).nudge!(issue, actor: current_user)
+    redirect_to web_dormant_issues_path, notice: "Posted dormancy check on Issue ##{issue.id}."
+  end
+
+  def archive_dormant_issue
+    return redirect_to web_dormant_issues_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    if DormantIssueDetector.new(project: current_project).archive!(issue, actor: current_user)
+      redirect_to web_dormant_issues_path, notice: "Archived Issue ##{issue.id} to Done."
+    else
+      redirect_to web_dormant_issues_path, alert: "No Done column found in this project."
+    end
+  end
+
+  def deploy_guard
+    return unless current_project
+
+    @guard = DeploymentWindowGuard.new(project: current_project).call
+  end
+
+  def kudos
+    return unless current_project
+
+    @days = params[:days].present? ? params[:days].to_i.clamp(7, 180) : 30
+    @kudos = ContributorKudosCalculator.new(project: current_project, days_window: @days).call
+  end
+
+  def template_audit
+    return unless current_project
+
+    @audit = TemplateAdoptionAuditor.new(project: current_project).call
+  end
+
+  def scorecard
+    return unless current_project
+
+    @scorecard = ProjectScorecardCalculator.new(project: current_project).call
+  end
 end

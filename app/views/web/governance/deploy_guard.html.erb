@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Deployment Window Guard</h2>
+    <% if current_project && @guard %>
+      <span class="status-pill <%= @guard[:safe_to_deploy] ? 'online' : 'offline' %>">
+        <%= @guard[:signal].to_s.upcase %>
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to evaluate deployment safety.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Pre-Deploy Safety Checks</h3>
+      <% @guard[:checks].each do |chk| %>
+        <div class="row-item" style="border-left:4px solid <%= chk[:passed] ? '#22c55e' : '#ef4444' %>">
+          <div>
+            <strong><%= chk[:passed] ? "[PASS]" : "[BLOCK]" %> <%= chk[:name] %></strong>
+            <div><small class="muted"><%= chk[:detail] %></small></div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
