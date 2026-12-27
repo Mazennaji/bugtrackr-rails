@@ -337,6 +337,7 @@ class Web::ViewsController < Web::BaseController
 
   def my_tasks
     @tab = params[:tab].to_s.presence || "all"
+    @sort_by = params[:sort].to_s.strip
     accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
     base = Issue.joins(:column)
                 .where(columns: { project_id: accessible_project_ids })
@@ -350,12 +351,40 @@ class Web::ViewsController < Web::BaseController
       week: base.where(due_date: Time.current..7.days.from_now).count
     }
 
-    @issues = case @tab
-    when "overdue" then base.where("due_date < ?", Time.current).reorder(:due_date)
-    when "urgent" then base.where(priority: %w[high critical]).by_severity
-    when "week" then base.where(due_date: Time.current..7.days.from_now).reorder(:due_date)
-    else base.reorder(created_at: :desc)
+    scoped = case @tab
+    when "overdue" then base.where("due_date < ?", Time.current)
+    when "urgent" then base.where(priority: %w[high critical])
+    when "week" then base.where(due_date: Time.current..7.days.from_now)
+    else base
     end
+
+    @issues = case @sort_by
+    when "priority" then scoped.by_severity
+    when "due_date" then scoped.reorder(Arel.sql("due_date ASC NULLS LAST"))
+    else scoped.reorder(created_at: :desc)
+    end
+  end
+
+  def export_my_tasks_md
+    accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
+    issues = Issue.joins(:column).where(columns: { project_id: accessible_project_ids }, assignee_id: current_user.id)
+                  .includes(column: :project).by_severity
+    lines = [ "# My Assigned Tasks (#{issues.size})", "" ]
+    issues.each do |i|
+      lines << "- [ ] **##{i.id} #{i.title}** [#{i.priority}] (#{i.column.project.name} / #{i.column.name})"
+    end
+    send_data lines.join("\n"), filename: "my-tasks.md", type: "text/markdown; charset=utf-8"
+  end
+
+  def complete_my_task
+    accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
+    issue = Issue.joins(:column).where(columns: { project_id: accessible_project_ids }, assignee_id: current_user.id).find(params[:id])
+    done_col = issue.column.project.columns.order(:position).last
+    if done_col && issue.column_id != done_col.id
+      issue.update!(column: done_col)
+      issue.record_activity!(user: current_user, action: "moved", metadata: { to: done_col.name })
+    end
+    redirect_to web_my_tasks_path(tab: params[:tab], sort: params[:sort]), notice: "Moved ##{issue.id} to #{done_col&.name || 'Done'}."
   end
 
   def status_report

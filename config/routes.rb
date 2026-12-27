@@ -75,6 +75,8 @@ Rails.application.routes.draw do
     patch "settings/team", to: "views#update_team_settings", as: :update_team_settings
     get "export_json", to: "views#export_json", as: :export_json
     get "my_tasks", to: "views#my_tasks"
+    get "my_tasks/export_md", to: "views#export_my_tasks_md", as: :export_my_tasks_md
+    post "my_tasks/:id/complete", to: "views#complete_my_task", as: :complete_my_task
     get "status_report", to: "views#status_report"
     get "help", to: "views#help"
     get "changelog", to: "views#changelog"
@@ -367,6 +369,7 @@ Rails.application.routes.draw do
     get "labels", to: "workspace#labels"
     post "labels", to: "workspace#create_label"
     post "labels/seed_defaults", to: "workspace#seed_default_labels", as: :seed_labels
+    delete "labels/purge_unused", to: "workspace#purge_unused_labels", as: :purge_unused_labels
     patch "labels/:id", to: "workspace#update_label", as: :update_label
     delete "labels/:id", to: "workspace#destroy_label", as: :destroy_label
     get "notifications", to: "workspace#notifications"
@@ -383,6 +386,8 @@ Rails.application.routes.draw do
     get "templates", to: "workspace#templates"
     post "templates", to: "workspace#create_template"
     post "templates/seed_defaults", to: "workspace#seed_default_templates", as: :seed_templates
+    get "templates/export_json", to: "workspace#export_templates_json", as: :export_templates_json
+    post "templates/:id/clone", to: "workspace#clone_template", as: :clone_template
     patch "templates/:id", to: "workspace#update_template", as: :update_template
     delete "templates/:id", to: "workspace#destroy_template", as: :destroy_template
     get "saved_views", to: "workspace#saved_views"
@@ -403,6 +408,7 @@ Rails.application.routes.draw do
     post "sprints", to: "workspace#create_sprint"
     patch "sprints/:id/start", to: "workspace#start_sprint", as: :start_sprint
     patch "sprints/:id/complete", to: "workspace#complete_sprint", as: :complete_sprint
+    delete "sprints/:id", to: "workspace#destroy_sprint", as: :destroy_sprint
     get "analytics", to: "workspace#analytics"
     get "profile", to: "workspace#profile"
     patch "profile", to: "workspace#update_profile"
