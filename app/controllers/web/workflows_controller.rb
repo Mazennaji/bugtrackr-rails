@@ -410,7 +410,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Template Prefix Coverage", desc: "Discover common [TAG] title prefixes that can become formal templates", path: web_prefix_coverage_path },
       { group: "Exports, Files & Config", title: "Blocker Chain Depth", desc: "Measure longest dependency chain depth across open issues", path: web_chain_depth_path },
       { group: "Exports, Files & Config", title: "Sprint Control Board", desc: "Start planned sprints or complete active sprints from one control board", path: web_sprint_control_path },
-      { group: "Exports, Files & Config", title: "Health Trend Brief", desc: "Downloadable Markdown brief combining grade, momentum, and config score", path: web_health_brief_path }
+      { group: "Exports, Files & Config", title: "Health Trend Brief", desc: "Downloadable Markdown brief combining grade, momentum, and config score", path: web_health_brief_path },
+      { group: "Exports, Files & Config", title: "Carryover Trend", desc: "Track incomplete issue carryover percentages across recent sprints", path: web_carryover_trend_path },
+      { group: "Exports, Files & Config", title: "Workload Overload Alerts", desc: "Flag team members holding >=1.8x the team average open issue count", path: web_load_alerts_path },
+      { group: "Exports, Files & Config", title: "Empty Checklist Audit", desc: "Find open high and critical issues with zero subtasks", path: web_empty_checklists_path },
+      { group: "Exports, Files & Config", title: "Activity Timeline Export", desc: "Export the last 50 project activity events as a Markdown ledger", path: web_activity_export_path },
+      { group: "Exports, Files & Config", title: "Label Priority Heatmap", desc: "View open issue counts per label broken down by priority", path: web_label_heatmap_path },
+      { group: "Exports, Files & Config", title: "Sprint Start Readiness", desc: "Verify planned sprints have prioritized and assigned scope before starting", path: web_sprint_readiness_path },
+      { group: "Exports, Files & Config", title: "Bulk Due-Date Setter", desc: "Assign a target due date to multiple undated open issues at once", path: web_bulk_due_date_path },
+      { group: "Exports, Files & Config", title: "Project Completion ETA", desc: "Estimate weeks remaining to clear open backlog from 30d throughput", path: web_completion_eta_path }
     ]
 
     filtered = if @query.present?

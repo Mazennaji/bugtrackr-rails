@@ -910,4 +910,74 @@ class Web::GovernanceController < Web::BaseController
               filename: "#{current_project.name.parameterize.presence || 'project'}-health-brief.md",
               type: "text/markdown; charset=utf-8"
   end
+
+  def carryover_trend
+    return unless current_project
+
+    @trend = CarryoverTrendCalculator.new(project: current_project).call
+  end
+
+  def load_alerts
+    return unless current_project
+
+    @alerts = WorkloadAlertScanner.new(project: current_project, team: current_team).call
+  end
+
+  def empty_checklists
+    return unless current_project
+
+    @empty = EmptyChecklistAuditor.new(project: current_project).call
+  end
+
+  def activity_export
+    return unless current_project
+
+    @export = ActivityTimelineExporter.new(project: current_project).call
+  end
+
+  def download_activity_export
+    return redirect_to web_activity_export_path, alert: "Select a project first." unless current_project
+
+    pack = ActivityTimelineExporter.new(project: current_project).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-activity-timeline.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def label_heatmap
+    return unless current_project
+
+    @heatmap = LabelHeatmapBuilder.new(project: current_project).call
+  end
+
+  def sprint_readiness
+    return unless current_project
+
+    @readiness = SprintStartReadinessChecker.new(project: current_project).call
+  end
+
+  def bulk_due_date
+    return unless current_project
+
+    @bulk = BulkDueDateUpdater.new(project: current_project).call
+  end
+
+  def apply_bulk_due_date
+    return redirect_to web_bulk_due_date_path, alert: "Select a project first." unless current_project
+
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).reject(&:zero?)
+    due_date = params[:due_date].present? ? Date.parse(params[:due_date]) : nil
+    if issue_ids.empty? || due_date.nil?
+      return redirect_to web_bulk_due_date_path, alert: "Select at least one issue and a valid due date."
+    end
+
+    count = BulkDueDateUpdater.new(project: current_project).apply!(issue_ids: issue_ids, due_date: due_date, actor: current_user)
+    redirect_to web_bulk_due_date_path, notice: "Set due date to #{due_date} on #{count} issue(s)."
+  end
+
+  def completion_eta
+    return unless current_project
+
+    @eta = ProjectCompletionEtaEstimator.new(project: current_project).call
+  end
 end

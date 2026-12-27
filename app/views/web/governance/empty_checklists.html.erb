@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Empty Checklist Audit</h2>
+    <% if current_project && @empty %>
+      <span class="status-pill <%= @empty[:empty_count].zero? ? 'online' : 'offline' %>">
+        <%= @empty[:empty_count] %> missing checklists
+      </span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit high-priority checklists.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3 style="margin:0">Open High/Critical Issues Without Subtasks</h3>
+      <% if @empty[:issues].empty? %>
+        <p class="muted">All high and critical open issues have subtasks.</p>
+      <% else %>
+        <% @empty[:issues].each do |issue| %>
+          <div class="row-item">
+            <strong>#<%= issue.id %> <%= issue.title %> (<%= issue.priority %>)</strong>
+            <a href="<%= web_issue_path(issue) %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Add Subtasks</a>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

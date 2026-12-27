@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project Completion ETA</h2>
+    <% if current_project && @eta %>
+      <span class="status-pill online"><%= @eta[:estimated_weeks] ? "~#{@eta[:estimated_weeks]} week(s)" : "No velocity yet" %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to estimate completion ETA.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Open Backlog</small><div style="font-size:1.5rem;font-weight:700"><%= @eta[:open_count] %></div></div>
+      <div class="panel"><small class="muted">30d Weekly Throughput</small><div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @eta[:weekly_rate] %>/wk</div></div>
+      <div class="panel"><small class="muted">Estimated Completion</small><div style="font-size:1.5rem;font-weight:700"><%= @eta[:estimated_weeks] ? "#{@eta[:estimated_weeks]} wk(s)" : "N/A" %></div></div>
+    </div>
+  <% end %>
+</section>
