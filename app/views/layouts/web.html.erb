@@ -11,7 +11,7 @@
 <body>
   <% if current_user %>
     <% insights_actions = %w[release_gate daily_planner questions complexity handoff delivery_pulse okrs sprint_diff stakeholder_brief sprint_health grid_edit gantt decisions my_review benchmarks cycle_time incidents collaboration budget sprint_composer dossier hygiene cfd query_console dependency_graph auto_triage rebalance forecast burndown risks saved_views critical_path member_spotlight compare completed heatmap bottlenecks checklists retro sla my_timesheet portfolio throughput duplicates standup blockers leaderboard health roadmap stale files label_insights digest focus release_notes triage workload deadlines matrix mentions directory velocity watchlist activity analytics time_reports status_report search bookmarks] %>
-    <% config_actions = %w[recurring onboarding sla_monitor capacity changelog_builder retro_actions blocker_audit scope_creep label_audit escalation_radar grooming sprint_rollover dormant_issues deploy_guard kudos template_audit scorecard duplicate_finder after_hours unassigned_urgent hotspots issue_splitter milestone_summary storage_audit velocity_band priority_skew commitment_ratio silo_detector overdue_digest bulk_priority activity_pulse watcher_audit weekend_risk cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
+    <% config_actions = %w[recurring onboarding sla_monitor capacity changelog_builder retro_actions blocker_audit scope_creep label_audit escalation_radar grooming sprint_rollover dormant_issues deploy_guard kudos template_audit scorecard duplicate_finder after_hours unassigned_urgent hotspots issue_splitter milestone_summary storage_audit velocity_band priority_skew commitment_ratio silo_detector overdue_digest bulk_priority activity_pulse watcher_audit weekend_risk acceptance_audit load_balance subtask_progress response_sla orphan_finder json_backup sprint_seeder momentum cleanup api_console markdown_import playbooks feeds audit_log emails import invitations labels templates webhooks team settings admin] %>
     <% resource_actions = %w[help changelog] %>
 
     <div class="app-shell">
@@ -230,6 +230,14 @@
               <li><a href="<%= web_activity_pulse_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'activity_pulse' %>">Activity Pulse</a></li>
               <li><a href="<%= web_watcher_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'watcher_audit' %>">Watcher Audit</a></li>
               <li><a href="<%= web_weekend_risk_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'weekend_risk' %>">Release Timing</a></li>
+              <li><a href="<%= web_acceptance_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'acceptance_audit' %>">Acceptance Audit</a></li>
+              <li><a href="<%= web_load_balance_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'load_balance' %>">Load Balance</a></li>
+              <li><a href="<%= web_subtask_progress_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'subtask_progress' %>">Subtask Progress</a></li>
+              <li><a href="<%= web_response_sla_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'response_sla' %>">Response SLA</a></li>
+              <li><a href="<%= web_orphan_finder_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'orphan_finder' %>">Orphan Finder</a></li>
+              <li><a href="<%= web_json_backup_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_backup' %>">JSON Backup</a></li>
+              <li><a href="<%= web_sprint_seeder_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sprint_seeder' %>">Sprint Seeder</a></li>
+              <li><a href="<%= web_momentum_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'momentum' %>">Momentum Delta</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

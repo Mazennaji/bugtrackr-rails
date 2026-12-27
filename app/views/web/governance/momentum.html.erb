@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project Momentum Delta</h2>
+    <% if current_project && @momentum %>
+      <span class="status-pill online"><%= @momentum[:trend].to_s.capitalize %> (<%= @momentum[:delta_pct] %>%)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect delivery momentum.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel">
+        <small class="muted">Last 14 Days Completed</small>
+        <div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @momentum[:recent_14d] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Prior 14 Days Completed</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @momentum[:prior_14d] %></div>
+      </div>
+      <div class="panel">
+        <small class="muted">Momentum Delta</small>
+        <div style="font-size:1.5rem;font-weight:700"><%= @momentum[:delta_pct] %>%</div>
+      </div>
+    </div>
+  <% end %>
+</section>
