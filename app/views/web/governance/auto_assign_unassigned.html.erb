@@ -1,0 +1,48 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Balanced Unassigned Assigner</h2>
+    <% if current_project && @balanced %>
+      <span class="status-pill online"><%= @balanced[:unassigned].size %> Unassigned</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project && @balanced && @balanced[:unassigned].any? && @balanced[:member_loads].any? %>
+      <%= button_to "Auto-Assign Up to 5", web_run_auto_assign_unassigned_path, method: :post, class: "btn btn-primary btn-sm" %>
+    <% end %>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to balance unassigned work.</p></div>
+  <% else %>
+    <div class="panel stack">
+      <h3>Current Team Open Loads</h3>
+      <% if @balanced[:member_loads].empty? %>
+        <p class="muted">No team members found.</p>
+      <% else %>
+        <% @balanced[:member_loads].each do |m| %>
+          <div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--border)">
+            <span><%= m[:user].name %></span>
+            <span class="badge"><%= m[:open_count] %> open</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="panel stack">
+      <h3>Unassigned Open Issues (<%= @balanced[:unassigned].size %>)</h3>
+      <% if @balanced[:unassigned].empty? %>
+        <p class="muted">All open issues currently have an assignee.</p>
+      <% else %>
+        <% @balanced[:unassigned].first(20).each do |issue| %>
+          <div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--border)">
+            <span>#<%= issue.id %> <%= issue.title %></span>
+            <span class="badge"><%= issue.priority %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

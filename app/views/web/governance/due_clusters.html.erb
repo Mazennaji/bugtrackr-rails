@@ -1,0 +1,43 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Due Date Cluster Map</h2>
+    <% if current_project && @clusters %>
+      <span class="status-pill online"><%= @clusters[:total_dated] %> Dated Open</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to inspect due date clusters.</p></div>
+  <% else %>
+    <div class="grid-2">
+      <% [
+        ["Overdue", :overdue, "#ef4444"],
+        ["This Week", :this_week, "#f59e0b"],
+        ["Next Week", :next_week, "#3b82f6"],
+        ["Later", :later, "#22c55e"]
+      ].each do |label, key, color| %>
+        <div class="panel stack">
+          <div class="row-between">
+            <h3 style="color:<%= color %>"><%= label %></h3>
+            <span class="badge"><%= @clusters[:buckets][key].size %></span>
+          </div>
+          <% if @clusters[:buckets][key].empty? %>
+            <p class="muted">No issues in this window.</p>
+          <% else %>
+            <% @clusters[:buckets][key].first(10).each do |issue| %>
+              <div class="row-between" style="padding:4px 0;border-bottom:1px solid var(--border)">
+                <span>#<%= issue.id %> <%= issue.title %></span>
+                <small class="muted"><%= issue.due_date %></small>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

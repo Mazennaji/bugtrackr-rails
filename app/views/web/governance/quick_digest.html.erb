@@ -1,0 +1,24 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Project Quick Digest</h2>
+    <% if current_project && @digest %>
+      <span class="status-pill online"><%= @digest[:open_count] %> Open</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_download_quick_digest_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download Markdown</a>
+    <% end %>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to generate a quick standup digest.</p></div>
+  <% else %>
+    <div class="panel">
+      <pre style="white-space:pre-wrap;margin:0"><%= @digest[:markdown] %></pre>
+    </div>
+  <% end %>
+</section>

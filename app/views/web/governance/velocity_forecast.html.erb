@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sprint Velocity Forecast</h2>
+    <% if current_project && @forecast %>
+      <span class="status-pill online"><%= @forecast[:forecast_velocity] %> issues / sprint</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to forecast sprint velocity.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Forecast Capacity</small><div style="font-size:1.5rem;font-weight:700"><%= @forecast[:forecast_velocity] %></div></div>
+      <div class="panel"><small class="muted">Active Sprint</small><div style="font-size:1.25rem;font-weight:700"><%= @forecast[:active_sprint]&.name || "None" %></div></div>
+      <div class="panel"><small class="muted">Active Scope</small><div style="font-size:1.5rem;font-weight:700"><%= @forecast[:active_scope] %></div></div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Recent Completed Sprints</h3>
+      <% if @forecast[:recent_sprints].empty? %>
+        <p class="muted">No completed sprints yet to compute a forecast.</p>
+      <% else %>
+        <% @forecast[:recent_sprints].each do |row| %>
+          <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+            <strong><%= row[:sprint].name %></strong>
+            <span class="badge"><%= row[:completed_count] %> completed</span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

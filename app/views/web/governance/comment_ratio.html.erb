@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Comment Density &amp; Silent Urgent</h2>
+    <% if current_project && @density %>
+      <span class="status-pill online"><%= @density[:avg_comments] %> avg / issue</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to analyze comment density.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Open Issues</small><div style="font-size:1.5rem;font-weight:700"><%= @density[:total_open] %></div></div>
+      <div class="panel"><small class="muted">Total Comments</small><div style="font-size:1.5rem;font-weight:700"><%= @density[:total_comments] %></div></div>
+      <div class="panel"><small class="muted">Silent High/Critical</small><div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @density[:silent_urgent].size %></div></div>
+    </div>
+
+    <div class="panel stack">
+      <h3>Silent High &amp; Critical Issues</h3>
+      <% if @density[:silent_urgent].empty? %>
+        <p class="muted">All high and critical open issues have discussion comments.</p>
+      <% else %>
+        <% @density[:silent_urgent].each do |issue| %>
+          <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+            <span>#<%= issue.id %> <%= issue.title %></span>
+            <span class="badge"><%= issue.priority %></span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
