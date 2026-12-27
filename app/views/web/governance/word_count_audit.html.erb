@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Description Word Audit</h2>
+    <% if current_project && @words %>
+      <span class="status-pill online">Avg: <%= @words[:avg_words] %> words</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <% if !current_project %>
+    <div class="panel"><p class="muted">Select a project from the sidebar to audit description word counts.</p></div>
+  <% else %>
+    <div class="grid-3">
+      <div class="panel"><small class="muted">Open Issues</small><div style="font-size:1.5rem;font-weight:700"><%= @words[:total_open] %></div></div>
+      <div class="panel"><small class="muted">Average Word Count</small><div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @words[:avg_words] %></div></div>
+      <div class="panel"><small class="muted">Empty Descriptions</small><div style="font-size:1.5rem;font-weight:700;color:#f59e0b"><%= @words[:empty_count] %></div></div>
+    </div>
+  <% end %>
+</section>

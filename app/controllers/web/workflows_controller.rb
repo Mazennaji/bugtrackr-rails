@@ -418,7 +418,15 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Label Priority Heatmap", desc: "View open issue counts per label broken down by priority", path: web_label_heatmap_path },
       { group: "Exports, Files & Config", title: "Sprint Start Readiness", desc: "Verify planned sprints have prioritized and assigned scope before starting", path: web_sprint_readiness_path },
       { group: "Exports, Files & Config", title: "Bulk Due-Date Setter", desc: "Assign a target due date to multiple undated open issues at once", path: web_bulk_due_date_path },
-      { group: "Exports, Files & Config", title: "Project Completion ETA", desc: "Estimate weeks remaining to clear open backlog from 30d throughput", path: web_completion_eta_path }
+      { group: "Exports, Files & Config", title: "Project Completion ETA", desc: "Estimate weeks remaining to clear open backlog from 30d throughput", path: web_completion_eta_path },
+      { group: "Exports, Files & Config", title: "Workspace Milestones & Badges", desc: "Track repository and project achievement milestones", path: web_repo_badges_path },
+      { group: "Exports, Files & Config", title: "Velocity Moving Average", desc: "Compare 3-sprint and 5-sprint completed velocity averages", path: web_moving_avg_path },
+      { group: "Exports, Files & Config", title: "Blocker Report Export", desc: "Export all active dependency blockers as a Markdown report", path: web_blocker_export_path },
+      { group: "Exports, Files & Config", title: "High-Priority Alerts", desc: "Spot urgent issues missing an assignee or due date", path: web_high_alerts_path },
+      { group: "Exports, Files & Config", title: "Label Color Palette", desc: "Browse all project labels grouped by color and issue count", path: web_label_palette_path },
+      { group: "Exports, Files & Config", title: "Description Word Audit", desc: "Measure average spec word count and find empty descriptions", path: web_word_count_audit_path },
+      { group: "Exports, Files & Config", title: "Workload Fairness Gauge", desc: "Check min/max workload fairness ratio across team members", path: web_fairness_gauge_path },
+      { group: "Exports, Files & Config", title: "Bulk Priority Downgrader", desc: "Batch-downgrade stale high-priority issues to medium", path: web_bulk_downgrade_path }
     ]
 
     filtered = if @query.present?

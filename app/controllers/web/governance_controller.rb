@@ -980,4 +980,71 @@ class Web::GovernanceController < Web::BaseController
 
     @eta = ProjectCompletionEtaEstimator.new(project: current_project).call
   end
+
+  def repo_badges
+    return unless current_project
+
+    @badges = RepoBadgeAdvisor.new(project: current_project, team: current_team).call
+  end
+
+  def moving_avg
+    return unless current_project
+
+    @ma = VelocityMovingAverageCalculator.new(project: current_project).call
+  end
+
+  def blocker_export
+    return unless current_project
+
+    @blockers = BlockerReportExporter.new(project: current_project).call
+  end
+
+  def download_blocker_export
+    return redirect_to web_blocker_export_path, alert: "Select a project first." unless current_project
+
+    pack = BlockerReportExporter.new(project: current_project).call
+    send_data pack[:markdown],
+              filename: "#{current_project.name.parameterize.presence || 'project'}-blockers.md",
+              type: "text/markdown; charset=utf-8"
+  end
+
+  def high_alerts
+    return unless current_project
+
+    @alerts = HighPriorityAlertScanner.new(project: current_project).call
+  end
+
+  def label_palette
+    return unless current_project
+
+    @palette = LabelPaletteOrganizer.new(project: current_project).call
+  end
+
+  def word_count_audit
+    return unless current_project
+
+    @words = DescriptionWordCountAuditor.new(project: current_project).call
+  end
+
+  def fairness_gauge
+    return unless current_project
+
+    @gauge = WorkloadFairnessGauge.new(project: current_project, team: current_team).call
+  end
+
+  def bulk_downgrade
+    return unless current_project
+
+    @downgrader = BulkPriorityDowngrader.new(project: current_project).call
+  end
+
+  def apply_bulk_downgrade
+    return redirect_to web_bulk_downgrade_path, alert: "Select a project first." unless current_project
+
+    issue_ids = Array(params[:issue_ids]).map(&:to_i).reject(&:zero?)
+    return redirect_to web_bulk_downgrade_path, alert: "Select at least one issue." if issue_ids.empty?
+
+    count = BulkPriorityDowngrader.new(project: current_project).downgrade!(issue_ids: issue_ids, actor: current_user)
+    redirect_to web_bulk_downgrade_path, notice: "Downgraded #{count} issue(s) to medium priority."
+  end
 end
