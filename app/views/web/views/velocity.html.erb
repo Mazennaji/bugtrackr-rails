@@ -6,6 +6,9 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_export_velocity_csv_path %>" class="btn btn-secondary btn-sm">Export CSV</a>
+    <% end %>
     <a href="<%= web_sprints_path %>" class="btn btn-secondary btn-sm">All Sprints</a>
     <a href="<%= web_analytics_path %>" class="btn btn-primary btn-sm">Analytics</a>
   </div>
@@ -13,6 +16,13 @@
 
 <section class="view-pane stack">
   <% if current_project %>
+    <div class="pill-row" style="margin-top:0">
+      <a href="<%= web_velocity_path %>" class="btn btn-xs <%= @status_filter.blank? ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none">All Sprints</a>
+      <% Sprint::STATUSES.each do |st| %>
+        <a href="<%= web_velocity_path(status: st) %>" class="btn btn-xs <%= @status_filter == st ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none"><%= st.capitalize %></a>
+      <% end %>
+    </div>
+
     <div class="stats-grid">
       <div class="stat-card">
         <small>Total Sprints</small>

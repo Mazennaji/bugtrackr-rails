@@ -91,6 +91,7 @@ Rails.application.routes.draw do
     get "my_tasks/export_md", to: "views#export_my_tasks_md", as: :export_my_tasks_md
     post "my_tasks/:id/complete", to: "views#complete_my_task", as: :complete_my_task
     get "status_report", to: "views#status_report"
+    get "status_report/export_md", to: "views#export_status_report_md", as: :export_status_report_md
     get "help", to: "views#help"
     get "changelog", to: "views#changelog"
     get "triage", to: "views#triage"
@@ -102,8 +103,11 @@ Rails.application.routes.draw do
     get "matrix", to: "views#matrix"
     patch "matrix/:id/priority", to: "views#set_priority", as: :matrix_priority
     get "mentions", to: "views#mentions"
+    get "mentions/export_md", to: "views#export_mentions_md", as: :export_mentions_md
     get "directory", to: "views#directory"
+    get "directory/export_csv", to: "views#export_directory_csv", as: :export_directory_csv
     get "velocity", to: "views#velocity"
+    get "velocity/export_csv", to: "views#export_velocity_csv", as: :export_velocity_csv
     get "watchlist", to: "views#watchlist"
     get "watchlist/export_md", to: "views#export_watchlist_md", as: :export_watchlist_md
     delete "watchlist/:id", to: "views#unwatch_item", as: :unwatch_item

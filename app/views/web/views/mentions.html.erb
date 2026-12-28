@@ -4,12 +4,25 @@
     <span class="status-pill online"><%= @comments.size %> messages</span>
   </div>
   <div class="topbar-actions">
+    <a href="<%= web_export_mentions_md_path %>" class="btn btn-secondary btn-sm">Export .md</a>
     <a href="<%= web_notifications_path %>" class="btn btn-secondary btn-sm">Notifications</a>
     <a href="<%= web_board_path %>" class="btn btn-primary btn-sm">Kanban Board</a>
   </div>
 </header>
 
 <section class="view-pane stack">
+  <div class="panel" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div class="pill-row" style="margin-top:0">
+      <a href="<%= web_mentions_path(q: @query, scope: 'all') %>" class="btn btn-xs <%= @scope_filter == 'all' ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none">All Discussions</a>
+      <a href="<%= web_mentions_path(q: @query, scope: 'mentions_only') %>" class="btn btn-xs <%= @scope_filter == 'mentions_only' ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none">@Mentions Only</a>
+    </div>
+    <%= form_with url: web_mentions_path, method: :get, local: true, style: "display:flex;gap:6px;align-items:center;margin:0;width:auto" do %>
+      <input type="hidden" name="scope" value="<%= @scope_filter %>" />
+      <input type="search" name="q" value="<%= @query %>" placeholder="Search discussions..." style="padding:5px 8px;font-size:0.82rem" />
+      <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    <% end %>
+  </div>
+
   <div class="panel">
     <div class="stack">
       <% @comments.each do |c| %>
