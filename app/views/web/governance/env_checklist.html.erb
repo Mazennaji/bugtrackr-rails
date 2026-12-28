@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Environment Readiness Checklist</h2>
+    <span class="status-pill online"><%= @env_check[:passed] %> / <%= @env_check[:total] %> Passed</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_env_checklist_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Re-check</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Check</th>
+          <th>Status</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @env_check[:checks].each do |check| %>
+          <tr>
+            <td><strong><%= check[:name] %></strong></td>
+            <td><span class="status-pill <%= check[:ok] ? 'online' : 'offline' %>"><%= check[:ok] ? "PASS" : "FAIL" %></span></td>
+            <td><code><%= check[:detail] %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

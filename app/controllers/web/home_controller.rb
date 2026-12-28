@@ -36,4 +36,19 @@ class Web::HomeController < Web::BaseController
       format.json { render json: { ok: @db_ok, checked_at: @checked_at.iso8601, metrics: @metrics, services: @services } }
     end
   end
+
+  def sitemap
+    xml = SitemapXmlBuilder.new(base_url: request.base_url).call
+    render xml: xml
+  end
+
+  def security_txt
+    body = <<~TXT
+      Contact: mailto:security@bugtrackr.local
+      Expires: #{1.year.from_now.utc.iso8601}
+      Preferred-Languages: en
+      Canonical: #{request.base_url}/.well-known/security.txt
+    TXT
+    render plain: body, content_type: "text/plain; charset=utf-8"
+  end
 end

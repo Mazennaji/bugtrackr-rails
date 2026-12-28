@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Crypto &amp; Token Diagnostics</h2>
+    <span class="status-pill online">BCrypt Cost <%= @crypto[:bcrypt_cost] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_crypto_check_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Generate Fresh Secrets</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <p><strong>OpenSSL Version:</strong> <code><%= @crypto[:openssl_version] %></code></p>
+    <p><strong>BCrypt Cost Factor:</strong> <code><%= @crypto[:bcrypt_cost] %></code></p>
+    <label>Sample 256-bit Hex Secret
+      <input type="text" value="<%= @crypto[:sample_hex_secret] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>Sample URL-Safe Token
+      <input type="text" value="<%= @crypto[:sample_urlsafe_token] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

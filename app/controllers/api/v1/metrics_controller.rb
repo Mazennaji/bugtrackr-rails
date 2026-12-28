@@ -2,7 +2,7 @@ class Api::V1::MetricsController < ApplicationController
   skip_before_action :authenticate_user!, raise: false
 
   def show
-    render json: {
+    payload = {
       users_total: User.count,
       teams_total: Team.count,
       projects_total: Project.count,
@@ -11,5 +11,31 @@ class Api::V1::MetricsController < ApplicationController
       worklogs_minutes_total: Worklog.sum(:minutes),
       timestamp: Time.current.iso8601
     }
+
+    if params[:format].in?(%w[prometheus prom]) || request.path.end_with?(".prom")
+      lines = [
+        "# HELP bugtrackr_users_total Total registered users",
+        "# TYPE bugtrackr_users_total gauge",
+        "bugtrackr_users_total #{payload[:users_total]}",
+        "# HELP bugtrackr_teams_total Total teams",
+        "# TYPE bugtrackr_teams_total gauge",
+        "bugtrackr_teams_total #{payload[:teams_total]}",
+        "# HELP bugtrackr_projects_total Total projects",
+        "# TYPE bugtrackr_projects_total gauge",
+        "bugtrackr_projects_total #{payload[:projects_total]}",
+        "# HELP bugtrackr_issues_total Total issues",
+        "# TYPE bugtrackr_issues_total gauge",
+        "bugtrackr_issues_total #{payload[:issues_total]}",
+        "# HELP bugtrackr_webhooks_active_total Active webhooks",
+        "# TYPE bugtrackr_webhooks_active_total gauge",
+        "bugtrackr_webhooks_active_total #{payload[:webhooks_active_total]}",
+        "# HELP bugtrackr_worklogs_minutes_total Logged worklog minutes",
+        "# TYPE bugtrackr_worklogs_minutes_total counter",
+        "bugtrackr_worklogs_minutes_total #{payload[:worklogs_minutes_total]}"
+      ]
+      render plain: "#{lines.join("\n")}\n", content_type: "text/plain; version=0.0.4; charset=utf-8"
+    else
+      render json: payload
+    end
   end
 end

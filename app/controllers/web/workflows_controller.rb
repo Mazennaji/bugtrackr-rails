@@ -500,7 +500,11 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Cache & Session Inspector", desc: "Measure cache store roundtrip latency and verify session backend", path: web_cache_inspector_path },
       { group: "Exports, Files & Config", title: "ActiveStorage Usage Inspector", desc: "Inspect total uploaded blobs, storage footprint, and largest files", path: web_storage_inspector_path },
       { group: "Exports, Files & Config", title: "JWT Token Decoder & Inspector", desc: "Decode and verify JWT bearer tokens, claims, and expiry timestamps", path: web_jwt_inspector_path },
-      { group: "Exports, Files & Config", title: "Technical & Ops Dossier", desc: "Download a Markdown engineering dossier of runtime, schema, security, and cache", path: web_tech_dossier_path }
+      { group: "Exports, Files & Config", title: "Technical & Ops Dossier", desc: "Download a Markdown engineering dossier of runtime, schema, security, and cache", path: web_tech_dossier_path },
+      { group: "Diagnostics & Runtime", title: "DB Query Benchmark", desc: "Run safe read-only query micro-benchmarks with millisecond timings", path: web_db_benchmark_path },
+      { group: "Security & Audit", title: "Crypto & Token Diagnostics", desc: "Inspect OpenSSL, BCrypt cost factor, and generate 256-bit secrets", path: web_crypto_check_path },
+      { group: "Diagnostics & Runtime", title: "Environment Readiness Checklist", desc: "Verify database, secret key base, ActionCable, and ActiveJob config", path: web_env_checklist_path },
+      { group: "Exports, Files & Config", title: "OpenAPI Spec Summary", desc: "Inspect documented API paths and operation counts from Swagger YAML", path: web_openapi_summary_path }
     ]
 
     filtered = if @query.present?
