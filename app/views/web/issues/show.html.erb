@@ -310,6 +310,9 @@
         <label>Conventional Commit
           <input type="text" value="git commit -m &quot;<%= @git_helper[:commit_msg] %>&quot;" readonly onclick="this.select()" style="font-family:monospace;font-size:0.78rem" />
         </label>
+        <label>REST API Endpoint
+          <input type="text" value="<%= request.base_url %>/api/v1/teams/<%= current_team&.id %>/projects/<%= current_project.id %>/issues/<%= @issue.id %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

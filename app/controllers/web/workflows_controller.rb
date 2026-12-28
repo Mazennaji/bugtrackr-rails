@@ -492,7 +492,11 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Sprint Retrospective Export", desc: "Download a Markdown retrospective pack of completed vs carried-over work", path: web_retro_export_path },
       { group: "Exports, Files & Config", title: "Database & Schema Inspector", desc: "Inspect live PostgreSQL table row counts and index coverage", path: web_schema_inspector_path },
       { group: "Exports, Files & Config", title: "Security Posture Audit", desc: "Audit webhook HTTPS, admin hygiene, JWT secret, and reset token security", path: web_security_audit_path },
-      { group: "Exports, Files & Config", title: "Background Queue Inspector", desc: "Monitor ActiveJob adapter and pending, failed, and completed jobs", path: web_queue_inspector_path }
+      { group: "Exports, Files & Config", title: "Background Queue Inspector", desc: "Monitor ActiveJob adapter and pending, failed, and completed jobs", path: web_queue_inspector_path },
+      { group: "Exports, Files & Config", title: "Routes & Endpoints Explorer", desc: "Search all web and API v1 routes by path, controller, or HTTP verb", path: web_routes_explorer_path },
+      { group: "Exports, Files & Config", title: "Runtime Diagnostics", desc: "Inspect environment, database adapter, storage backend, and process info", path: web_runtime_info_path },
+      { group: "Exports, Files & Config", title: "Data Integrity Checker", desc: "Scan for orphaned issues, detached storage blobs, and expired invites", path: web_integrity_check_path },
+      { group: "Exports, Files & Config", title: "Security Headers Inspector", desc: "Inspect default HTTP response security headers and filtered log params", path: web_headers_inspector_path }
     ]
 
     filtered = if @query.present?

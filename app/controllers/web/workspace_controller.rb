@@ -467,6 +467,14 @@ class Web::WorkspaceController < Web::BaseController
       @sig_result = tester.call
       @sig_valid = params[:sig_provided].present? ? tester.valid_signature?(params[:sig_provided]) : nil
     end
+    if params[:sim_hook_id].present? && current_project
+      hook = current_project.webhooks.find_by(id: params[:sim_hook_id])
+      @sim_result = WebhookPayloadSimulator.new(webhook: hook, event: params[:sim_event].presence || "issue.created").call if hook
+    end
+  end
+
+  def simulate_webhook
+    redirect_to web_webhooks_path(sim_hook_id: params[:id], sim_event: params[:event])
   end
 
   def verify_webhook_signature

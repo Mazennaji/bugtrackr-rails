@@ -317,6 +317,10 @@
               <li><a href="<%= web_schema_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'schema_inspector' %>">Schema Inspector</a></li>
               <li><a href="<%= web_security_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'security_audit' %>">Security Audit</a></li>
               <li><a href="<%= web_queue_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'queue_inspector' %>">Queue Inspector</a></li>
+              <li><a href="<%= web_routes_explorer_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'routes_explorer' %>">Routes Explorer</a></li>
+              <li><a href="<%= web_runtime_info_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'runtime_info' %>">Runtime Info</a></li>
+              <li><a href="<%= web_integrity_check_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'integrity_check' %>">Integrity Check</a></li>
+              <li><a href="<%= web_headers_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'headers_inspector' %>">Headers Inspector</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Security Headers &amp; Filter Inspector</h2>
+    <span class="status-pill online"><%= @headers[:default_headers].size %> headers</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <h3>Default Response Headers</h3>
+    <% @headers[:default_headers].each do |k, v| %>
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+        <code><%= k %></code>
+        <span class="badge"><%= v %></span>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="panel stack">
+    <h3>Filtered Log Parameters</h3>
+    <div class="pill-row">
+      <% @headers[:filter_parameters].each do |fp| %>
+        <span class="badge"><%= fp %></span>
+      <% end %>
+    </div>
+  </div>
+</section>
