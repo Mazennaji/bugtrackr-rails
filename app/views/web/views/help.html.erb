@@ -9,53 +9,50 @@
 </header>
 
 <section class="view-pane stack">
+  <% hq = params[:q].to_s.strip.downcase %>
+  <div class="panel">
+    <%= form_with url: web_help_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+      <input type="search" name="q" value="<%= params[:q] %>" placeholder="Search help topics &amp; FAQs..." />
+      <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    <% end %>
+  </div>
+
   <div class="two-col">
     <div class="panel stack">
       <h3>Quick Workflow Tips</h3>
-      <div class="row-item">
-        <div>
-          <strong>Inline Quick Add</strong>
-          <div class="muted">Type a title at the bottom of any Kanban column and press Enter to add an issue fast.</div>
+      <% tips = [
+        { title: "Inline Quick Add", body: "Type a title at the bottom of any Kanban column and press Enter to add an issue fast." },
+        { title: "@Mentions in Comments", body: "Tag teammates by email or name in issue comments to trigger instant notifications." },
+        { title: "Bulk Operations", body: "Open List View, check multiple rows, and move, reprioritize, or assign sprints in one click." },
+        { title: "Print Executive Reports", body: "Open Status Report and press Ctrl+P to export a clean PDF summary for stakeholders." },
+        { title: "Sidebar #ID Jump", body: "Type any issue number in the sidebar Jump #ID box to open it from anywhere." }
+      ] %>
+      <% tips = tips.select { |t| t[:title].downcase.include?(hq) || t[:body].downcase.include?(hq) } if hq.present? %>
+      <% tips.each do |tip| %>
+        <div class="row-item">
+          <div>
+            <strong><%= tip[:title] %></strong>
+            <div class="muted"><%= tip[:body] %></div>
+          </div>
         </div>
-      </div>
-      <div class="row-item">
-        <div>
-          <strong>@Mentions in Comments</strong>
-          <div class="muted">Tag teammates by email or name in issue comments to trigger instant notifications.</div>
-        </div>
-      </div>
-      <div class="row-item">
-        <div>
-          <strong>Bulk Operations</strong>
-          <div class="muted">Open List View, check multiple rows, and move, reprioritize, or assign sprints in one click.</div>
-        </div>
-      </div>
-      <div class="row-item">
-        <div>
-          <strong>Print Executive Reports</strong>
-          <div class="muted">Open Status Report and press Ctrl+P to export a clean PDF summary for stakeholders.</div>
-        </div>
-      </div>
+      <% end %>
     </div>
 
     <div class="panel stack">
       <h3>Frequently Asked Questions</h3>
-      <details class="endpoint-card" open>
-        <summary class="endpoint-summary"><strong>How do I customize Kanban columns?</strong></summary>
-        <div class="endpoint-details muted">Click the vertical dots button in any column header on the board to rename, shift left or right, or delete that column.</div>
-      </details>
-      <details class="endpoint-card">
-        <summary class="endpoint-summary"><strong>How do I export my project data?</strong></summary>
-        <div class="endpoint-details muted">You can export issues to CSV from the board, export timesheets to CSV from Time Reports, or download a full JSON project backup from Settings.</div>
-      </details>
-      <details class="endpoint-card">
-        <summary class="endpoint-summary"><strong>How do I integrate with external tools?</strong></summary>
-        <div class="endpoint-details muted">Register an outgoing webhook under Webhooks with an HMAC-SHA256 secret, or use the REST API documented on the API Docs page.</div>
-      </details>
-      <details class="endpoint-card">
-        <summary class="endpoint-summary"><strong>How do blocking dependencies work?</strong></summary>
-        <div class="endpoint-details muted">Open any issue and add a blocker. BugTrackr automatically runs cycle detection so circular dependencies are prevented.</div>
-      </details>
+      <% faqs = [
+        { q: "How do I customize Kanban columns?", a: "Click the vertical dots button in any column header on the board to rename, shift left or right, or delete that column." },
+        { q: "How do I export my project data?", a: "You can export issues to CSV from the board, export timesheets to CSV from Time Reports, or download a full JSON project backup from Settings." },
+        { q: "How do I integrate with external tools?", a: "Register an outgoing webhook under Webhooks with an HMAC-SHA256 secret, or use the REST API documented on the API Docs page." },
+        { q: "How do blocking dependencies work?", a: "Open any issue and add a blocker. BugTrackr automatically runs cycle detection so circular dependencies are prevented." }
+      ] %>
+      <% faqs = faqs.select { |f| f[:q].downcase.include?(hq) || f[:a].downcase.include?(hq) } if hq.present? %>
+      <% faqs.each_with_index do |faq, idx| %>
+        <details class="endpoint-card" <%= "open" if idx.zero? %>>
+          <summary class="endpoint-summary"><strong><%= faq[:q] %></strong></summary>
+          <div class="endpoint-details muted"><%= faq[:a] %></div>
+        </details>
+      <% end %>
     </div>
   </div>
 </section>

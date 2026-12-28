@@ -522,6 +522,26 @@ class Web::ViewsController < Web::BaseController
     @total_minutes = Worklog.joins(issue: :column).where(columns: { project_id: current_project.id }).sum(:minutes)
   end
 
+  def export_status_report_md
+    return redirect_to web_status_report_path, alert: "Select a project first." unless current_project
+
+    cols = current_project.columns.order(:position).includes(:issues)
+    total = current_project.issues.count
+    done_col = cols.size > 1 ? cols.last : nil
+    done_count = done_col ? done_col.issues.size : 0
+    lines = [
+      "# Status Report: #{current_project.name}",
+      "Generated: #{Time.current.utc.strftime('%Y-%m-%d %H:%M UTC')}",
+      "",
+      "- **Total Issues**: #{total}",
+      "- **Completed**: #{done_count}",
+      "",
+      "## Columns"
+    ]
+    cols.each { |c| lines << "- **#{c.name}**: #{c.issues.size}" }
+    send_data lines.join("\n"), filename: "#{current_project.name.parameterize.presence || 'project'}-status-report.md", type: "text/markdown; charset=utf-8"
+  end
+
   def help; end
 
   def changelog; end
@@ -631,31 +651,77 @@ class Web::ViewsController < Web::BaseController
   end
 
   def mentions
+    @query = params[:q].to_s.strip
+    @scope_filter = params[:scope].to_s.presence || "all"
     accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
     email_handle = ActiveRecord::Base.sanitize_sql_like(current_user.email.split("@").first)
     name_handle = ActiveRecord::Base.sanitize_sql_like(current_user.name.split.first.to_s)
-    @comments = Comment.joins(issue: :column)
-                       .where(columns: { project_id: accessible_project_ids })
-                       .where("comments.user_id = :uid OR comments.body ILIKE :eh OR comments.body ILIKE :nh",
-                              uid: current_user.id, eh: "%@#{email_handle}%", nh: "%@#{name_handle}%")
-                       .includes(:user, issue: { column: :project })
-                       .order(created_at: :desc)
-                       .limit(60)
+    scope = Comment.joins(issue: :column)
+                   .where(columns: { project_id: accessible_project_ids })
+                   .includes(:user, issue: { column: :project })
+    scope = if @scope_filter == "mentions_only"
+      scope.where("comments.body ILIKE :eh OR comments.body ILIKE :nh", eh: "%@#{email_handle}%", nh: "%@#{name_handle}%")
+    else
+      scope.where("comments.user_id = :uid OR comments.body ILIKE :eh OR comments.body ILIKE :nh",
+                  uid: current_user.id, eh: "%@#{email_handle}%", nh: "%@#{name_handle}%")
+    end
+    scope = scope.where("comments.body ILIKE :q OR issues.title ILIKE :q", q: "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%") if @query.present?
+    @comments = scope.order(created_at: :desc).limit(60)
+  end
+
+  def export_mentions_md
+    accessible_project_ids = Project.where(team_id: current_user.team_ids).select(:id)
+    email_handle = ActiveRecord::Base.sanitize_sql_like(current_user.email.split("@").first)
+    comments = Comment.joins(issue: :column)
+                      .where(columns: { project_id: accessible_project_ids })
+                      .where("comments.user_id = :uid OR comments.body ILIKE :eh", uid: current_user.id, eh: "%@#{email_handle}%")
+                      .includes(:user, :issue)
+                      .order(created_at: :desc)
+                      .limit(50)
+    lines = [ "# Mentions & Discussions (#{comments.size})", "" ]
+    comments.each { |c| lines << "- **#{c.user.name}** on ##{c.issue_id} (#{c.issue.title}): #{c.body}" }
+    send_data lines.join("\n"), filename: "mentions-digest.md", type: "text/markdown; charset=utf-8"
   end
 
   def directory
     return unless current_team
 
-    @memberships = current_team.team_members.includes(user: { avatar_attachment: :blob }).order(:role)
+    @query = params[:q].to_s.strip
+    @role_filter = TeamMember::ROLES.include?(params[:role]) ? params[:role] : ""
+    memberships = current_team.team_members.includes(user: { avatar_attachment: :blob }).order(:role).to_a
+    if @query.present?
+      qd = @query.downcase
+      memberships = memberships.select { |tm| tm.user.name.downcase.include?(qd) || tm.user.email.downcase.include?(qd) }
+    end
+    memberships = memberships.select { |tm| tm.role == @role_filter } if @role_filter.present?
+    @memberships = memberships
     team_project_ids = current_team.projects.select(:id)
-    @issue_counts = Issue.joins(:column).where(columns: { project_id: team_project_ids }).group(:assignee_id).count
+    @issue_counts = Issue.unscope(:order).joins(:column).where(columns: { project_id: team_project_ids }).group(:assignee_id).count
     @worklog_minutes = Worklog.joins(issue: :column).where(columns: { project_id: team_project_ids }).group(:user_id).sum(:minutes)
+  end
+
+  def export_directory_csv
+    return redirect_to web_directory_path, alert: "Create a team first." unless current_team
+
+    team_project_ids = current_team.projects.select(:id)
+    issue_counts = Issue.unscope(:order).joins(:column).where(columns: { project_id: team_project_ids }).group(:assignee_id).count
+    worklog_minutes = Worklog.joins(issue: :column).where(columns: { project_id: team_project_ids }).group(:user_id).sum(:minutes)
+    escape = ->(val) { "\"#{val.to_s.gsub('"', '""')}\"" }
+    rows = [ [ "Name", "Email", "Role", "Assigned Issues", "Hours Logged" ].map(&escape).join(",") ]
+    current_team.team_members.includes(:user).order(:role).each do |tm|
+      u = tm.user
+      rows << [ u.name, u.email, tm.role, issue_counts[u.id].to_i, (worklog_minutes[u.id].to_i / 60.0).round(2) ].map(&escape).join(",")
+    end
+    send_data "#{rows.join("\n")}\n", filename: "#{current_team.name.parameterize.presence || 'team'}-directory.csv", type: "text/csv; charset=utf-8"
   end
 
   def velocity
     return unless current_project
 
-    @sprint_metrics = current_project.sprints.order(created_at: :desc).map do |sp|
+    @status_filter = Sprint::STATUSES.include?(params[:status]) ? params[:status] : ""
+    sprints_scope = current_project.sprints.order(created_at: :desc)
+    sprints_scope = sprints_scope.where(status: @status_filter) if @status_filter.present?
+    @sprint_metrics = sprints_scope.map do |sp|
       prog = sp.progress
       total = prog[:total_issues]
       done = prog[:completed_issues]
@@ -664,6 +730,21 @@ class Web::ViewsController < Web::BaseController
     end
     completed_sprints = @sprint_metrics.select { |m| m[:sprint].status == "completed" }
     @avg_velocity = completed_sprints.any? ? (completed_sprints.sum { |m| m[:done] }.to_f / completed_sprints.size).round(1) : 0
+  end
+
+  def export_velocity_csv
+    return redirect_to web_velocity_path, alert: "Select a project first." unless current_project
+
+    escape = ->(val) { "\"#{val.to_s.gsub('"', '""')}\"" }
+    rows = [ [ "Sprint", "Status", "Total Issues", "Completed Issues", "Completion %" ].map(&escape).join(",") ]
+    current_project.sprints.order(created_at: :desc).each do |sp|
+      prog = sp.progress
+      total = prog[:total_issues]
+      done = prog[:completed_issues]
+      pct = total.positive? ? ((done.to_f / total) * 100).round : 0
+      rows << [ sp.name, sp.status, total, done, pct ].map(&escape).join(",")
+    end
+    send_data "#{rows.join("\n")}\n", filename: "#{current_project.name.parameterize.presence || 'project'}-velocity.csv", type: "text/csv; charset=utf-8"
   end
 
   def watchlist

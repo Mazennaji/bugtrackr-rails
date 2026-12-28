@@ -240,4 +240,35 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("v2.6")
   end
+
+  it "supports help search, directory filter/CSV, mentions filter/MD, velocity filter/CSV, and status_report MD" do
+    get web_help_path(q: "Pomodoro")
+    expect(response).to have_http_status(:ok)
+
+    get web_directory_path(q: user.name)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(user.email)
+
+    get web_export_directory_csv_path
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("text/csv")
+
+    get web_mentions_path(scope: "mentions_only")
+    expect(response).to have_http_status(:ok)
+
+    get web_export_mentions_md_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Mentions & Discussions")
+
+    get web_velocity_path(status: "completed")
+    expect(response).to have_http_status(:ok)
+
+    get web_export_velocity_csv_path
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("text/csv")
+
+    get web_export_status_report_md_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Status Report")
+  end
 end

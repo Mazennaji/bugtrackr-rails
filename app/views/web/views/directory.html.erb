@@ -6,13 +6,29 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if current_team %>
+      <a href="<%= web_export_directory_csv_path %>" class="btn btn-secondary btn-sm">Export CSV</a>
+    <% end %>
     <a href="<%= web_team_path %>" class="btn btn-secondary btn-sm">Manage Invites</a>
     <a href="<%= web_workload_path %>" class="btn btn-primary btn-sm">Team Workload</a>
   </div>
 </header>
 
-<section class="view-pane">
+<section class="view-pane stack">
   <% if current_team %>
+    <div class="panel">
+      <%= form_with url: web_directory_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+        <input type="search" name="q" value="<%= @query %>" placeholder="Search team members..." />
+        <select name="role" style="max-width:140px">
+          <option value="">All Roles</option>
+          <% TeamMember::ROLES.each do |r| %>
+            <option value="<%= r %>" <%= "selected" if @role_filter == r %>><%= r.capitalize %></option>
+          <% end %>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      <% end %>
+    </div>
+
     <div class="card-grid">
       <% @memberships.each do |tm| %>
         <% user = tm.user %>
