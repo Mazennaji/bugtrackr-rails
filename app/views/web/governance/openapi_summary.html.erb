@@ -1,0 +1,26 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>OpenAPI Spec Summary</h2>
+    <span class="status-pill online"><%= @spec_summary[:paths_count] %> Paths · <%= @spec_summary[:operations_count] %> Ops</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="/api-docs" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none">Open Swagger UI</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <% if @spec_summary[:exists] %>
+      <p><strong>Title:</strong> <%= @spec_summary[:title] %> (<code><%= @spec_summary[:version] %></code>)</p>
+      <p><strong>Endpoints (first 30):</strong></p>
+      <ul style="margin:0;padding-left:1.2rem">
+        <% @spec_summary[:paths].each do |path| %>
+          <li><code><%= path %></code></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>OpenAPI specification file not found at <code>swagger/v1/swagger.yaml</code>.</p>
+    <% end %>
+  </div>
+</section>

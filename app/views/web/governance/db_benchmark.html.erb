@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database Query Benchmark</h2>
+    <span class="status-pill online"><%= @bench[:total_ms] %> ms total</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_db_benchmark_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Re-run Benchmark</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Query</th>
+          <th>Rows / Count</th>
+          <th>Duration (ms)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @bench[:timings].each do |row| %>
+          <tr>
+            <td><code><%= row[:query] %></code></td>
+            <td><%= row[:result] %></td>
+            <td><strong><%= row[:ms] %> ms</strong></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

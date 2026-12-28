@@ -352,4 +352,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Technical &amp; Ops Dossier")
   end
+
+  it "supports db benchmark, crypto check, env checklist, openapi summary, prometheus metrics, sitemap, and security.txt" do
+    get web_db_benchmark_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database Query Benchmark")
+
+    get web_crypto_check_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Crypto &amp; Token Diagnostics")
+
+    get web_env_checklist_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Environment Readiness Checklist")
+
+    get web_openapi_summary_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("OpenAPI Spec Summary")
+
+    get "/api/v1/metrics.prom"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("bugtrackr_issues_total")
+
+    get "/sitemap.xml"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("<urlset")
+
+    get "/.well-known/security.txt"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Contact: mailto:security@bugtrackr.local")
+  end
 end

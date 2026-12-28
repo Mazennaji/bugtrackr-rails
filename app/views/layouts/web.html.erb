@@ -325,6 +325,10 @@
               <li><a href="<%= web_storage_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'storage_inspector' %>">Storage Inspector</a></li>
               <li><a href="<%= web_jwt_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'jwt_inspector' %>">JWT Decoder</a></li>
               <li><a href="<%= web_tech_dossier_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'tech_dossier' %>">Tech Dossier</a></li>
+<li><a href="<%= web_db_benchmark_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'db_benchmark' %>">DB Benchmark</a></li>
+<li><a href="<%= web_crypto_check_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'crypto_check' %>">Crypto Check</a></li>
+<li><a href="<%= web_env_checklist_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'env_checklist' %>">Env Checklist</a></li>
+<li><a href="<%= web_openapi_summary_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'openapi_summary' %>">OpenAPI Spec</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

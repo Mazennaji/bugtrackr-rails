@@ -8,6 +8,8 @@ Rails.application.routes.draw do
   scope module: :web, as: :web do
     get "home", to: "home#index"
     get "status", to: "home#status"
+    get "sitemap.xml", to: "home#sitemap", defaults: { format: "xml" }
+    get ".well-known/security.txt", to: "home#security_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -395,6 +397,10 @@ Rails.application.routes.draw do
     get "jwt_inspector", to: "governance#jwt_inspector"
     get "tech_dossier", to: "governance#tech_dossier"
     get "tech_dossier/download", to: "governance#download_tech_dossier", as: :download_tech_dossier
+    get "db_benchmark", to: "governance#db_benchmark", as: :db_benchmark
+    get "crypto_check", to: "governance#crypto_check", as: :crypto_check
+    get "env_checklist", to: "governance#env_checklist", as: :env_checklist
+    get "openapi_summary", to: "governance#openapi_summary", as: :openapi_summary
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -466,6 +472,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       get "health", to: "health#show"
       get "metrics", to: "metrics#show"
+      get "metrics.prom", to: "metrics#show", defaults: { format: "prometheus" }
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

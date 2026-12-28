@@ -1310,4 +1310,20 @@ class Web::GovernanceController < Web::BaseController
     pack = TechDossierExporter.new(project: current_project).call
     send_data pack[:markdown], filename: "bugtrackr-tech-dossier.md", type: "text/markdown; charset=utf-8"
   end
+
+  def db_benchmark
+    @bench = DbBenchmarkRunner.new.call
+  end
+
+  def crypto_check
+    @crypto = CryptoDiagnosticsTool.new.call
+  end
+
+  def env_checklist
+    @env_check = EnvChecklistAuditor.new.call
+  end
+
+  def openapi_summary
+    @spec_summary = OpenapiSpecSummarizer.new.call
+  end
 end
