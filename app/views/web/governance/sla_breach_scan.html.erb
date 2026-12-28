@@ -1,0 +1,47 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>SLA Breach Scanner</h2>
+    <span class="status-pill <%= @sla[:breach_count].zero? ? 'online' : 'offline' %>"><%= @sla[:breach_count] %> Breaches (&gt; <%= @sla[:threshold_days] %>d)</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_sla_breach_scan_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Threshold (days):
+      <input type="number" name="days" value="<%= @sla[:threshold_days] %>" min="1" max="90" style="width:90px" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Scan Project</button>
+  </form>
+
+  <div class="panel">
+    <% if @sla[:breaches].empty? %>
+      <p>No high or critical open issues have exceeded the <%= @sla[:threshold_days] %>-day update threshold.</p>
+    <% else %>
+      <table class="data-table" style="width:100%">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Stale Days</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @sla[:breaches].each do |row| %>
+            <tr>
+              <td><a href="<%= web_issue_path(row[:id]) %>">#<%= row[:id] %></a></td>
+              <td><%= row[:title] %></td>
+              <td><code><%= row[:priority] %></code></td>
+              <td><code><%= row[:status] %></code></td>
+              <td><strong><%= row[:stale_days] %>d</strong></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+</section>

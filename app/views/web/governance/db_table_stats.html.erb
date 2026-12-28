@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database Table Statistics</h2>
+    <span class="status-pill online"><%= @db_stats[:table_count] %> Tables · <%= @db_stats[:total_rows] %> Rows</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Table</th>
+          <th>Columns</th>
+          <th>Rows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @db_stats[:tables].each do |row| %>
+          <tr>
+            <td><code><%= row[:table] %></code></td>
+            <td><%= row[:columns] %></td>
+            <td><strong><%= row[:rows] %></strong></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

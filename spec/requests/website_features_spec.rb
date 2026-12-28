@@ -382,4 +382,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Contact: mailto:security@bugtrackr.local")
   end
+
+  it "supports webhook playground, sla breach scan, db table stats, json validator, password audit, robots.txt, and openapi.json" do
+    get web_webhook_playground_path(payload: '{"ok":true}', secret: "abc")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Webhook Signature Playground")
+
+    get web_sla_breach_scan_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("SLA Breach Scanner")
+
+    get web_db_table_stats_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database Table Statistics")
+
+    get web_json_validator_path(raw_json: '{"hello":"world"}')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Valid JSON")
+
+    get web_password_audit_path(candidate: "StrongPass#2026!")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Password Entropy Estimator")
+
+    get "/robots.txt"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Sitemap:")
+
+    get "/api/v1/openapi.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("paths")
+  end
 end
