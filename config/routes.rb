@@ -9,6 +9,7 @@ Rails.application.routes.draw do
     get "home", to: "home#index"
     get "status", to: "home#status"
     get "docs", to: "docs#index"
+    get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
     post "board/density", to: "boards#toggle_density", as: :board_density
     get "login", to: "sessions#new"
@@ -108,6 +109,7 @@ Rails.application.routes.draw do
     delete "watchlist/:id", to: "views#unwatch_item", as: :unwatch_item
     get "focus", to: "views#focus"
     post "focus/:id/pomodoro", to: "views#log_pomodoro", as: :focus_pomodoro
+    post "focus/:id/note", to: "views#focus_note", as: :focus_note
     get "release_notes", to: "views#release_notes"
     get "release_notes/download", to: "views#download_release_notes", as: :release_notes_download
     get "standup", to: "insights#standup"
@@ -437,6 +439,8 @@ Rails.application.routes.draw do
     post "profile/avatar", to: "workspace#upload_avatar", as: :profile_avatar
     delete "profile/avatar", to: "workspace#remove_avatar"
     get "profile/export", to: "workspace#export_my_data", as: :profile_export
+    get "profile/worklogs_csv", to: "workspace#export_my_worklogs_csv", as: :profile_worklogs_csv
+    post "profile/api_token", to: "workspace#generate_api_token", as: :profile_api_token
   end
 
   namespace :api do

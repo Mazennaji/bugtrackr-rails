@@ -47,13 +47,21 @@
           Clean JSON endpoints secured with JWT bearer tokens and team role authorization. Every feature available in the web app is also accessible programmatically.
         </p>
 
-        <%= form_with url: web_docs_path, method: :get, local: true, class: "inline-form", style: "max-width:520px;margin-top:18px" do %>
+        <%= form_with url: web_docs_path, method: :get, local: true, class: "inline-form", style: "max-width:560px;margin-top:18px" do %>
           <input type="search" name="q" value="<%= params[:q] %>" placeholder="Filter endpoints (e.g. sprint, webhook, POST, bulk)..." />
+          <input type="hidden" name="http_method" value="<%= @method_filter %>" />
           <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-          <% if params[:q].present? %>
+          <% if params[:q].present? || @method_filter.present? %>
             <a href="<%= web_docs_path %>" class="btn btn-ghost btn-sm">Clear</a>
           <% end %>
         <% end %>
+        <div class="pill-row" style="margin-top:12px">
+          <a href="<%= web_docs_path(q: params[:q]) %>" class="btn btn-xs <%= @method_filter.blank? ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none">ALL</a>
+          <% %w[GET POST PATCH DELETE].each do |m| %>
+            <a href="<%= web_docs_path(http_method: m, q: params[:q]) %>" class="btn btn-xs <%= @method_filter == m ? 'btn-primary' : 'btn-secondary' %>" style="text-decoration:none"><%= m %></a>
+          <% end %>
+          <a href="<%= web_docs_postman_path %>" class="btn btn-xs btn-secondary" style="text-decoration:none">Download Postman JSON</a>
+        </div>
       </section>
 
       <section id="authentication" class="panel stack anim-fade-up anim-delay-1" style="margin-bottom:24px">

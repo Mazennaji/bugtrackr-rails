@@ -648,6 +648,21 @@ class Web::WorkspaceController < Web::BaseController
               type: "application/json; charset=utf-8"
   end
 
+  def export_my_worklogs_csv
+    logs = Worklog.where(user_id: current_user.id).includes(issue: { column: :project }).recent
+    escape = ->(val) { "\"#{val.to_s.gsub('"', '""')}\"" }
+    rows = [ [ "Date", "Project", "Issue ID", "Issue Title", "Minutes", "Note" ].map(&escape).join(",") ]
+    logs.each do |w|
+      rows << [ w.logged_at&.to_date || w.created_at.to_date, w.issue.column.project.name, w.issue_id, w.issue.title, w.minutes, w.note ].map(&escape).join(",")
+    end
+    send_data "#{rows.join("\n")}\n", filename: "bugtrackr-my-worklogs-#{Date.current}.csv", type: "text/csv; charset=utf-8"
+  end
+
+  def generate_api_token
+    token = JsonWebToken.encode({ user_id: current_user.id }, 24.hours.from_now)
+    redirect_to web_profile_path(api_token: token), notice: "Generated 24h JWT API token."
+  end
+
   def update_password
     unless current_user.authenticate(params[:current_password])
       return redirect_to web_profile_path, alert: "Current password is incorrect."

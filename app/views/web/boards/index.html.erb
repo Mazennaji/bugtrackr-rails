@@ -69,15 +69,23 @@
       <p class="muted">Create a project in the left sidebar to start tracking issues.</p>
     </div>
   <% else %>
-    <div class="pill-row" style="margin-bottom:14px;margin-top:0;align-items:center">
-      <small class="muted">Quick Filters:</small>
-      <a href="<%= root_path %>" class="btn <%= @assignee_filter.blank? && @priority_filter.blank? && @due_filter.blank? && @sprint_filter.blank? ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">All</a>
-      <a href="<%= root_path(assignee_id: 'me') %>" class="btn <%= @assignee_filter == 'me' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">My Issues</a>
-      <a href="<%= root_path(assignee_id: 'unassigned') %>" class="btn <%= @assignee_filter == 'unassigned' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Unassigned</a>
-      <a href="<%= root_path(priority: 'critical') %>" class="btn <%= @priority_filter == 'critical' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Critical</a>
-      <a href="<%= root_path(priority: 'high') %>" class="btn <%= @priority_filter == 'high' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">High</a>
-      <a href="<%= root_path(due: 'soon') %>" class="btn <%= @due_filter == 'soon' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Due Soon / Overdue</a>
-      <a href="<%= root_path(sprint_id: 'none') %>" class="btn <%= @sprint_filter == 'none' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Unscheduled</a>
+    <% all_board_issues = @columns.flat_map(&:issues) %>
+    <div class="pill-row" style="margin-bottom:10px;margin-top:0;align-items:center;justify-content:space-between">
+      <div class="pill-row" style="margin:0;align-items:center">
+        <small class="muted">Quick Filters:</small>
+        <a href="<%= root_path %>" class="btn <%= @assignee_filter.blank? && @priority_filter.blank? && @due_filter.blank? && @sprint_filter.blank? ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">All</a>
+        <a href="<%= root_path(assignee_id: 'me') %>" class="btn <%= @assignee_filter == 'me' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">My Issues</a>
+        <a href="<%= root_path(assignee_id: 'unassigned') %>" class="btn <%= @assignee_filter == 'unassigned' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Unassigned</a>
+        <a href="<%= root_path(priority: 'critical') %>" class="btn <%= @priority_filter == 'critical' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Critical</a>
+        <a href="<%= root_path(priority: 'high') %>" class="btn <%= @priority_filter == 'high' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">High</a>
+        <a href="<%= root_path(due: 'soon') %>" class="btn <%= @due_filter == 'soon' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Due Soon / Overdue</a>
+        <a href="<%= root_path(sprint_id: 'none') %>" class="btn <%= @sprint_filter == 'none' ? 'btn-primary' : 'btn-secondary' %> btn-xs" style="text-decoration:none">Unscheduled</a>
+      </div>
+      <div class="pill-row" style="margin:0">
+        <span class="badge"><%= all_board_issues.size %> total</span>
+        <span class="badge"><%= all_board_issues.count { |i| i.assignee_id.nil? } %> unassigned</span>
+        <span class="badge"><%= all_board_issues.count { |i| i.due_date.present? && i.due_date < Time.current } %> overdue</span>
+      </div>
     </div>
 
     <% if @saved_filters.any? || @query.present? || @priority_filter.present? || @label_filter.present? %>
