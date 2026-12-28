@@ -321,6 +321,10 @@
               <li><a href="<%= web_runtime_info_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'runtime_info' %>">Runtime Info</a></li>
               <li><a href="<%= web_integrity_check_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'integrity_check' %>">Integrity Check</a></li>
               <li><a href="<%= web_headers_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'headers_inspector' %>">Headers Inspector</a></li>
+              <li><a href="<%= web_cache_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'cache_inspector' %>">Cache Inspector</a></li>
+              <li><a href="<%= web_storage_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'storage_inspector' %>">Storage Inspector</a></li>
+              <li><a href="<%= web_jwt_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'jwt_inspector' %>">JWT Decoder</a></li>
+              <li><a href="<%= web_tech_dossier_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'tech_dossier' %>">Tech Dossier</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

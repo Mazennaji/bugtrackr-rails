@@ -496,7 +496,11 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Routes & Endpoints Explorer", desc: "Search all web and API v1 routes by path, controller, or HTTP verb", path: web_routes_explorer_path },
       { group: "Exports, Files & Config", title: "Runtime Diagnostics", desc: "Inspect environment, database adapter, storage backend, and process info", path: web_runtime_info_path },
       { group: "Exports, Files & Config", title: "Data Integrity Checker", desc: "Scan for orphaned issues, detached storage blobs, and expired invites", path: web_integrity_check_path },
-      { group: "Exports, Files & Config", title: "Security Headers Inspector", desc: "Inspect default HTTP response security headers and filtered log params", path: web_headers_inspector_path }
+      { group: "Exports, Files & Config", title: "Security Headers Inspector", desc: "Inspect default HTTP response security headers and filtered log params", path: web_headers_inspector_path },
+      { group: "Exports, Files & Config", title: "Cache & Session Inspector", desc: "Measure cache store roundtrip latency and verify session backend", path: web_cache_inspector_path },
+      { group: "Exports, Files & Config", title: "ActiveStorage Usage Inspector", desc: "Inspect total uploaded blobs, storage footprint, and largest files", path: web_storage_inspector_path },
+      { group: "Exports, Files & Config", title: "JWT Token Decoder & Inspector", desc: "Decode and verify JWT bearer tokens, claims, and expiry timestamps", path: web_jwt_inspector_path },
+      { group: "Exports, Files & Config", title: "Technical & Ops Dossier", desc: "Download a Markdown engineering dossier of runtime, schema, security, and cache", path: web_tech_dossier_path }
     ]
 
     filtered = if @query.present?

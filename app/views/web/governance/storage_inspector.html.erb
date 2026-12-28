@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>ActiveStorage Usage Inspector</h2>
+    <span class="status-pill online"><%= @storage[:total_blobs] %> blobs (<%= @storage[:total_mb] %> MB)</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <h3>Largest Stored Blobs</h3>
+    <% if @storage[:largest_blobs].empty? %>
+      <p class="muted">No storage blobs uploaded yet.</p>
+    <% else %>
+      <% @storage[:largest_blobs].each do |blob| %>
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <span><code><%= blob.filename %></code> <small class="muted">(<%= blob.content_type %>)</small></span>
+          <span class="badge"><%= (blob.byte_size / 1024.0).round(1) %> KB</span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</section>

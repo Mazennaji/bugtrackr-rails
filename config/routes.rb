@@ -181,6 +181,7 @@ Rails.application.routes.draw do
     get "query", to: "intelligence#query_console", as: :query_console
     get "query/export_csv", to: "intelligence#export_query_csv", as: :export_query_csv
     get "dependency_graph", to: "intelligence#dependency_graph"
+    get "dependency_graph/export_dot", to: "intelligence#export_dependency_dot", as: :export_dependency_dot
     post "dependency_graph/link", to: "intelligence#link_dependency", as: :link_dependency_graph
     get "hygiene", to: "intelligence#hygiene"
     post "hygiene/fix", to: "intelligence#fix_hygiene_rule", as: :fix_hygiene_rule
@@ -389,6 +390,11 @@ Rails.application.routes.draw do
     get "runtime_info", to: "governance#runtime_info"
     get "integrity_check", to: "governance#integrity_check"
     get "headers_inspector", to: "governance#headers_inspector"
+    get "cache_inspector", to: "governance#cache_inspector"
+    get "storage_inspector", to: "governance#storage_inspector"
+    get "jwt_inspector", to: "governance#jwt_inspector"
+    get "tech_dossier", to: "governance#tech_dossier"
+    get "tech_dossier/download", to: "governance#download_tech_dossier", as: :download_tech_dossier
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -459,6 +465,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       get "health", to: "health#show"
+      get "metrics", to: "metrics#show"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"
