@@ -1273,4 +1273,20 @@ class Web::GovernanceController < Web::BaseController
   def queue_inspector
     @queue = JobQueueInspector.new.call
   end
+
+  def routes_explorer
+    @routes_data = RouteCatalogExplorer.new(query: params[:q], verb: params[:verb]).call
+  end
+
+  def runtime_info
+    @runtime = RuntimeDiagnosticsInspector.new.call
+  end
+
+  def integrity_check
+    @integrity = DataIntegrityChecker.new.call
+  end
+
+  def headers_inspector
+    @headers = ResponseHeadersInspector.new.call
+  end
 end

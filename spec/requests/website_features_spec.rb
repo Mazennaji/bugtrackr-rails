@@ -297,4 +297,32 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Background Queue Inspector")
   end
+
+  it "supports api echo, webhook simulator, routes explorer, runtime info, integrity check, and headers inspector" do
+    token = JsonWebToken.encode({ user_id: user.id }, 1.hour.from_now)
+    post "/api/v1/debug/echo", params: { ping: "pong" }, headers: { "Authorization" => "Bearer #{token}" }
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["echo"]["ping"]).to eq("pong")
+
+    hook = project.webhooks.create!(url: "https://hooks.example.com/sim", events: [ "issue.created" ])
+    get web_webhooks_path(sim_hook_id: hook.id, sim_event: "issue.created")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Simulated Delivery Preview")
+
+    get web_routes_explorer_path(q: "health")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("/api/v1/health")
+
+    get web_runtime_info_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Runtime &amp; Environment Diagnostics")
+
+    get web_integrity_check_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Data Integrity &amp; Orphan Checker")
+
+    get web_headers_inspector_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Security Headers &amp; Filter Inspector")
+  end
 end

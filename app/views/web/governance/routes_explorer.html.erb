@@ -1,0 +1,36 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Routes &amp; Endpoints Explorer</h2>
+    <span class="status-pill online"><%= @routes_data[:count] %> routes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <%= form_with url: web_routes_explorer_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+      <input type="search" name="q" value="<%= params[:q] %>" placeholder="Filter path or controller..." />
+      <select name="verb" style="max-width:130px">
+        <option value="">All Verbs</option>
+        <% %w[GET POST PATCH DELETE].each do |v| %>
+          <option value="<%= v %>" <%= "selected" if params[:verb] == v %>><%= v %></option>
+        <% end %>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <% end %>
+  </div>
+
+  <div class="panel stack">
+    <% @routes_data[:routes].each do |r| %>
+      <div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge"><%= r[:verb] %></span>
+          <code><%= r[:path] %></code>
+        </div>
+        <small class="muted"><%= r[:target] %></small>
+      </div>
+    <% end %>
+  </div>
+</section>

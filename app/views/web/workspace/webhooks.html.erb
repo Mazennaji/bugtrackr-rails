@@ -66,6 +66,9 @@
               <%= form_with url: web_rotate_webhook_secret_path(h), method: :post, local: true do %>
                 <button type="submit" class="btn btn-secondary btn-xs">Rotate Secret</button>
               <% end %>
+              <%= form_with url: web_simulate_webhook_path(h, event: h.events.first || "issue.created"), method: :post, local: true do %>
+                <button type="submit" class="btn btn-secondary btn-xs">Simulate Payload</button>
+              <% end %>
               <%= form_with url: web_destroy_webhook_path(h), method: :delete, local: true do %>
                 <button type="submit" class="btn btn-danger btn-xs">Delete</button>
               <% end %>
@@ -100,6 +103,13 @@
           <% unless @sig_valid.nil? %>
             <div style="margin-top:4px"><span class="status-pill <%= @sig_valid ? 'online' : 'offline' %>"><%= @sig_valid ? "SIGNATURE MATCH" : "SIGNATURE MISMATCH" %></span></div>
           <% end %>
+        </div>
+      <% end %>
+      <% if @sim_result %>
+        <div class="panel stack" style="background:var(--surface-2);padding:10px">
+          <strong>Simulated Delivery Preview (<%= @sim_result[:url] %>)</strong>
+          <div><small class="muted"><%= @sim_result[:header_name] %>:</small> <code style="font-size:0.74rem"><%= @sim_result[:signature] %></code></div>
+          <pre style="white-space:pre-wrap;margin:0;font-size:0.76rem"><%= @sim_result[:payload] %></pre>
         </div>
       <% end %>
     </div>
