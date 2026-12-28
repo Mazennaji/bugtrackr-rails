@@ -68,6 +68,7 @@ class Web::IssuesController < Web::BaseController
     @prev_issue = current_project.issues.where("issues.id < ?", @issue.id).reorder(id: :desc).first
     @next_issue = current_project.issues.where("issues.id > ?", @issue.id).reorder(id: :asc).first
     @similar_issues = SimilarIssuesFinder.new(issue: @issue).call
+    @git_helper = IssueGitHelper.new(issue: @issue).call
   end
 
   def export_md

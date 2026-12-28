@@ -489,7 +489,10 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Unlinked Blocker Guard", desc: "Detect blocker keywords in issue text lacking formal dependency links", path: web_unlinked_blockers_path },
       { group: "Exports, Files & Config", title: "Zero-Worklog Active Issues", desc: "Find assigned open issues with no worklogs recorded yet", path: web_zero_worklog_path },
       { group: "Exports, Files & Config", title: "Critical Escalation Queue", desc: "Promote overdue high-priority open issues to critical in one click", path: web_critical_escalation_path },
-      { group: "Exports, Files & Config", title: "Sprint Retrospective Export", desc: "Download a Markdown retrospective pack of completed vs carried-over work", path: web_retro_export_path }
+      { group: "Exports, Files & Config", title: "Sprint Retrospective Export", desc: "Download a Markdown retrospective pack of completed vs carried-over work", path: web_retro_export_path },
+      { group: "Exports, Files & Config", title: "Database & Schema Inspector", desc: "Inspect live PostgreSQL table row counts and index coverage", path: web_schema_inspector_path },
+      { group: "Exports, Files & Config", title: "Security Posture Audit", desc: "Audit webhook HTTPS, admin hygiene, JWT secret, and reset token security", path: web_security_audit_path },
+      { group: "Exports, Files & Config", title: "Background Queue Inspector", desc: "Monitor ActiveJob adapter and pending, failed, and completed jobs", path: web_queue_inspector_path }
     ]
 
     filtered = if @query.present?

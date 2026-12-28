@@ -73,6 +73,23 @@
         <pre class="code-block"><code>curl -X GET "<%= request.base_url %>/api/v1/teams" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -H "Accept: application/json"</code></pre>
+        <div class="two-col">
+          <div>
+            <small class="muted">JavaScript (fetch)</small>
+            <pre class="code-block"><code>const res = await fetch("<%= request.base_url %>/api/v1/teams", {
+  headers: { Authorization: "Bearer YOUR_JWT_TOKEN" }
+});
+const data = await res.json();</code></pre>
+          </div>
+          <div>
+            <small class="muted">Python (requests)</small>
+            <pre class="code-block"><code>import requests
+r = requests.get("<%= request.base_url %>/api/v1/teams",
+  headers={"Authorization": "Bearer YOUR_JWT_TOKEN"})
+print(r.json())</code></pre>
+          </div>
+        </div>
+        <p class="muted" style="font-size:0.84rem">Public health probe available at <code>GET <%= request.base_url %>/api/v1/health</code> (returns DB latency and status JSON).</p>
       </section>
 
       <div id="endpoints" class="stack" style="gap:24px">

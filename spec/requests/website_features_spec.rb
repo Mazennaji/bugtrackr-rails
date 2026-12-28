@@ -271,4 +271,30 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Status Report")
   end
+
+  it "supports tech tools: api health, webhook signature verifier, git helper on issue, schema inspector, security audit, and queue inspector" do
+    get "/api/v1/health"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["status"]).to eq("ok")
+
+    get web_issue_path(issue)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Git Branch &amp; Commit Helper")
+
+    get web_webhooks_path(sig_secret: "abc", sig_payload: '{"ok":true}')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("X-BugTrackr-Signature")
+
+    get web_schema_inspector_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database &amp; Schema Inspector")
+
+    get web_security_audit_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Security Posture Audit")
+
+    get web_queue_inspector_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Background Queue Inspector")
+  end
 end

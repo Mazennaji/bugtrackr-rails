@@ -462,6 +462,15 @@ class Web::WorkspaceController < Web::BaseController
 
   def webhooks
     @webhooks = current_project ? current_project.webhooks.order(created_at: :desc) : []
+    if params[:sig_secret].present? || params[:sig_payload].present?
+      tester = WebhookSignatureTester.new(secret: params[:sig_secret], payload: params[:sig_payload])
+      @sig_result = tester.call
+      @sig_valid = params[:sig_provided].present? ? tester.valid_signature?(params[:sig_provided]) : nil
+    end
+  end
+
+  def verify_webhook_signature
+    redirect_to web_webhooks_path(sig_secret: params[:secret], sig_payload: params[:payload], sig_provided: params[:provided])
   end
 
   def create_webhook
@@ -527,13 +536,19 @@ class Web::WorkspaceController < Web::BaseController
   def admin
     return redirect_to root_path, alert: "Admin access required." unless current_user.admin?
 
+    @query = params[:q].to_s.strip
     @stats = {
       users: User.count,
       teams: Team.count,
       projects: Project.count,
       issues: Issue.count
     }
-    @users = User.order(created_at: :desc)
+    scope = User.order(created_at: :desc)
+    if @query.present?
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%"
+      scope = scope.where("name ILIKE :q OR email ILIKE :q", q: pattern)
+    end
+    @users = scope
   end
 
   def admin_toggle_ban

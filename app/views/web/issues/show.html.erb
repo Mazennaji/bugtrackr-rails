@@ -303,6 +303,16 @@
       </div>
 
       <div class="panel stack">
+        <h3>Git Branch &amp; Commit Helper</h3>
+        <label>Branch Name
+          <input type="text" value="git checkout -b <%= @git_helper[:branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.78rem" />
+        </label>
+        <label>Conventional Commit
+          <input type="text" value="git commit -m &quot;<%= @git_helper[:commit_msg] %>&quot;" readonly onclick="this.select()" style="font-family:monospace;font-size:0.78rem" />
+        </label>
+      </div>
+
+      <div class="panel stack">
         <h3>Related Issues</h3>
         <% if @similar_issues.empty? %>
           <p class="muted">No related issues detected in this project.</p>
