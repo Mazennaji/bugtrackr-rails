@@ -504,7 +504,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "DB Query Benchmark", desc: "Run safe read-only query micro-benchmarks with millisecond timings", path: web_db_benchmark_path },
       { group: "Security & Audit", title: "Crypto & Token Diagnostics", desc: "Inspect OpenSSL, BCrypt cost factor, and generate 256-bit secrets", path: web_crypto_check_path },
       { group: "Diagnostics & Runtime", title: "Environment Readiness Checklist", desc: "Verify database, secret key base, ActionCable, and ActiveJob config", path: web_env_checklist_path },
-      { group: "Exports, Files & Config", title: "OpenAPI Spec Summary", desc: "Inspect documented API paths and operation counts from Swagger YAML", path: web_openapi_summary_path }
+      { group: "Exports, Files & Config", title: "OpenAPI Spec Summary", desc: "Inspect documented API paths and operation counts from Swagger YAML", path: web_openapi_summary_path },
+      { group: "Security & Audit", title: "Webhook Signature Playground", desc: "Compute HMAC-SHA256 webhook signatures for any JSON payload and secret", path: web_webhook_playground_path },
+      { group: "Security & Audit", title: "SLA Breach Scanner", desc: "Detect high and critical open issues exceeding stale update thresholds", path: web_sla_breach_scan_path },
+      { group: "Diagnostics & Runtime", title: "Database Table Statistics", desc: "Inspect all database tables, column counts, and exact row counts", path: web_db_table_stats_path },
+      { group: "Exports, Files & Config", title: "JSON Payload Validator", desc: "Validate, inspect root structure, and pretty-print JSON payloads", path: web_json_validator_path },
+      { group: "Security & Audit", title: "Password Entropy Estimator", desc: "Measure password bit-entropy and character pool strength in-memory", path: web_password_audit_path }
     ]
 
     filtered = if @query.present?

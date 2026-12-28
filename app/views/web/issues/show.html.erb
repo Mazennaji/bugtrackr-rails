@@ -316,6 +316,9 @@
         <label>cURL PATCH Snippet
           <input type="text" value="curl -X PATCH <%= request.base_url %>/api/v1/teams/<%= current_team&.id %>/projects/<%= current_project.id %>/issues/<%= @issue.id %> -H 'Authorization: Bearer <TOKEN>' -H 'Content-Type: application/json' -d '{&quot;issue&quot;:{&quot;status&quot;:&quot;in_progress&quot;}}'" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Issue Metadata JSON
+          <input type="text" value="<%= { id: @issue.id, title: @issue.title, status: @issue.column&.name, priority: @issue.priority, project_id: current_project.id }.to_json %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

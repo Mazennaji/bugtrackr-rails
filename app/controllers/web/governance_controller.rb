@@ -1326,4 +1326,29 @@ class Web::GovernanceController < Web::BaseController
   def openapi_summary
     @spec_summary = OpenapiSpecSummarizer.new.call
   end
+
+  def webhook_playground
+    @webhook_secret = params[:secret].presence || "whsec_demo_secret"
+    @webhook_payload = params[:payload].presence || '{"event":"issue.updated","issue_id":1}'
+    @sig_result = WebhookSignatureBuilder.new(payload: @webhook_payload, secret: @webhook_secret).call
+  end
+
+  def sla_breach_scan
+    days = params[:days].presence || 7
+    @sla = SlaBreachScanner.new(project: current_project, threshold_days: days).call
+  end
+
+  def db_table_stats
+    @db_stats = DbTableStatsInspector.new.call
+  end
+
+  def json_validator
+    @raw_json = params[:raw_json].presence || '{"status":"ok","items":[1,2,3]}'
+    @json_result = JsonPayloadValidator.new(raw_json: @raw_json).call
+  end
+
+  def password_audit
+    @candidate = params[:candidate].presence || "BugTrackr!2026"
+    @entropy = PasswordEntropyEstimator.new(candidate: @candidate).call
+  end
 end

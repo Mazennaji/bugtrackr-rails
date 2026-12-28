@@ -51,4 +51,17 @@ class Web::HomeController < Web::BaseController
     TXT
     render plain: body, content_type: "text/plain; charset=utf-8"
   end
+
+  def robots
+    body = <<~TXT
+      User-agent: *
+      Allow: /
+      Allow: /docs
+      Allow: /status
+      Disallow: /admin
+      Disallow: /api/v1/
+      Sitemap: #{request.base_url}/sitemap.xml
+    TXT
+    render plain: body, content_type: "text/plain; charset=utf-8"
+  end
 end

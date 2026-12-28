@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Webhook Signature Playground</h2>
+    <span class="status-pill online"><%= @sig_result[:algorithm] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_webhook_playground_path %>" class="panel stack">
+    <label>Webhook Secret
+      <input type="text" name="secret" value="<%= @webhook_secret %>" />
+    </label>
+    <label>JSON Payload
+      <textarea name="payload" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @webhook_payload %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Compute Signature</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>X-BugTrackr-Signature Header
+      <input type="text" value="<%= @sig_result[:signature_header] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <p><strong>Payload Size:</strong> <%= @sig_result[:payload_bytes] %> bytes</p>
+  </div>
+</section>

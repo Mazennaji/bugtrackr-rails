@@ -38,4 +38,13 @@ class Api::V1::MetricsController < ApplicationController
       render json: payload
     end
   end
+
+  def openapi_json
+    spec_path = Rails.root.join("swagger/v1/swagger.yaml")
+    if File.exist?(spec_path)
+      render json: YAML.safe_load_file(spec_path)
+    else
+      render json: { error: "OpenAPI spec not found" }, status: :not_found
+    end
+  end
 end
