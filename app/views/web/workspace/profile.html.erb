@@ -4,6 +4,7 @@
     <span class="status-pill online"><%= current_user.admin? ? "Admin" : "Member" %></span>
   </div>
   <div class="topbar-actions">
+    <a href="<%= web_profile_worklogs_csv_path %>" class="btn btn-secondary btn-sm">Export Worklogs CSV</a>
     <a href="<%= web_profile_export_path %>" class="btn btn-secondary btn-sm">Download My Data (JSON)</a>
     <a href="<%= web_my_tasks_path %>" class="btn btn-primary btn-sm">My Tasks</a>
   </div>
@@ -83,6 +84,21 @@
         </div>
         <%= form_with url: web_toggle_theme_path, method: :post, local: true do %>
           <button type="submit" class="btn btn-secondary btn-sm">Switch to <%= session[:theme] == "light" ? "Dark" : "Light" %></button>
+        <% end %>
+      </div>
+
+      <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px" class="stack">
+        <div class="row-between">
+          <div>
+            <strong style="font-size:0.88rem">Personal API Token (24h JWT)</strong>
+            <div class="muted">Generate a bearer token for REST API v1 requests.</div>
+          </div>
+          <%= form_with url: web_profile_api_token_path, method: :post, local: true do %>
+            <button type="submit" class="btn btn-secondary btn-sm">Generate Token</button>
+          <% end %>
+        </div>
+        <% if params[:api_token].present? %>
+          <input type="text" value="<%= params[:api_token] %>" readonly style="font-family:monospace;font-size:0.75rem" onclick="this.select()" />
         <% end %>
       </div>
     </div>

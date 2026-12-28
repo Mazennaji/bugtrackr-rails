@@ -213,4 +213,31 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.content_type).to include("application/json")
   end
+
+  it "supports profile worklogs CSV, profile API token, focus switcher & note, docs method filter & postman export, and changelog search" do
+    issue.worklogs.create!(user: user, minutes: 30, note: "Spec work")
+    get web_profile_worklogs_csv_path
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("text/csv")
+
+    post web_profile_api_token_path
+    expect(response).to have_http_status(:found)
+
+    get web_focus_path(issue_id: issue.id)
+    expect(response).to have_http_status(:ok)
+
+    post web_focus_note_path(issue), params: { body: "Making steady progress" }
+    expect(issue.comments.where(body: "Making steady progress")).to exist
+
+    get web_docs_path(http_method: "GET")
+    expect(response).to have_http_status(:ok)
+
+    get web_docs_postman_path
+    expect(response).to have_http_status(:ok)
+    expect(response.content_type).to include("application/json")
+
+    get web_changelog_path(q: "Heatmap")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("v2.6")
+  end
 end

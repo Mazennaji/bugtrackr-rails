@@ -706,8 +706,9 @@ class Web::ViewsController < Web::BaseController
     ordered = scope.to_a.sort_by do |i|
       [ i.assignee_id == current_user.id ? 0 : 1, prio_rank.fetch(i.priority.to_s, 9), i.due_date || Time.zone.parse("2099-12-31"), i.id ]
     end
-    @primary_issue = ordered.first
-    @up_next = ordered.drop(1).first(4)
+    selected = params[:issue_id].present? ? ordered.find { |i| i.id == params[:issue_id].to_i } : nil
+    @primary_issue = selected || ordered.first
+    @up_next = ordered.reject { |i| i.id == @primary_issue&.id }.first(5)
     @next_column = if @primary_issue
       idx = columns.index { |c| c.id == @primary_issue.column_id }
       idx && idx < columns.size - 1 ? columns[idx + 1] : nil
@@ -719,7 +720,18 @@ class Web::ViewsController < Web::BaseController
 
     issue = current_project.issues.find(params[:id])
     issue.worklogs.create!(user: current_user, minutes: 25, note: "25m Focus Pomodoro session")
-    redirect_to web_focus_path, notice: "Logged 25m Focus session on Issue ##{issue.id}!"
+    redirect_to web_focus_path(issue_id: issue.id), notice: "Logged 25m Focus session on Issue ##{issue.id}!"
+  end
+
+  def focus_note
+    return redirect_to web_focus_path, alert: "Select a project first." unless current_project
+
+    issue = current_project.issues.find(params[:id])
+    issue.comments.create!(user: current_user, body: params[:body])
+    issue.record_activity!(user: current_user, action: "commented", metadata: { source: "focus" })
+    redirect_to web_focus_path(issue_id: issue.id), notice: "Added progress note to ##{issue.id}."
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to web_focus_path(issue_id: params[:id]), alert: e.message
   end
 
   def release_notes

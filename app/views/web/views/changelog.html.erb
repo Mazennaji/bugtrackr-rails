@@ -1,7 +1,7 @@
 <header class="topbar">
   <div class="topbar-left">
     <h2>Product Changelog</h2>
-    <span class="status-pill online">v2.4</span>
+    <span class="status-pill online">v2.6</span>
   </div>
   <div class="topbar-actions">
     <a href="<%= web_home_path %>" class="btn btn-secondary btn-sm">Homepage</a>
@@ -10,13 +10,23 @@
 </header>
 
 <section class="view-pane stack">
+  <% query = params[:q].to_s.strip.downcase %>
+  <div class="panel">
+    <%= form_with url: web_changelog_path, method: :get, local: true, class: "inline-form", style: "margin-top:0" do %>
+      <input type="search" name="q" value="<%= params[:q] %>" placeholder="Search release notes..." />
+      <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    <% end %>
+  </div>
+
   <% releases = [
-    { version: "v2.5", tag: "Latest", title: "Drag-and-Drop Board, Focus Mode, Release Notes & Status Page", items: [ "HTML5 drag-and-drop cards between Kanban columns with WIP badges", "Added Focus Mode with 25m Pomodoro logger, Release Notes generator, and live System Status page", "Full-width Homepage navbar with Plans, Testimonials, and FAQ" ] },
+    { version: "v2.6", tag: "Latest", title: "Interactive Board, Issue, Profile, Focus & Auth Upgrades", items: [ "Custom rounded base-select dropdowns and 52-week Contribution Activity Heatmap with streaks", "Forgot Password & Reset Password flow, Remember Me, and Team auto-setup on registration", "Board summary strip, Focus Mode quick notes & switcher, Profile worklog CSV & JWT generator, and Postman API export" ] },
+    { version: "v2.5", tag: "Workflows", title: "Drag-and-Drop Board, Focus Mode, Release Notes & Status Page", items: [ "HTML5 drag-and-drop cards between Kanban columns with WIP badges", "Added Focus Mode with 25m Pomodoro logger, Release Notes generator, and live System Status page", "Full-width Homepage navbar with Plans, Testimonials, and FAQ" ] },
     { version: "v2.4", tag: "API & UX", title: "API Docs Page, Smooth Scroll, Animations & Executive Reports", items: [ "Dedicated searchable REST API v1 Documentation page (/docs)", "Smooth scrolling and CSS page animations across the entire app", "Added My Tasks hub, printable Status Report, Help Center, and Changelog" ] },
     { version: "v2.3", tag: "Homepage", title: "Animated Homepage & Theme Polish", items: [ "Full-bleed landing page with live animated Kanban preview and marquee", "Icon-only logo and high-contrast Light and Dark theme palettes", "Public theme toggle available before signing in" ] },
     { version: "v2.2", tag: "Productivity", title: "Dashboard, List View, Calendar, Column Controls & Time Reports", items: [ "Personal Dashboard, Project Activity Feed, and Due-Date Calendar", "Sortable List View with Bulk Actions", "Column rename/reorder/delete, inline Quick-Add, Time Reports CSV, and JSON Backup" ] },
     { version: "v2.1", tag: "Core", title: "Fast Server-Rendered Web Workspace", items: [ "Complete Kanban board, sprints, labels, templates, attachments, reactions, and webhooks", "RFC-4180 CSV exports and full JSON backups", "Role-based team authorization and security hardening" ] }
   ] %>
+  <% releases = releases.select { |r| r[:title].downcase.include?(query) || r[:items].any? { |it| it.downcase.include?(query) } } if query.present? %>
 
   <% releases.each do |rel| %>
     <div class="panel stack">

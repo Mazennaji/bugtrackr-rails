@@ -86,17 +86,34 @@ class Web::DocsController < Web::BaseController
 
   def index
     @query = params[:q].to_s.strip.downcase
-    @groups = if @query.present?
-      ENDPOINT_GROUPS.filter_map do |group|
-        matched = group[:endpoints].select do |ep|
-          ep[:path].downcase.include?(@query) ||
-            ep[:summary].downcase.include?(@query) ||
-            ep[:method].downcase.include?(@query)
-        end
-        group.merge(endpoints: matched) if matched.any?
+    @method_filter = params[:http_method].to_s.upcase
+    @groups = ENDPOINT_GROUPS.filter_map do |group|
+      matched = group[:endpoints].select do |ep|
+        matches_q = @query.blank? || ep[:path].downcase.include?(@query) || ep[:summary].downcase.include?(@query) || ep[:method].downcase.include?(@query)
+        matches_m = @method_filter.blank? || ep[:method] == @method_filter
+        matches_q && matches_m
       end
-    else
-      ENDPOINT_GROUPS
+      group.merge(endpoints: matched) if matched.any?
     end
+  end
+
+  def postman_collection
+    items = ENDPOINT_GROUPS.flat_map do |group|
+      group[:endpoints].map do |ep|
+        {
+          name: "#{ep[:method]} #{ep[:path]}",
+          request: {
+            method: ep[:method],
+            header: ep[:auth] ? [ { key: "Authorization", value: "Bearer {{token}}" } ] : [],
+            url: "{{base_url}}#{ep[:path]}"
+          }
+        }
+      end
+    end
+    collection = {
+      info: { name: "BugTrackr REST API v1", schema: "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+      item: items
+    }
+    send_data JSON.pretty_generate(collection), filename: "bugtrackr-api-v1.postman_collection.json", type: "application/json; charset=utf-8"
   end
 end

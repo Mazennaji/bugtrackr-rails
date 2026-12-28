@@ -48,18 +48,24 @@
           <% end %>
           <a href="<%= web_issue_path(@primary_issue) %>" class="btn btn-ghost btn-sm">Open Full Issue</a>
         </div>
+
+        <%= form_with url: web_focus_note_path(@primary_issue), method: :post, local: true, class: "inline-form", style: "margin-top:10px" do %>
+          <input type="text" name="body" placeholder="Post quick progress note to #<%= @primary_issue.id %>..." required />
+          <button type="submit" class="btn btn-secondary btn-sm">Post Note</button>
+        <% end %>
       </div>
 
       <div class="panel stack">
         <h3>Up Next</h3>
         <% @up_next.each do |issue| %>
-          <a href="<%= web_issue_path(issue) %>" class="row-item" style="text-decoration:none">
-            <div>
+          <div class="row-item">
+            <a href="<%= web_issue_path(issue) %>" style="text-decoration:none;flex:1">
               <strong>#<%= issue.id %> <%= issue.title %></strong>
               <div class="muted"><%= issue.column.name %></div>
-            </div>
+            </a>
             <span class="prio prio-<%= issue.priority %>"><%= issue.priority %></span>
-          </a>
+            <a href="<%= web_focus_path(issue_id: issue.id) %>" class="btn btn-secondary btn-xs" style="text-decoration:none">Focus Now</a>
+          </div>
         <% end %>
         <% if @up_next.empty? %>
           <p class="muted">No other active issues queued after this one.</p>
