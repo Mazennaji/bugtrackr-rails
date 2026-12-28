@@ -314,6 +314,9 @@
               <li><a href="<%= web_zero_worklog_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'zero_worklog' %>">Zero Worklog</a></li>
               <li><a href="<%= web_critical_escalation_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'critical_escalation' %>">Critical Queue</a></li>
               <li><a href="<%= web_retro_export_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'retro_export' %>">Retro Export</a></li>
+              <li><a href="<%= web_schema_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'schema_inspector' %>">Schema Inspector</a></li>
+              <li><a href="<%= web_security_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'security_audit' %>">Security Audit</a></li>
+              <li><a href="<%= web_queue_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'queue_inspector' %>">Queue Inspector</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

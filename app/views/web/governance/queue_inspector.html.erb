@@ -1,0 +1,21 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Background Queue Inspector</h2>
+    <span class="status-pill online"><%= @queue[:adapter].split("::").last %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="grid-3">
+    <div class="panel"><small class="muted">Pending Jobs</small><div style="font-size:1.5rem;font-weight:700"><%= @queue[:pending] %></div></div>
+    <div class="panel"><small class="muted">Failed Jobs</small><div style="font-size:1.5rem;font-weight:700;color:#ef4444"><%= @queue[:failed] %></div></div>
+    <div class="panel"><small class="muted">Completed Jobs</small><div style="font-size:1.5rem;font-weight:700;color:#22c55e"><%= @queue[:completed] %></div></div>
+  </div>
+
+  <div class="panel">
+    <p class="muted">Queue Adapter: <code><%= @queue[:adapter] %></code></p>
+  </div>
+</section>

@@ -382,6 +382,9 @@ Rails.application.routes.draw do
     post "critical_escalation/:id/promote", to: "governance#promote_critical_escalation", as: :promote_critical_escalation
     get "retro_export", to: "governance#retro_export"
     get "retro_export/download", to: "governance#download_retro_export", as: :download_retro_export
+    get "schema_inspector", to: "governance#schema_inspector"
+    get "security_audit", to: "governance#security_audit"
+    get "queue_inspector", to: "governance#queue_inspector"
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -423,6 +426,7 @@ Rails.application.routes.draw do
     post "webhooks", to: "workspace#create_webhook"
     post "webhooks/pause_all", to: "workspace#pause_all_webhooks", as: :pause_all_webhooks
     post "webhooks/resume_all", to: "workspace#resume_all_webhooks", as: :resume_all_webhooks
+    post "webhooks/verify_signature", to: "workspace#verify_webhook_signature", as: :verify_webhook_signature
     patch "webhooks/:id/toggle", to: "workspace#toggle_webhook", as: :toggle_webhook
     post "webhooks/:id/rotate_secret", to: "workspace#rotate_webhook_secret", as: :rotate_webhook_secret
     post "webhooks/:id/test", to: "workspace#test_webhook", as: :test_webhook
@@ -449,6 +453,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
+      get "health", to: "health#show"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"
       post "auth/refresh",  to: "auth#refresh"

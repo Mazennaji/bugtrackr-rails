@@ -76,6 +76,33 @@
         <p class="muted">No webhooks configured yet.</p>
       <% end %>
     </div>
+
+    <div class="panel stack">
+      <h3>HMAC-SHA256 Signature Verifier</h3>
+      <p class="muted" style="font-size:0.84rem">Compute or verify the <code>X-BugTrackr-Signature</code> header for any webhook secret and JSON payload.</p>
+      <%= form_with url: web_verify_webhook_signature_path, method: :post, local: true, class: "stack" do %>
+        <div class="two-col">
+          <label>Signing Secret
+            <input type="text" name="secret" value="<%= params[:sig_secret] %>" placeholder="Paste webhook secret..." required />
+          </label>
+          <label>Provided Signature (optional)
+            <input type="text" name="provided" value="<%= params[:sig_provided] %>" placeholder="sha256=..." />
+          </label>
+        </div>
+        <label>JSON Payload
+          <textarea name="payload" rows="2" placeholder='{"event":"issue.created","issue_id":1}' required><%= params[:sig_payload] %></textarea>
+        </label>
+        <button type="submit" class="btn btn-secondary btn-sm" style="align-self:flex-start">Compute &amp; Verify</button>
+      <% end %>
+      <% if @sig_result %>
+        <div class="panel" style="background:var(--surface-2);padding:10px">
+          <div><strong><%= @sig_result[:header_name] %>:</strong> <code><%= @sig_result[:signature] %></code></div>
+          <% unless @sig_valid.nil? %>
+            <div style="margin-top:4px"><span class="status-pill <%= @sig_valid ? 'online' : 'offline' %>"><%= @sig_valid ? "SIGNATURE MATCH" : "SIGNATURE MISMATCH" %></span></div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
   <% else %>
     <div class="panel"><p class="muted">Select or create a project first.</p></div>
   <% end %>

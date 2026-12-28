@@ -1261,4 +1261,16 @@ class Web::GovernanceController < Web::BaseController
               filename: "#{current_project.name.parameterize.presence || 'project'}-sprint-retro.md",
               type: "text/markdown; charset=utf-8"
   end
+
+  def schema_inspector
+    @schema = SchemaHealthInspector.new.call
+  end
+
+  def security_audit
+    @audit = SecurityPostureAuditor.new(project: current_project).call
+  end
+
+  def queue_inspector
+    @queue = JobQueueInspector.new.call
+  end
 end

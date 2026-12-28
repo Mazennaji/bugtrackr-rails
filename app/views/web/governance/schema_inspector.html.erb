@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database &amp; Schema Inspector</h2>
+    <span class="status-pill online"><%= @schema[:total_tables] %> tables</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="grid-3">
+    <div class="panel"><small class="muted">Adapter</small><div style="font-size:1.35rem;font-weight:700"><%= @schema[:adapter] %></div></div>
+    <div class="panel"><small class="muted">Total Rows</small><div style="font-size:1.35rem;font-weight:700"><%= @schema[:total_rows] %></div></div>
+    <div class="panel"><small class="muted">Total Indexes</small><div style="font-size:1.35rem;font-weight:700"><%= @schema[:total_indexes] %></div></div>
+  </div>
+
+  <div class="panel stack">
+    <h3>Tables Breakdown</h3>
+    <% @schema[:tables].each do |tbl| %>
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+        <code><%= tbl[:name] %></code>
+        <span class="badge"><%= tbl[:rows] %> rows · <%= tbl[:indexes] %> idx</span>
+      </div>
+    <% end %>
+  </div>
+</section>

@@ -1,5 +1,11 @@
 <header class="topbar">
   <div class="topbar-left"><h2>Admin Panel</h2></div>
+  <div class="topbar-actions">
+    <a href="<%= web_schema_inspector_path %>" class="btn btn-secondary btn-sm">Schema Inspector</a>
+    <a href="<%= web_security_audit_path %>" class="btn btn-secondary btn-sm">Security Audit</a>
+    <a href="<%= web_queue_inspector_path %>" class="btn btn-secondary btn-sm">Queue Inspector</a>
+    <a href="/api/v1/health" target="_blank" class="btn btn-secondary btn-sm">API Health JSON</a>
+  </div>
 </header>
 
 <section class="view-pane stack">
@@ -11,7 +17,13 @@
   </div>
 
   <div class="panel stack">
-    <h3>All Users</h3>
+    <div class="row-between" style="flex-wrap:wrap;gap:10px">
+      <h3>All Users (<%= @users.size %>)</h3>
+      <%= form_with url: web_admin_path, method: :get, local: true, style: "display:flex;gap:6px;align-items:center;margin:0;width:auto" do %>
+        <input type="search" name="q" value="<%= @query %>" placeholder="Search users..." style="padding:5px 8px;font-size:0.82rem" />
+        <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+      <% end %>
+    </div>
     <% @users.each do |u| %>
       <div class="row-item">
         <div>

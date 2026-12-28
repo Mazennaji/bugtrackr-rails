@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Security Posture Audit</h2>
+    <span class="status-pill <%= @audit[:score] >= 75 ? 'online' : 'warning' %>"><%= @audit[:score] %>% Score</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <% @audit[:checks].each do |chk| %>
+      <div class="row-between" style="padding:10px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <strong><%= chk[:name] %></strong>
+          <div class="muted" style="font-size:0.85rem"><%= chk[:detail] %></div>
+        </div>
+        <span class="status-pill <%= chk[:ok] ? 'online' : 'offline' %>"><%= chk[:ok] ? "PASS" : "WARN" %></span>
+      </div>
+    <% end %>
+  </div>
+</section>
