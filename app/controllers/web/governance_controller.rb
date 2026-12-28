@@ -1289,4 +1289,25 @@ class Web::GovernanceController < Web::BaseController
   def headers_inspector
     @headers = ResponseHeadersInspector.new.call
   end
+
+  def cache_inspector
+    @cache = CacheHealthInspector.new.call
+  end
+
+  def storage_inspector
+    @storage = StorageUsageAnalyzer.new.call
+  end
+
+  def jwt_inspector
+    @jwt = params[:token].present? ? JwtTokenInspector.new(token: params[:token]).call : nil
+  end
+
+  def tech_dossier
+    @dossier = TechDossierExporter.new(project: current_project).call
+  end
+
+  def download_tech_dossier
+    pack = TechDossierExporter.new(project: current_project).call
+    send_data pack[:markdown], filename: "bugtrackr-tech-dossier.md", type: "text/markdown; charset=utf-8"
+  end
 end

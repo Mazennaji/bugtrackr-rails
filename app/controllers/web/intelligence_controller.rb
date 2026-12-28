@@ -130,6 +130,13 @@ class Web::IntelligenceController < Web::BaseController
     @graph = DependencyGraphRenderer.new(project: current_project).call
   end
 
+  def export_dependency_dot
+    return redirect_to web_dependency_graph_path, alert: "Select a project first." unless current_project
+
+    pack = DependencyDotExporter.new(project: current_project).call
+    send_data pack[:dot], filename: "#{current_project.name.parameterize.presence || 'project'}-dependencies.dot", type: "text/plain; charset=utf-8"
+  end
+
   def link_dependency
     return redirect_to web_dependency_graph_path, alert: "Select a project first." unless current_project
 

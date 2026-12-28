@@ -6,6 +6,9 @@
     <% end %>
   </div>
   <div class="topbar-actions">
+    <% if current_project %>
+      <a href="<%= web_export_dependency_dot_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Export .dot</a>
+    <% end %>
     <a href="<%= web_critical_path_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Critical Path</a>
     <a href="<%= web_blockers_path %>" class="btn btn-ghost btn-sm" style="text-decoration:none">Blockers List</a>
   </div>

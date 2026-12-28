@@ -1,0 +1,17 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Cache &amp; Session Inspector</h2>
+    <span class="status-pill <%= @cache[:roundtrip_ok] ? 'online' : 'offline' %>"><%= @cache[:roundtrip_ok] ? 'Healthy' : 'Error' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="grid-3">
+    <div class="panel"><small class="muted">Cache Store</small><div style="font-size:1.1rem;font-weight:700"><%= @cache[:cache_store] %></div></div>
+    <div class="panel"><small class="muted">Session Store</small><div style="font-size:1.1rem;font-weight:700"><%= @cache[:session_store] %></div></div>
+    <div class="panel"><small class="muted">Roundtrip Latency</small><div style="font-size:1.35rem;font-weight:700;color:#22c55e"><%= @cache[:latency_ms] %> ms</div></div>
+  </div>
+</section>

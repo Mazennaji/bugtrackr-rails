@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JWT Token Decoder &amp; Inspector</h2>
+    <% if @jwt %>
+      <span class="status-pill <%= @jwt[:valid] ? 'online' : 'offline' %>"><%= @jwt[:valid] ? 'Valid JWT' : 'Invalid' %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <%= form_with url: web_jwt_inspector_path, method: :get, local: true, class: "stack" do %>
+      <label>Paste JWT Bearer Token
+        <textarea name="token" rows="3" placeholder="eyJhbGciOiJIUzI1NiJ9..." required><%= params[:token] %></textarea>
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start">Decode &amp; Verify</button>
+    <% end %>
+  </div>
+
+  <% if @jwt %>
+    <div class="panel stack">
+      <% if @jwt[:valid] %>
+        <div><strong>Expires At:</strong> <code><%= @jwt[:expires_at] || "N/A" %></code></div>
+        <pre style="white-space:pre-wrap;margin:0"><%= JSON.pretty_generate(@jwt[:payload]) %></pre>
+      <% else %>
+        <p style="color:#fca5a5"><%= @jwt[:error] %></p>
+      <% end %>
+    </div>
+  <% end %>
+</section>

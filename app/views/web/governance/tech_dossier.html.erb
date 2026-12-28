@@ -1,0 +1,16 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Technical &amp; Ops Dossier</h2>
+    <span class="status-pill online">Security <%= @dossier[:security_score] %>%</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_download_tech_dossier_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Download Markdown</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <pre style="white-space:pre-wrap;margin:0"><%= @dossier[:markdown] %></pre>
+  </div>
+</section>

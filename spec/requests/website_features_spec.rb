@@ -325,4 +325,31 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Security Headers &amp; Filter Inspector")
   end
+
+  it "supports api metrics, cache inspector, storage inspector, jwt decoder, dependency dot export, and tech dossier" do
+    get "/api/v1/metrics"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("issues_total")
+
+    get web_cache_inspector_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Cache &amp; Session Inspector")
+
+    get web_storage_inspector_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("ActiveStorage Usage Inspector")
+
+    token = JsonWebToken.encode({ user_id: user.id }, 1.hour.from_now)
+    get web_jwt_inspector_path(token: token)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Valid JWT")
+
+    get web_export_dependency_dot_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("digraph BugTrackrDependencies")
+
+    get web_tech_dossier_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Technical &amp; Ops Dossier")
+  end
 end
