@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>UUID &amp; API Key Generator</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_id_generator_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Generate New Batch</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <h3>UUIDv4</h3>
+    <% @ids[:uuids].each do |u| %>
+      <input type="text" value="<%= u %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    <% end %>
+  </div>
+
+  <div class="panel stack">
+    <h3>Prefixed API Keys</h3>
+    <% @ids[:api_keys].each do |k| %>
+      <input type="text" value="<%= k %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    <% end %>
+  </div>
+</section>

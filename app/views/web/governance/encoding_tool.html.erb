@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Base64 &amp; URL Encoder</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_encoding_tool_path %>" class="panel stack">
+    <label>Input Text or Base64
+      <textarea name="input" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @enc_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Transform</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>Base64 Encoded
+      <input type="text" value="<%= @enc_result[:base64_encoded] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>URL-Safe Base64
+      <input type="text" value="<%= @enc_result[:urlsafe_base64] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>URL Encoded
+      <input type="text" value="<%= @enc_result[:url_encoded] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>Base64 Decoded
+      <input type="text" value="<%= @enc_result[:base64_decoded] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

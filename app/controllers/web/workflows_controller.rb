@@ -509,7 +509,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Security & Audit", title: "SLA Breach Scanner", desc: "Detect high and critical open issues exceeding stale update thresholds", path: web_sla_breach_scan_path },
       { group: "Diagnostics & Runtime", title: "Database Table Statistics", desc: "Inspect all database tables, column counts, and exact row counts", path: web_db_table_stats_path },
       { group: "Exports, Files & Config", title: "JSON Payload Validator", desc: "Validate, inspect root structure, and pretty-print JSON payloads", path: web_json_validator_path },
-      { group: "Security & Audit", title: "Password Entropy Estimator", desc: "Measure password bit-entropy and character pool strength in-memory", path: web_password_audit_path }
+      { group: "Security & Audit", title: "Password Entropy Estimator", desc: "Measure password bit-entropy and character pool strength in-memory", path: web_password_audit_path },
+      { group: "Exports, Files & Config", title: "Regex Pattern Tester", desc: "Test regular expressions against sample text and inspect captures", path: web_regex_tester_path },
+      { group: "Exports, Files & Config", title: "Base64 & URL Encoder", desc: "Encode and decode Base64, URL-safe Base64, and URL-encoded strings", path: web_encoding_tool_path },
+      { group: "Security & Audit", title: "UUID & API Key Generator", desc: "Generate batches of UUIDv4 identifiers and prefixed API keys", path: web_id_generator_path },
+      { group: "Diagnostics & Runtime", title: "DB Index & FK Auditor", desc: "Check foreign key columns across all tables for covering indexes", path: web_db_index_audit_path },
+      { group: "Diagnostics & Runtime", title: "Cron Schedule Explainer", desc: "Parse and validate 5-field cron expressions into readable schedules", path: web_cron_helper_path }
     ]
 
     filtered = if @query.present?

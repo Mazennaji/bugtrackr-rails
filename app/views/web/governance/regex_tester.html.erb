@@ -1,0 +1,42 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Regex Pattern Tester</h2>
+    <span class="status-pill <%= @regex_result[:matched] ? 'online' : 'offline' %>">
+      <%= @regex_result[:valid] ? (@regex_result[:matched] ? "#{@regex_result[:match_count]} Matches" : "No Match") : "Invalid Regex" %>
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_regex_tester_path %>" class="panel stack">
+    <label>Regular Expression
+      <input type="text" name="pattern" value="<%= @pattern %>" style="font-family:monospace" />
+    </label>
+    <label>Test String
+      <textarea name="text" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @sample_text %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Test Pattern</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <% if @regex_result[:valid] %>
+      <p><strong>Matches:</strong></p>
+      <% if @regex_result[:matches].empty? %>
+        <p>No matches found.</p>
+      <% else %>
+        <ul style="margin:0;padding-left:1.2rem">
+          <% @regex_result[:matches].each do |m| %>
+            <li><code><%= m.inspect %></code></li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% else %>
+      <p style="color:#f87171"><strong>Syntax Error:</strong> <%= @regex_result[:error] %></p>
+    <% end %>
+  </div>
+</section>

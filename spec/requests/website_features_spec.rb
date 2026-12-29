@@ -412,4 +412,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("paths")
   end
+
+  it "supports regex tester, encoding tool, id generator, db index audit, cron helper, humans.txt, and api ping" do
+    get web_regex_tester_path(pattern: "BUG-\\d+", text: "BUG-42")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Regex Pattern Tester")
+
+    get web_encoding_tool_path(input: "hello")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("aGVsbG8=")
+
+    get web_id_generator_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("btk_live_")
+
+    get web_db_index_audit_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database Index &amp; Foreign Key Auditor")
+
+    get web_cron_helper_path(expression: "0 9 * * 1")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Cron Schedule Explainer")
+
+    get "/humans.txt"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Project: BugTrackr")
+
+    get "/api/v1/ping"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["pong"]).to be(true)
+  end
 end

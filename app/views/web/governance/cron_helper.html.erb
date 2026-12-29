@@ -1,0 +1,43 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Cron Schedule Explainer</h2>
+    <span class="status-pill <%= @cron_result[:valid] ? 'online' : 'offline' %>"><%= @cron_result[:valid] ? "Valid 5-Field Cron" : "Invalid Expression" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_cron_helper_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0;flex:1">Cron Expression
+      <input type="text" name="expression" value="<%= @cron_expr %>" style="font-family:monospace" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Explain</button>
+  </form>
+
+  <div class="panel">
+    <% if @cron_result[:valid] %>
+      <table class="data-table" style="width:100%">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Value</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @cron_result[:parts].each do |part| %>
+            <tr>
+              <td><strong><%= part[:field] %></strong></td>
+              <td><code><%= part[:value] %></code></td>
+              <td><%= part[:meaning] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p style="color:#f87171"><%= @cron_result[:error] %></p>
+    <% end %>
+  </div>
+</section>
