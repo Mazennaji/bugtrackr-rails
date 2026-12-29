@@ -51,4 +51,8 @@ class Api::V1::MetricsController < ApplicationController
   def ping
     render json: { pong: true, timestamp: Time.current.iso8601 }
   end
+
+  def version
+    render json: { app: "BugTrackr", api_version: "v1", timestamp: Time.current.iso8601 }
+  end
 end

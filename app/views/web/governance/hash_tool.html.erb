@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Hash &amp; Checksum Generator</h2>
+    <span class="status-pill online"><%= @hashes[:bytes] %> bytes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_hash_tool_path %>" class="panel stack">
+    <label>Input String
+      <textarea name="input" rows="3" style="font-family:monospace;font-size:0.82rem"><%= @hash_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Compute Digests</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>SHA-256
+      <input type="text" value="<%= @hashes[:sha256] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>SHA-512
+      <input type="text" value="<%= @hashes[:sha512] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>SHA-1
+      <input type="text" value="<%= @hashes[:sha1] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>MD5
+      <input type="text" value="<%= @hashes[:md5] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

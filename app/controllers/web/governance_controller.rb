@@ -1375,4 +1375,29 @@ class Web::GovernanceController < Web::BaseController
     @cron_expr = params[:expression].presence || "*/15 * * * *"
     @cron_result = CronScheduleExplainer.new(expression: @cron_expr).call
   end
+
+  def hash_tool
+    @hash_input = params[:input].presence || "BugTrackr"
+    @hashes = HashDigestTool.new(input: @hash_input).call
+  end
+
+  def http_codes
+    @http_ref = HttpStatusReference.new(query: params[:q]).call
+  end
+
+  def epoch_tool
+    @epoch_input = params[:input].presence || Time.current.to_i.to_s
+    @epoch = EpochConverterTool.new(input: @epoch_input).call
+  end
+
+  def url_inspector
+    @url_input = params[:url].presence || "#{request.base_url}/api/v1/metrics?format=prometheus"
+    @url_info = UrlQueryInspector.new(url: @url_input).call
+  end
+
+  def contrast_check
+    @fg_hex = params[:fg].presence || "#ffffff"
+    @bg_hex = params[:bg].presence || "#0f172a"
+    @contrast = ColorContrastChecker.new(fg: @fg_hex, bg: @bg_hex).call
+  end
 end

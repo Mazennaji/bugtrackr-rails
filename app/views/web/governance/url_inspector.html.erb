@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>URL &amp; Query String Parser</h2>
+    <span class="status-pill <%= @url_info[:valid] ? 'online' : 'offline' %>"><%= @url_info[:valid] ? "Valid URL" : "Invalid URL" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_url_inspector_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="url" value="<%= @url_input %>" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Parse URL</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @url_info[:valid] %>
+      <p><strong>Scheme:</strong> <code><%= @url_info[:scheme] %></code> · <strong>Host:</strong> <code><%= @url_info[:host] %></code> · <strong>Port:</strong> <code><%= @url_info[:port] %></code></p>
+      <p><strong>Path:</strong> <code><%= @url_info[:path] %></code> · <strong>Fragment:</strong> <code><%= @url_info[:fragment] || "(none)" %></code></p>
+      <p><strong>Query Parameters:</strong></p>
+      <pre style="white-space:pre-wrap;margin:0"><%= JSON.pretty_generate(@url_info[:params]) %></pre>
+    <% else %>
+      <p style="color:#f87171"><%= @url_info[:error] %></p>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Timestamp &amp; Epoch Converter</h2>
+    <span class="status-pill <%= @epoch[:valid] ? 'online' : 'offline' %>"><%= @epoch[:valid] ? "Parsed" : "Invalid Input" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_epoch_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="input" value="<%= @epoch_input %>" placeholder="Unix epoch (sec/ms) or ISO-8601 timestamp" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Convert</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @epoch[:valid] %>
+      <p><strong>Epoch Seconds:</strong> <code><%= @epoch[:epoch_seconds] %></code></p>
+      <p><strong>Epoch Milliseconds:</strong> <code><%= @epoch[:epoch_millis] %></code></p>
+      <p><strong>UTC ISO-8601:</strong> <code><%= @epoch[:utc_iso8601] %></code></p>
+      <p><strong>RFC 2822:</strong> <code><%= @epoch[:rfc2822] %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @epoch[:error] %></p>
+    <% end %>
+  </div>
+</section>

@@ -322,6 +322,9 @@
         <label>Markdown Link
           <input type="text" value="[#<%= @issue.id %> <%= @issue.title %>](<%= request.base_url %><%= web_issue_path(@issue) %>)" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Plain Summary
+          <input type="text" value="[#<%= @issue.id %>] <%= @issue.title %> (<%= @issue.priority %> | <%= @issue.column&.name %>)" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">
