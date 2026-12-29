@@ -442,4 +442,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["pong"]).to be(true)
   end
+
+  it "supports hash tool, http codes, epoch tool, url inspector, contrast check, manifest.webmanifest, and api version" do
+    get web_hash_tool_path(input: "bugtrackr")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Hash &amp; Checksum Generator")
+
+    get web_http_codes_path(q: "422")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Unprocessable Content")
+
+    get web_epoch_tool_path(input: "1700000000")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2023-11-14")
+
+    get web_url_inspector_path(url: "https://example.com/issues?page=2")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("example.com")
+
+    get web_contrast_check_path(fg: "#ffffff", bg: "#0f172a")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Color Contrast &amp; WCAG Checker")
+
+    get "/manifest.webmanifest"
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body)["name"]).to eq("BugTrackr")
+
+    get "/api/v1/version"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["api_version"]).to eq("v1")
+  end
 end

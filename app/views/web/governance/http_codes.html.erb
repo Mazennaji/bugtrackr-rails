@@ -1,0 +1,39 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>HTTP Status Code Reference</h2>
+    <span class="status-pill online"><%= @http_ref[:count] %> Codes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_http_codes_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="q" value="<%= @http_ref[:query] %>" placeholder="Filter by code, name, or category (e.g. 422)" style="flex:1" />
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  </form>
+
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>API Usage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @http_ref[:codes].each do |row| %>
+          <tr>
+            <td><code><%= row[:code] %></code></td>
+            <td><strong><%= row[:name] %></strong></td>
+            <td><%= row[:category] %></td>
+            <td><%= row[:usage] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

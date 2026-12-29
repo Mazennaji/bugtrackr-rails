@@ -339,6 +339,11 @@
 <li><a href="<%= web_id_generator_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'id_generator' %>">UUID &amp; Keys</a></li>
 <li><a href="<%= web_db_index_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'db_index_audit' %>">Index Audit</a></li>
 <li><a href="<%= web_cron_helper_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'cron_helper' %>">Cron Helper</a></li>
+<li><a href="<%= web_hash_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'hash_tool' %>">Hash Tool</a></li>
+<li><a href="<%= web_http_codes_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'http_codes' %>">HTTP Codes</a></li>
+<li><a href="<%= web_epoch_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'epoch_tool' %>">Epoch Tool</a></li>
+<li><a href="<%= web_url_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'url_inspector' %>">URL Parser</a></li>
+<li><a href="<%= web_contrast_check_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'contrast_check' %>">Contrast Check</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

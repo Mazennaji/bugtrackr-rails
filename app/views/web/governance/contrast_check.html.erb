@@ -1,0 +1,37 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Color Contrast &amp; WCAG Checker</h2>
+    <% if @contrast[:valid] %>
+      <span class="status-pill <%= @contrast[:aa_normal] ? 'online' : 'offline' %>">Ratio <%= @contrast[:ratio] %>:1</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_contrast_check_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Foreground Hex
+      <input type="text" name="fg" value="<%= @fg_hex %>" style="width:120px;font-family:monospace" />
+    </label>
+    <label style="margin:0">Background Hex
+      <input type="text" name="bg" value="<%= @bg_hex %>" style="width:120px;font-family:monospace" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Check Contrast</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @contrast[:valid] %>
+      <div style="padding:1rem;border-radius:8px;background:<%= @contrast[:bg] %>;color:<%= @contrast[:fg] %>;font-weight:600">
+        Sample Label Preview (<%= @contrast[:fg] %> on <%= @contrast[:bg] %>)
+      </div>
+      <p><strong>Contrast Ratio:</strong> <code><%= @contrast[:ratio] %>:1</code></p>
+      <p><strong>WCAG AA Normal (&ge; 4.5:1):</strong> <%= @contrast[:aa_normal] ? "PASS" : "FAIL" %></p>
+      <p><strong>WCAG AAA Normal (&ge; 7.0:1):</strong> <%= @contrast[:aaa_normal] ? "PASS" : "FAIL" %></p>
+      <p><strong>WCAG AA Large (&ge; 3.0:1):</strong> <%= @contrast[:aa_large] ? "PASS" : "FAIL" %></p>
+    <% else %>
+      <p style="color:#f87171"><%= @contrast[:error] %></p>
+    <% end %>
+  </div>
+</section>

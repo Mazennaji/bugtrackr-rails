@@ -12,6 +12,7 @@ Rails.application.routes.draw do
     get ".well-known/security.txt", to: "home#security_txt"
     get "robots.txt", to: "home#robots"
     get "humans.txt", to: "home#humans"
+    get "manifest.webmanifest", to: "home#manifest"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -413,6 +414,11 @@ Rails.application.routes.draw do
     get "id_generator", to: "governance#id_generator", as: :id_generator
     get "db_index_audit", to: "governance#db_index_audit", as: :db_index_audit
     get "cron_helper", to: "governance#cron_helper", as: :cron_helper
+    get "hash_tool", to: "governance#hash_tool", as: :hash_tool
+    get "http_codes", to: "governance#http_codes", as: :http_codes
+    get "epoch_tool", to: "governance#epoch_tool", as: :epoch_tool
+    get "url_inspector", to: "governance#url_inspector", as: :url_inspector
+    get "contrast_check", to: "governance#contrast_check", as: :contrast_check
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -487,6 +493,7 @@ Rails.application.routes.draw do
       get "metrics.prom", to: "metrics#show", defaults: { format: "prometheus" }
       get "openapi.json", to: "metrics#openapi_json"
       get "ping", to: "metrics#ping"
+      get "version", to: "metrics#version"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

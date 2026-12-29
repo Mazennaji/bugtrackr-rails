@@ -77,4 +77,15 @@ class Web::HomeController < Web::BaseController
     TXT
     render plain: body, content_type: "text/plain; charset=utf-8"
   end
+
+  def manifest
+    render json: {
+      name: "BugTrackr",
+      short_name: "BugTrackr",
+      start_url: "/",
+      display: "standalone",
+      background_color: "#0b1120",
+      theme_color: "#ef4444"
+    }, content_type: "application/manifest+json; charset=utf-8"
+  end
 end

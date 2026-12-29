@@ -514,7 +514,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Base64 & URL Encoder", desc: "Encode and decode Base64, URL-safe Base64, and URL-encoded strings", path: web_encoding_tool_path },
       { group: "Security & Audit", title: "UUID & API Key Generator", desc: "Generate batches of UUIDv4 identifiers and prefixed API keys", path: web_id_generator_path },
       { group: "Diagnostics & Runtime", title: "DB Index & FK Auditor", desc: "Check foreign key columns across all tables for covering indexes", path: web_db_index_audit_path },
-      { group: "Diagnostics & Runtime", title: "Cron Schedule Explainer", desc: "Parse and validate 5-field cron expressions into readable schedules", path: web_cron_helper_path }
+      { group: "Diagnostics & Runtime", title: "Cron Schedule Explainer", desc: "Parse and validate 5-field cron expressions into readable schedules", path: web_cron_helper_path },
+      { group: "Security & Audit", title: "Hash & Checksum Generator", desc: "Compute SHA-256, SHA-512, SHA-1, and MD5 digests for any input", path: web_hash_tool_path },
+      { group: "Exports, Files & Config", title: "HTTP Status Code Reference", desc: "Search standard HTTP status codes and API usage conventions", path: web_http_codes_path },
+      { group: "Diagnostics & Runtime", title: "Timestamp & Epoch Converter", desc: "Convert Unix epoch seconds/millis and ISO-8601 timestamps", path: web_epoch_tool_path },
+      { group: "Exports, Files & Config", title: "URL & Query String Parser", desc: "Inspect URL scheme, host, port, path, and decoded query parameters", path: web_url_inspector_path },
+      { group: "Security & Audit", title: "Color Contrast & WCAG Checker", desc: "Check WCAG AA/AAA contrast ratios for label and theme colors", path: web_contrast_check_path }
     ]
 
     filtered = if @query.present?
