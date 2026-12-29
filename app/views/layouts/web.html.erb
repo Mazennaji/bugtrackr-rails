@@ -334,6 +334,11 @@
 <li><a href="<%= web_db_table_stats_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'db_table_stats' %>">DB Tables</a></li>
 <li><a href="<%= web_json_validator_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_validator' %>">JSON Validator</a></li>
 <li><a href="<%= web_password_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'password_audit' %>">Password Audit</a></li>
+<li><a href="<%= web_regex_tester_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'regex_tester' %>">Regex Tester</a></li>
+<li><a href="<%= web_encoding_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'encoding_tool' %>">Base64 &amp; URL</a></li>
+<li><a href="<%= web_id_generator_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'id_generator' %>">UUID &amp; Keys</a></li>
+<li><a href="<%= web_db_index_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'db_index_audit' %>">Index Audit</a></li>
+<li><a href="<%= web_cron_helper_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'cron_helper' %>">Cron Helper</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

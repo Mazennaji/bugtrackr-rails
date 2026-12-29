@@ -47,4 +47,8 @@ class Api::V1::MetricsController < ApplicationController
       render json: { error: "OpenAPI spec not found" }, status: :not_found
     end
   end
+
+  def ping
+    render json: { pong: true, timestamp: Time.current.iso8601 }
+  end
 end

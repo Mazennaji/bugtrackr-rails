@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     get "sitemap.xml", to: "home#sitemap", defaults: { format: "xml" }
     get ".well-known/security.txt", to: "home#security_txt"
     get "robots.txt", to: "home#robots"
+    get "humans.txt", to: "home#humans"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -407,6 +408,11 @@ Rails.application.routes.draw do
     get "db_table_stats", to: "governance#db_table_stats", as: :db_table_stats
     get "json_validator", to: "governance#json_validator", as: :json_validator
     get "password_audit", to: "governance#password_audit", as: :password_audit
+    get "regex_tester", to: "governance#regex_tester", as: :regex_tester
+    get "encoding_tool", to: "governance#encoding_tool", as: :encoding_tool
+    get "id_generator", to: "governance#id_generator", as: :id_generator
+    get "db_index_audit", to: "governance#db_index_audit", as: :db_index_audit
+    get "cron_helper", to: "governance#cron_helper", as: :cron_helper
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -480,6 +486,7 @@ Rails.application.routes.draw do
       get "metrics", to: "metrics#show"
       get "metrics.prom", to: "metrics#show", defaults: { format: "prometheus" }
       get "openapi.json", to: "metrics#openapi_json"
+      get "ping", to: "metrics#ping"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

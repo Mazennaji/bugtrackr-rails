@@ -319,6 +319,9 @@
         <label>Issue Metadata JSON
           <input type="text" value="<%= { id: @issue.id, title: @issue.title, status: @issue.column&.name, priority: @issue.priority, project_id: current_project.id }.to_json %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Markdown Link
+          <input type="text" value="[#<%= @issue.id %> <%= @issue.title %>](<%= request.base_url %><%= web_issue_path(@issue) %>)" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database Index &amp; Foreign Key Auditor</h2>
+    <span class="status-pill <%= @index_audit[:missing_count].zero? ? 'online' : 'offline' %>">
+      <%= @index_audit[:total_fk_columns] - @index_audit[:missing_count] %> / <%= @index_audit[:total_fk_columns] %> Indexed
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Table</th>
+          <th>Foreign Key Column</th>
+          <th>Index Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @index_audit[:findings].each do |row| %>
+          <tr>
+            <td><code><%= row[:table] %></code></td>
+            <td><code><%= row[:column] %></code></td>
+            <td><span class="status-pill <%= row[:indexed] ? 'online' : 'offline' %>"><%= row[:indexed] ? "Indexed" : "Missing Index" %></span></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

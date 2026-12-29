@@ -1351,4 +1351,28 @@ class Web::GovernanceController < Web::BaseController
     @candidate = params[:candidate].presence || "BugTrackr!2026"
     @entropy = PasswordEntropyEstimator.new(candidate: @candidate).call
   end
+
+  def regex_tester
+    @pattern = params[:pattern].presence || "BUG-\\d+"
+    @sample_text = params[:text].presence || "Fixed BUG-104 and BUG-209"
+    @regex_result = RegexPatternTester.new(pattern: @pattern, text: @sample_text).call
+  end
+
+  def encoding_tool
+    @enc_input = params[:input].presence || "BugTrackr API v1"
+    @enc_result = EncodingTransformTool.new(input: @enc_input).call
+  end
+
+  def id_generator
+    @ids = IdentifierGeneratorTool.new(count: 5).call
+  end
+
+  def db_index_audit
+    @index_audit = DbIndexAuditor.new.call
+  end
+
+  def cron_helper
+    @cron_expr = params[:expression].presence || "*/15 * * * *"
+    @cron_result = CronScheduleExplainer.new(expression: @cron_expr).call
+  end
 end

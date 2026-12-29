@@ -64,4 +64,17 @@ class Web::HomeController < Web::BaseController
     TXT
     render plain: body, content_type: "text/plain; charset=utf-8"
   end
+
+  def humans
+    body = <<~TXT
+      /* TEAM */
+      Project: BugTrackr
+      Site: #{request.base_url}
+
+      /* TECHNOLOGY */
+      Database: PostgreSQL
+      API: REST v1 + OpenAPI
+    TXT
+    render plain: body, content_type: "text/plain; charset=utf-8"
+  end
 end
