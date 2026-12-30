@@ -55,4 +55,9 @@ class Api::V1::MetricsController < ApplicationController
   def version
     render json: { app: "BugTrackr", api_version: "v1", timestamp: Time.current.iso8601 }
   end
+
+  def ready
+    db_ok = ActiveRecord::Base.connection.active?
+    render json: { ready: db_ok, timestamp: Time.current.iso8601 }, status: (db_ok ? :ok : :service_unavailable)
+  end
 end

@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Text &amp; Payload Diff Checker</h2>
+    <span class="status-pill online">+<%= @diff_result[:added_count] %> / -<%= @diff_result[:removed_count] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_diff_tool_path %>" class="panel stack">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+      <label>Original Text
+        <textarea name="left" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @left_text %></textarea>
+      </label>
+      <label>Updated Text
+        <textarea name="right" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @right_text %></textarea>
+      </label>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Compare Lines</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <% @diff_result[:entries].each do |entry| %>
+      <% prefix = entry[:type] == "added" ? "+ " : (entry[:type] == "removed" ? "- " : "  ") %>
+      <% color = entry[:type] == "added" ? "#4ade80" : (entry[:type] == "removed" ? "#f87171" : "inherit") %>
+      <div style="font-family:monospace;font-size:0.82rem;color:<%= color %>"><%= prefix %><%= entry[:line] %></div>
+    <% end %>
+  </div>
+</section>

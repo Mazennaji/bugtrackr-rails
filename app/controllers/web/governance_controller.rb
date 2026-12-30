@@ -1400,4 +1400,29 @@ class Web::GovernanceController < Web::BaseController
     @bg_hex = params[:bg].presence || "#0f172a"
     @contrast = ColorContrastChecker.new(fg: @fg_hex, bg: @bg_hex).call
   end
+
+  def subnet_calc
+    @cidr_input = params[:cidr].presence || "10.0.0.0/24"
+    @subnet = SubnetCalculatorTool.new(cidr: @cidr_input).call
+  end
+
+  def csv_json_tool
+    @csv_input = params[:csv].presence || "id,title,priority\n1,Login Timeout,high\n2,UI Alignment,low"
+    @csv_result = CsvJsonConverter.new(csv_text: @csv_input).call
+  end
+
+  def diff_tool
+    @left_text = params[:left].presence || "status=todo\npriority=medium"
+    @right_text = params[:right].presence || "status=in_progress\npriority=medium"
+    @diff_result = TextDiffInspector.new(left: @left_text, right: @right_text).call
+  end
+
+  def mime_lookup
+    @mime_ref = MimeTypeReference.new(query: params[:q]).call
+  end
+
+  def slug_tool
+    @slug_input = params[:text].presence || "Fix OAuth Token Refresh"
+    @slug_out = SlugGeneratorTool.new(text: @slug_input).call
+  end
 end

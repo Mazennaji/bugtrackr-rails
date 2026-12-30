@@ -88,4 +88,9 @@ class Web::HomeController < Web::BaseController
       theme_color: "#ef4444"
     }, content_type: "application/manifest+json; charset=utf-8"
   end
+
+  def well_known_health
+    db_ok = ActiveRecord::Base.connection.active?
+    render json: { status: (db_ok ? "ok" : "degraded"), database: db_ok, timestamp: Time.current.iso8601 }
+  end
 end
