@@ -18,6 +18,7 @@ Rails.application.routes.draw do
     get "ads.txt", to: "home#ads_txt"
     get "healthz", to: "home#healthz"
     get "livez", to: "home#livez"
+    get "readyz", to: "home#readyz"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -449,6 +450,11 @@ Rails.application.routes.draw do
     get "md_table_tool", to: "governance#md_table_tool", as: :md_table_tool
     get "color_converter", to: "governance#color_converter", as: :color_converter
     get "jwt_claims", to: "governance#jwt_claims", as: :jwt_claims
+    get "query_builder", to: "governance#query_builder", as: :query_builder
+    get "env_redactor", to: "governance#env_redactor", as: :env_redactor
+    get "json_dedupe", to: "governance#json_dedupe", as: :json_dedupe
+    get "ip_classifier", to: "governance#ip_classifier", as: :ip_classifier
+    get "log_analyzer", to: "governance#log_analyzer", as: :log_analyzer
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -529,6 +535,7 @@ Rails.application.routes.draw do
       get "uptime", to: "metrics#uptime"
       get "limits", to: "metrics#limits"
       get "schema", to: "metrics#schema_summary"
+      get "counts", to: "metrics#counts"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

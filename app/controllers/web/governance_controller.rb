@@ -1525,4 +1525,30 @@ class Web::GovernanceController < Web::BaseController
       ttl_minutes: params[:ttl].presence || 60
     ).call
   end
+
+  def query_builder
+    @qs_base = params[:base_url].presence || "#{request.base_url}/api/v1/issues"
+    @qs_pairs = params[:pairs].presence || "priority=high\nlimit=25"
+    @qs = QueryStringBuilder.new(base_url: @qs_base, pairs_text: @qs_pairs).call
+  end
+
+  def env_redactor
+    @env_raw = params[:env_text].presence || "APP_ENV=production\nJWT_SECRET=demo_secret\nPORT=3000"
+    @redacted = EnvSecretRedactor.new(env_text: @env_raw).call
+  end
+
+  def json_dedupe
+    @dedupe_in = params[:raw_json].presence || '["bug","api","bug","urgent"]'
+    @dedupe = JsonArrayDeduplicator.new(raw_json: @dedupe_in).call
+  end
+
+  def ip_classifier
+    @ip_in = params[:ip].presence || "10.0.0.1"
+    @ip_info = IpAddressClassifier.new(ip: @ip_in).call
+  end
+
+  def log_analyzer
+    @log_in = params[:logs].presence || "INFO Server started\nWARN Slow query\nERROR Timeout"
+    @log_stats = LogSeverityAnalyzer.new(logs: @log_in).call
+  end
 end

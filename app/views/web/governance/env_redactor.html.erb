@@ -1,0 +1,24 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Environment Secret Redactor</h2>
+    <span class="status-pill online"><%= @redacted[:redacted_count] %> Redacted</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_env_redactor_path %>" class="panel stack">
+    <label>Raw .env Input
+      <textarea name="env_text" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @env_raw %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Redact Secrets</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <pre style="white-space:pre-wrap;margin:0"><%= @redacted[:output] %></pre>
+  </div>
+</section>

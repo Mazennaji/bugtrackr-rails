@@ -544,7 +544,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "DB Connection Pool Inspector", desc: "Inspect live database pool size, busy, idle, and waiting connections", path: web_pool_inspector_path },
       { group: "Exports, Files & Config", title: "Markdown Table Generator", desc: "Convert comma-separated rows into aligned Markdown tables", path: web_md_table_tool_path },
       { group: "Exports, Files & Config", title: "Hex / RGB / HSL Converter", desc: "Convert hex color codes to CSS RGB and HSL with a live swatch", path: web_color_converter_path },
-      { group: "Security & Audit", title: "JWT Claims & Expiry Simulator", desc: "Simulate iat, nbf, and exp Unix claims for any JWT TTL window", path: web_jwt_claims_path }
+      { group: "Security & Audit", title: "JWT Claims & Expiry Simulator", desc: "Simulate iat, nbf, and exp Unix claims for any JWT TTL window", path: web_jwt_claims_path },
+      { group: "Exports, Files & Config", title: "HTTP Query String Builder", desc: "Encode key=value pairs into clean URL query strings", path: web_query_builder_path },
+      { group: "Security & Audit", title: "Environment Secret Redactor", desc: "Mask sensitive keys and secrets in .env blocks before sharing", path: web_env_redactor_path },
+      { group: "Exports, Files & Config", title: "JSON Array Deduplicator", desc: "Remove duplicate items from JSON arrays and count removals", path: web_json_dedupe_path },
+      { group: "Diagnostics & Runtime", title: "IPv4 / IPv6 Address Classifier", desc: "Classify IP address family, private/loopback status, and integer value", path: web_ip_classifier_path },
+      { group: "Diagnostics & Runtime", title: "Log Severity Analyzer", desc: "Count ERROR, WARN, INFO, and DEBUG lines in pasted log snippets", path: web_log_analyzer_path }
     ]
 
     filtered = if @query.present?

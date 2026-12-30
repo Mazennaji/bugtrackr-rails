@@ -621,4 +621,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["tables"]).to include("issues")
   end
+
+  it "supports query builder, env redactor, json dedupe, ip classifier, log analyzer, readyz, and api counts" do
+    get web_query_builder_path(base_url: "https://api.example.com", pairs: "a=1")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("https://api.example.com?a=1")
+
+    get web_env_redactor_path(env_text: "API_KEY=secret123")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("API_KEY=[REDACTED]")
+
+    get web_json_dedupe_path(raw_json: '["x","x","y"]')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2 Unique")
+
+    get web_ip_classifier_path(ip: "127.0.0.1")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("IPv4")
+
+    get web_log_analyzer_path(logs: "ERROR boom")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Log Severity Analyzer")
+
+    get "/readyz"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["ready"]).to be(true)
+
+    get "/api/v1/counts"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("issues")
+  end
 end
