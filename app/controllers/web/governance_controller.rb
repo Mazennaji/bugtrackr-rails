@@ -1606,4 +1606,30 @@ class Web::GovernanceController < Web::BaseController
     @md_outline_in = params[:md].presence || "# Overview\nSee [API Docs](/docs)\n## Endpoints"
     @outline = MarkdownOutlineExtractor.new(markdown: @md_outline_in).call
   end
+
+  def cache_header_tool
+    @cc = CacheControlBuilder.new(
+      visibility: params[:visibility].presence || "public",
+      max_age: params[:max_age].presence || 300,
+      swr: params[:swr].presence || 60
+    ).call
+  end
+
+  def fk_map
+    @fk_map = ForeignKeyMapInspector.new.call
+  end
+
+  def json_schema_infer
+    @schema_in = params[:raw_json].presence || '{"id":1,"title":"Bug","priority":"high","active":true}'
+    @schema_out = JsonSchemaInferrer.new(raw_json: @schema_in).call
+  end
+
+  def bitwise_tool
+    @bit_in = params[:input].presence || "0xFF"
+    @bit_out = BitwiseNumberInspector.new(input: @bit_in).call
+  end
+
+  def sla_hours_tool
+    @sla_est = BusinessHoursEstimator.new(sla_hours: params[:hours].presence || 16).call
+  end
 end

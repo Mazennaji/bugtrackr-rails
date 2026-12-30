@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     get "livez", to: "home#livez"
     get "readyz", to: "home#readyz"
     get "ping.txt", to: "home#ping_txt"
+    get "time.json", to: "home#server_time"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -467,6 +468,11 @@ Rails.application.routes.draw do
     get "json_csv_tool", to: "governance#json_csv_tool", as: :json_csv_tool
     get "uuid_inspector", to: "governance#uuid_inspector", as: :uuid_inspector
     get "md_outline", to: "governance#md_outline", as: :md_outline
+    get "cache_header_tool", to: "governance#cache_header_tool", as: :cache_header_tool
+    get "fk_map", to: "governance#fk_map", as: :fk_map
+    get "json_schema_infer", to: "governance#json_schema_infer", as: :json_schema_infer
+    get "bitwise_tool", to: "governance#bitwise_tool", as: :bitwise_tool
+    get "sla_hours_tool", to: "governance#sla_hours_tool", as: :sla_hours_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -550,6 +556,7 @@ Rails.application.routes.draw do
       get "counts", to: "metrics#counts"
       get "echo_headers", to: "metrics#echo_headers"
       get "endpoints", to: "metrics#endpoints"
+      get "diagnostics", to: "metrics#diagnostics"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

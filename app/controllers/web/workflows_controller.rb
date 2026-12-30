@@ -559,7 +559,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "Database Index Catalog", desc: "List all database indexes, indexed columns, and uniqueness flags", path: web_index_list_path },
       { group: "Exports, Files & Config", title: "JSON to CSV Converter", desc: "Convert JSON arrays of objects into CSV rows with headers", path: web_json_csv_tool_path },
       { group: "Security & Audit", title: "UUID Version & Variant Inspector", desc: "Validate UUIDs and inspect RFC 4122 version and canonical format", path: web_uuid_inspector_path },
-      { group: "Exports, Files & Config", title: "Markdown Outline Extractor", desc: "Extract headings and links from Markdown documents", path: web_md_outline_path }
+      { group: "Exports, Files & Config", title: "Markdown Outline Extractor", desc: "Extract headings and links from Markdown documents", path: web_md_outline_path },
+      { group: "Diagnostics & Runtime", title: "HTTP Cache-Control Builder", desc: "Compose public/private, max-age, and stale-while-revalidate headers", path: web_cache_header_tool_path },
+      { group: "Diagnostics & Runtime", title: "Database Foreign Key Map", desc: "Inspect all foreign-key constraints across database tables", path: web_fk_map_path },
+      { group: "Exports, Files & Config", title: "JSON Schema Type Inferrer", desc: "Infer Draft-07 JSON Schema properties from any sample JSON object", path: web_json_schema_infer_path },
+      { group: "Diagnostics & Runtime", title: "Hex & Binary Bitwise Inspector", desc: "Convert decimal, hex, and binary integers with bit-length output", path: web_bitwise_tool_path },
+      { group: "Security & Audit", title: "SLA Business-Hours Estimator", desc: "Estimate Mon-Fri target completion dates from SLA hour budgets", path: web_sla_hours_tool_path }
     ]
 
     filtered = if @query.present?

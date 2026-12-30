@@ -123,4 +123,9 @@ class Web::HomeController < Web::BaseController
   def ping_txt
     render plain: "pong\n", content_type: "text/plain; charset=utf-8"
   end
+
+  def server_time
+    now = Time.current.utc
+    render json: { utc: now.iso8601, epoch: now.to_i, epoch_ms: (now.to_f * 1000).round }
+  end
 end

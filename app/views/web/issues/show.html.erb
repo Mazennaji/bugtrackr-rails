@@ -349,6 +349,9 @@
         <label>Git Rebase Command
           <input type="text" value="git fetch origin main &amp;&amp; git rebase origin/main" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Git Tag Command
+          <input type="text" value="git tag -a issue-<%= @issue.id %> -m &quot;Issue #<%= @issue.id %>&quot;" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Hex &amp; Binary Bitwise Inspector</h2>
+    <% if @bit_out[:valid] %>
+      <span class="status-pill online"><%= @bit_out[:bit_length] %> bits</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_bitwise_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="input" value="<%= @bit_in %>" placeholder="e.g. 255, 0xFF, 0b1111" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Inspect</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @bit_out[:valid] %>
+      <p><strong>Decimal:</strong> <code><%= @bit_out[:decimal] %></code> · <strong>Hex:</strong> <code><%= @bit_out[:hex] %></code></p>
+      <p><strong>Binary:</strong> <code><%= @bit_out[:binary] %></code> · <strong>Octal:</strong> <code><%= @bit_out[:octal] %></code></p>
+      <p><strong>Bit Length:</strong> <%= @bit_out[:bit_length] %> bits</p>
+    <% else %>
+      <p style="color:#f87171"><%= @bit_out[:error] %></p>
+    <% end %>
+  </div>
+</section>

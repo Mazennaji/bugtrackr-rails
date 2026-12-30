@@ -711,4 +711,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["endpoints"]).to include("/api/v1/health")
   end
+
+  it "supports cache header tool, fk map, json schema infer, bitwise tool, sla hours tool, time.json, and api diagnostics" do
+    get web_cache_header_tool_path(visibility: "private", max_age: 60, swr: 0)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Cache-Control: private, max-age=60")
+
+    get web_fk_map_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database Foreign Key Map")
+
+    get web_json_schema_infer_path(raw_json: '{"ok":true}')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("JSON Schema Type Inferrer")
+
+    get web_bitwise_tool_path(input: "0x10")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("0b10000")
+
+    get web_sla_hours_tool_path(hours: 24)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("3 Business Days")
+
+    get "/time.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("epoch")
+
+    get "/api/v1/diagnostics"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["database_connected"]).to be(true)
+  end
 end

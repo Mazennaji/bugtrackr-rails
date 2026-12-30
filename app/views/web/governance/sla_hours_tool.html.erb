@@ -1,0 +1,24 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>SLA Business-Hours Estimator</h2>
+    <span class="status-pill online"><%= @sla_est[:business_days] %> Business Days</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_sla_hours_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">SLA Hours (8h/day)
+      <input type="number" name="hours" value="<%= @sla_est[:sla_hours] %>" min="1" max="2000" style="width:110px" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Estimate Target Date</button>
+  </form>
+
+  <div class="panel stack">
+    <p><strong>Start Date:</strong> <code><%= @sla_est[:start_date] %></code></p>
+    <p><strong>Business Days Required:</strong> <code><%= @sla_est[:business_days] %></code></p>
+    <p><strong>Target Completion Date (Mon-Fri):</strong> <strong><code><%= @sla_est[:target_date] %></code></strong></p>
+  </div>
+</section>
