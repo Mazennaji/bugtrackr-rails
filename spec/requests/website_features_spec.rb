@@ -502,4 +502,33 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["ready"]).to be(true)
   end
+
+  it "supports query explain, markdown preview, yaml json tool, email lint, semver tool, change-password redirect, and api stats" do
+    get web_query_explain_path(preset: "issues_by_priority")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("SQL EXPLAIN Query Plan Inspector")
+
+    get web_markdown_preview_path(md: "# Hello")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Markdown to HTML Previewer")
+
+    get web_yaml_json_tool_path(yaml: "name: BugTrackr")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("BugTrackr")
+
+    get web_email_lint_path(email: "dev@example.com")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Valid Format")
+
+    get web_semver_tool_path(version: "2.1.0")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2.1.1")
+
+    get "/.well-known/change-password"
+    expect(response).to redirect_to(web_forgot_password_path)
+
+    get "/api/v1/stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("issues_by_priority")
+  end
 end

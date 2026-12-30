@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Markdown to HTML Previewer</h2>
+    <span class="status-pill online"><%= @md_result[:line_count] %> Lines</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_markdown_preview_path %>" class="panel stack">
+    <label>Markdown Input
+      <textarea name="md" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @md_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Render Preview</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <h3>Rendered Output</h3>
+    <div><%= sanitize(@md_result[:html], tags: %w[h1 h2 h3 p li strong code]) %></div>
+    <h3>HTML Source</h3>
+    <pre style="white-space:pre-wrap;margin:0"><%= @md_result[:html] %></pre>
+  </div>
+</section>

@@ -349,6 +349,11 @@
 <li><a href="<%= web_diff_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'diff_tool' %>">Text Diff</a></li>
 <li><a href="<%= web_mime_lookup_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'mime_lookup' %>">MIME Lookup</a></li>
 <li><a href="<%= web_slug_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'slug_tool' %>">Slug Tool</a></li>
+<li><a href="<%= web_query_explain_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'query_explain' %>">SQL EXPLAIN</a></li>
+<li><a href="<%= web_markdown_preview_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'markdown_preview' %>">MD Preview</a></li>
+<li><a href="<%= web_yaml_json_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'yaml_json_tool' %>">YAML to JSON</a></li>
+<li><a href="<%= web_email_lint_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'email_lint' %>">Email Lint</a></li>
+<li><a href="<%= web_semver_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'semver_tool' %>">SemVer Calc</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

@@ -1,0 +1,22 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Email Address Linter</h2>
+    <span class="status-pill <%= @email_result[:valid] ? 'online' : 'offline' %>"><%= @email_result[:valid] ? "Valid Format" : "Invalid Format" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_email_lint_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="email" value="<%= @email_input %>" placeholder="user@example.com" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Lint Email</button>
+  </form>
+
+  <div class="panel stack">
+    <p><strong>Normalized:</strong> <code><%= @email_result[:normalized] %></code></p>
+    <p><strong>Local Part:</strong> <code><%= @email_result[:local_part] %></code> · <strong>Domain:</strong> <code><%= @email_result[:domain] %></code></p>
+    <p><strong>Disposable Domain:</strong> <%= @email_result[:disposable] ? "Yes (Warning)" : "No" %></p>
+  </div>
+</section>

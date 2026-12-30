@@ -14,6 +14,7 @@ Rails.application.routes.draw do
     get "humans.txt", to: "home#humans"
     get "manifest.webmanifest", to: "home#manifest"
     get ".well-known/health", to: "home#well_known_health"
+    get ".well-known/change-password", to: "home#change_password_redirect"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -425,6 +426,11 @@ Rails.application.routes.draw do
     get "diff_tool", to: "governance#diff_tool", as: :diff_tool
     get "mime_lookup", to: "governance#mime_lookup", as: :mime_lookup
     get "slug_tool", to: "governance#slug_tool", as: :slug_tool
+    get "query_explain", to: "governance#query_explain", as: :query_explain
+    get "markdown_preview", to: "governance#markdown_preview", as: :markdown_preview
+    get "yaml_json_tool", to: "governance#yaml_json_tool", as: :yaml_json_tool
+    get "email_lint", to: "governance#email_lint", as: :email_lint
+    get "semver_tool", to: "governance#semver_tool", as: :semver_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -501,6 +507,7 @@ Rails.application.routes.draw do
       get "ping", to: "metrics#ping"
       get "version", to: "metrics#version"
       get "ready", to: "metrics#ready"
+      get "stats", to: "metrics#stats"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

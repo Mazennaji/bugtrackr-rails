@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>SemVer Bump Calculator</h2>
+    <% if @semver[:valid] %>
+      <span class="status-pill online"><%= @semver[:git_tag] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_semver_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="version" value="<%= @semver_input %>" placeholder="e.g. 1.4.2" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Calculate Bumps</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @semver[:valid] %>
+      <p><strong>Current:</strong> <code><%= @semver[:current] %></code> (Tag: <code><%= @semver[:git_tag] %></code>)</p>
+      <p><strong>Next Patch:</strong> <code><%= @semver[:next_patch] %></code></p>
+      <p><strong>Next Minor:</strong> <code><%= @semver[:next_minor] %></code></p>
+      <p><strong>Next Major:</strong> <code><%= @semver[:next_major] %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @semver[:error] %></p>
+    <% end %>
+  </div>
+</section>
