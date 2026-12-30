@@ -97,4 +97,8 @@ class Web::HomeController < Web::BaseController
   def change_password_redirect
     redirect_to web_forgot_password_path, allow_other_host: false
   end
+
+  def ads_txt
+    render plain: "# BugTrackr authorized digital sellers\n# No third-party ad networks authorized\n", content_type: "text/plain; charset=utf-8"
+  end
 end

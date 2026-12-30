@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     get "manifest.webmanifest", to: "home#manifest"
     get ".well-known/health", to: "home#well_known_health"
     get ".well-known/change-password", to: "home#change_password_redirect"
+    get "ads.txt", to: "home#ads_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -431,6 +432,11 @@ Rails.application.routes.draw do
     get "yaml_json_tool", to: "governance#yaml_json_tool", as: :yaml_json_tool
     get "email_lint", to: "governance#email_lint", as: :email_lint
     get "semver_tool", to: "governance#semver_tool", as: :semver_tool
+    get "cors_headers", to: "governance#cors_headers", as: :cors_headers
+    get "jwt_builder", to: "governance#jwt_builder", as: :jwt_builder
+    get "json_yaml_tool", to: "governance#json_yaml_tool", as: :json_yaml_tool
+    get "char_inspector", to: "governance#char_inspector", as: :char_inspector
+    get "schema_ddl", to: "governance#schema_ddl", as: :schema_ddl
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -508,6 +514,7 @@ Rails.application.routes.draw do
       get "version", to: "metrics#version"
       get "ready", to: "metrics#ready"
       get "stats", to: "metrics#stats"
+      get "uptime", to: "metrics#uptime"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

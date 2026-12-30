@@ -531,4 +531,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("issues_by_priority")
   end
+
+  it "supports cors headers, jwt builder, json yaml tool, char inspector, schema ddl, ads.txt, and api uptime" do
+    get web_cors_headers_path(origin: "https://tracker.example.com")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("https://tracker.example.com")
+
+    get web_jwt_builder_path(ttl: 30)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Authorization: Bearer ")
+
+    get web_json_yaml_tool_path(json: '{"a":1}')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("JSON to YAML Converter")
+
+    get web_char_inspector_path(text: "Hi")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("U+0048")
+
+    get web_schema_ddl_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("CREATE TABLE issues")
+
+    get "/ads.txt"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("No third-party ad networks authorized")
+
+    get "/api/v1/uptime"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["status"]).to eq("up")
+  end
 end

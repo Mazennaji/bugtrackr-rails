@@ -354,6 +354,11 @@
 <li><a href="<%= web_yaml_json_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'yaml_json_tool' %>">YAML to JSON</a></li>
 <li><a href="<%= web_email_lint_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'email_lint' %>">Email Lint</a></li>
 <li><a href="<%= web_semver_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'semver_tool' %>">SemVer Calc</a></li>
+<li><a href="<%= web_cors_headers_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'cors_headers' %>">CORS Headers</a></li>
+<li><a href="<%= web_jwt_builder_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'jwt_builder' %>">JWT Builder</a></li>
+<li><a href="<%= web_json_yaml_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_yaml_tool' %>">JSON to YAML</a></li>
+<li><a href="<%= web_char_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'char_inspector' %>">Codepoints</a></li>
+<li><a href="<%= web_schema_ddl_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'schema_ddl' %>">Schema DDL</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

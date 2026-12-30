@@ -1,0 +1,38 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Unicode &amp; Byte Codepoint Inspector</h2>
+    <span class="status-pill online"><%= @char_info[:length] %> chars · <%= @char_info[:bytesize] %> bytes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_char_inspector_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="text" value="<%= @char_input %>" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Inspect</button>
+  </form>
+
+  <div class="panel">
+    <p><strong>ASCII Only:</strong> <%= @char_info[:ascii_only] ? "Yes" : "No (Multibyte UTF-8)" %></p>
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Char</th>
+          <th>Codepoint</th>
+          <th>UTF-8 Bytes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @char_info[:characters].each do |row| %>
+          <tr>
+            <td><code><%= row[:char] %></code></td>
+            <td><code><%= row[:codepoint] %></code></td>
+            <td><%= row[:bytes] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
