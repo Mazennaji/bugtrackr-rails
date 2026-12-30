@@ -379,6 +379,11 @@
 <li><a href="<%= web_json_canonical_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_canonical' %>">JSON Sort</a></li>
 <li><a href="<%= web_text_metrics_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'text_metrics' %>">Text Metrics</a></li>
 <li><a href="<%= web_dsn_parser_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'dsn_parser' %>">DSN Parser</a></li>
+<li><a href="<%= web_ua_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'ua_inspector' %>">UA Parser</a></li>
+<li><a href="<%= web_index_list_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'index_list' %>">Index List</a></li>
+<li><a href="<%= web_json_csv_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_csv_tool' %>">JSON to CSV</a></li>
+<li><a href="<%= web_uuid_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'uuid_inspector' %>">UUID Check</a></li>
+<li><a href="<%= web_md_outline_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'md_outline' %>">MD Outline</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

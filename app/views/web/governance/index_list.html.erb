@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database Index Catalog</h2>
+    <span class="status-pill online"><%= @idx_list[:total_indexes] %> Indexes · <%= @idx_list[:unique_count] %> Unique</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Table</th>
+          <th>Index Name</th>
+          <th>Columns</th>
+          <th>Unique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @idx_list[:indexes].each do |idx| %>
+          <tr>
+            <td><code><%= idx[:table] %></code></td>
+            <td><code><%= idx[:name] %></code></td>
+            <td><code><%= Array(idx[:columns]).join(", ") %></code></td>
+            <td><%= idx[:unique] ? "YES" : "NO" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

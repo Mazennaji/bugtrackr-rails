@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     get "healthz", to: "home#healthz"
     get "livez", to: "home#livez"
     get "readyz", to: "home#readyz"
+    get "ping.txt", to: "home#ping_txt"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -461,6 +462,11 @@ Rails.application.routes.draw do
     get "json_canonical", to: "governance#json_canonical", as: :json_canonical
     get "text_metrics", to: "governance#text_metrics", as: :text_metrics
     get "dsn_parser", to: "governance#dsn_parser", as: :dsn_parser
+    get "ua_inspector", to: "governance#ua_inspector", as: :ua_inspector
+    get "index_list", to: "governance#index_list", as: :index_list
+    get "json_csv_tool", to: "governance#json_csv_tool", as: :json_csv_tool
+    get "uuid_inspector", to: "governance#uuid_inspector", as: :uuid_inspector
+    get "md_outline", to: "governance#md_outline", as: :md_outline
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -543,6 +549,7 @@ Rails.application.routes.draw do
       get "schema", to: "metrics#schema_summary"
       get "counts", to: "metrics#counts"
       get "echo_headers", to: "metrics#echo_headers"
+      get "endpoints", to: "metrics#endpoints"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

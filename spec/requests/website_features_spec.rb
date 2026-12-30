@@ -681,4 +681,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["method"]).to eq("GET")
   end
+
+  it "supports ua inspector, index list, json csv tool, uuid inspector, md outline, ping.txt, and api endpoints" do
+    get web_ua_inspector_path(ua: "curl/8.0")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("cURL")
+
+    get web_index_list_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database Index Catalog")
+
+    get web_json_csv_tool_path(raw_json: '[{"a":1}]')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("JSON to CSV Converter")
+
+    get web_uuid_inspector_path(uuid: "550e8400-e29b-41d4-a716-446655440000")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("RFC 4122")
+
+    get web_md_outline_path(md: "# Top\n[Link](/docs)")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("1 Headings")
+
+    get "/ping.txt"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to eq("pong\n")
+
+    get "/api/v1/endpoints"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["endpoints"]).to include("/api/v1/health")
+  end
 end

@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Markdown Outline &amp; Link Extractor</h2>
+    <span class="status-pill online"><%= @outline[:heading_count] %> Headings · <%= @outline[:link_count] %> Links</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_md_outline_path %>" class="panel stack">
+    <label>Markdown Input
+      <textarea name="md" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @md_outline_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Extract Outline</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <h3>Headings</h3>
+    <ul style="margin:0;padding-left:1.2rem">
+      <% @outline[:headings].each do |h| %>
+        <li><code>H<%= h[:level] %></code> <%= h[:text] %></li>
+      <% end %>
+    </ul>
+    <h3>Links</h3>
+    <ul style="margin:0;padding-left:1.2rem">
+      <% @outline[:links].each do |l| %>
+        <li><%= l[:text] %> &rarr; <code><%= l[:url] %></code></li>
+      <% end %>
+    </ul>
+  </div>
+</section>

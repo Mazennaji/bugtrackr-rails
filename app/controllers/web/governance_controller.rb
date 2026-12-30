@@ -1582,4 +1582,28 @@ class Web::GovernanceController < Web::BaseController
     @dsn_in = params[:dsn].presence || "postgres://bugtrackr:demo_pass@localhost:5432/bugtrackr_dev"
     @dsn_out = DsnUrlInspector.new(dsn: @dsn_in).call
   end
+
+  def ua_inspector
+    @ua_in = params[:ua].presence || request.user_agent.to_s
+    @ua_out = UserAgentParserTool.new(user_agent: @ua_in).call
+  end
+
+  def index_list
+    @idx_list = DbIndexListInspector.new.call
+  end
+
+  def json_csv_tool
+    @json_csv_in = params[:raw_json].presence || '[{"id":1,"title":"Auth Bug"},{"id":2,"title":"API Docs"}]'
+    @json_csv = JsonCsvConverter.new(raw_json: @json_csv_in).call
+  end
+
+  def uuid_inspector
+    @uuid_in = params[:uuid].presence || "550e8400-e29b-41d4-a716-446655440000"
+    @uuid_out = UuidVersionInspector.new(uuid: @uuid_in).call
+  end
+
+  def md_outline
+    @md_outline_in = params[:md].presence || "# Overview\nSee [API Docs](/docs)\n## Endpoints"
+    @outline = MarkdownOutlineExtractor.new(markdown: @md_outline_in).call
+  end
 end
