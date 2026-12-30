@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON to YAML Converter</h2>
+    <span class="status-pill <%= @json_yaml[:valid] ? 'online' : 'offline' %>"><%= @json_yaml[:valid] ? "Valid JSON" : "Invalid JSON" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_yaml_tool_path %>" class="panel stack">
+    <label>JSON Input
+      <textarea name="json" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @json_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Convert to YAML</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <% if @json_yaml[:valid] %>
+      <pre style="white-space:pre-wrap;margin:0"><%= @json_yaml[:yaml] %></pre>
+    <% else %>
+      <p style="color:#f87171"><%= @json_yaml[:error] %></p>
+    <% end %>
+  </div>
+</section>

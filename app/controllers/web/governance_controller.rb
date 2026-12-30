@@ -1449,4 +1449,27 @@ class Web::GovernanceController < Web::BaseController
     @semver_input = params[:version].presence || "1.4.2"
     @semver = SemverCalculatorTool.new(version: @semver_input).call
   end
+
+  def cors_headers
+    @cors_headers = SecurityHeaderPresetBuilder.new(origin: params[:origin]).call
+  end
+
+  def jwt_builder
+    @jwt_ttl = (params[:ttl].presence || 60).to_i
+    @jwt_sample = JwtSampleBuilder.new(user_id: current_user.id, ttl_minutes: @jwt_ttl).call
+  end
+
+  def json_yaml_tool
+    @json_input = params[:json].presence || '{"app":"BugTrackr","api":"v1"}'
+    @json_yaml = JsonYamlConverter.new(json_text: @json_input).call
+  end
+
+  def char_inspector
+    @char_input = params[:text].presence || "BugTrackr!"
+    @char_info = CharCodepointInspector.new(text: @char_input).call
+  end
+
+  def schema_ddl
+    @ddl_out = SchemaDdlExporter.new.call
+  end
 end

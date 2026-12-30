@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JWT Payload Builder &amp; Signer</h2>
+    <span class="status-pill online">HS256</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_jwt_builder_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">TTL (minutes)
+      <input type="number" name="ttl" value="<%= @jwt_ttl %>" min="1" max="10080" style="width:110px" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Mint Sample JWT</button>
+  </form>
+
+  <div class="panel stack">
+    <p><strong>User ID:</strong> <code><%= @jwt_sample[:user_id] %></code> · <strong>Expires:</strong> <code><%= @jwt_sample[:expires_at] %></code></p>
+    <label>Signed JWT Token
+      <input type="text" value="<%= @jwt_sample[:token] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>Authorization Header
+      <input type="text" value="<%= @jwt_sample[:auth_header] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

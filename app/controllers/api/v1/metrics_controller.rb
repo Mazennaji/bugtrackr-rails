@@ -69,4 +69,8 @@ class Api::V1::MetricsController < ApplicationController
       timestamp: Time.current.iso8601
     }
   end
+
+  def uptime
+    render json: { status: "up", server_time_utc: Time.current.utc.iso8601, epoch: Time.current.to_i }
+  end
 end

@@ -529,7 +529,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "Markdown to HTML Previewer", desc: "Render Markdown snippets into sanitized HTML preview and source", path: web_markdown_preview_path },
       { group: "Exports, Files & Config", title: "YAML to JSON Converter", desc: "Parse YAML configuration into formatted JSON output", path: web_yaml_json_tool_path },
       { group: "Security & Audit", title: "Email Address Linter", desc: "Validate email syntax, normalize casing, and detect disposable domains", path: web_email_lint_path },
-      { group: "Diagnostics & Runtime", title: "SemVer Bump Calculator", desc: "Compute next patch, minor, major versions, and git release tags", path: web_semver_tool_path }
+      { group: "Diagnostics & Runtime", title: "SemVer Bump Calculator", desc: "Compute next patch, minor, major versions, and git release tags", path: web_semver_tool_path },
+      { group: "Security & Audit", title: "HTTP Security & CORS Headers", desc: "Generate CSP, HSTS, X-Frame-Options, and CORS header presets", path: web_cors_headers_path },
+      { group: "Security & Audit", title: "JWT Payload Builder & Signer", desc: "Mint signed HS256 Bearer tokens with custom TTL for API testing", path: web_jwt_builder_path },
+      { group: "Exports, Files & Config", title: "JSON to YAML Converter", desc: "Convert formatted JSON payloads into YAML configuration", path: web_json_yaml_tool_path },
+      { group: "Exports, Files & Config", title: "Unicode Codepoint Inspector", desc: "Inspect character counts, UTF-8 byte lengths, and hex codepoints", path: web_char_inspector_path },
+      { group: "Diagnostics & Runtime", title: "Database Schema DDL Exporter", desc: "Export live SQL CREATE TABLE DDL statements for all tables", path: web_schema_ddl_path }
     ]
 
     filtered = if @query.present?

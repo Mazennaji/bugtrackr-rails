@@ -331,6 +331,9 @@
         <label>Git Checkout &amp; Push
           <input type="text" value="git checkout -b <%= @git_helper[:branch] %> &amp;&amp; git push -u origin <%= @git_helper[:branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>cURL GET Snippet
+          <input type="text" value="curl -s <%= request.base_url %>/api/v1/teams/<%= current_team&.id %>/projects/<%= current_project.id %>/issues/<%= @issue.id %> -H 'Authorization: Bearer <TOKEN>'" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">
