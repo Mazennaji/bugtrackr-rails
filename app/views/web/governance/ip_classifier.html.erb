@@ -1,0 +1,26 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>IPv4 / IPv6 Address Classifier</h2>
+    <span class="status-pill <%= @ip_info[:valid] ? 'online' : 'offline' %>"><%= @ip_info[:valid] ? @ip_info[:family] : "Invalid IP" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_ip_classifier_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="ip" value="<%= @ip_in %>" placeholder="e.g. 10.0.0.1 or ::1" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Classify</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @ip_info[:valid] %>
+      <p><strong>Address:</strong> <code><%= @ip_info[:address] %></code> · <strong>Family:</strong> <code><%= @ip_info[:family] %></code></p>
+      <p><strong>Private:</strong> <%= @ip_info[:private] ? "Yes" : "No" %> · <strong>Loopback:</strong> <%= @ip_info[:loopback] ? "Yes" : "No" %></p>
+      <p><strong>Integer Value:</strong> <code><%= @ip_info[:integer_value] %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @ip_info[:error] %></p>
+    <% end %>
+  </div>
+</section>

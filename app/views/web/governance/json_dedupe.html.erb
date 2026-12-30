@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Array Deduplicator</h2>
+    <% if @dedupe[:valid] %>
+      <span class="status-pill online"><%= @dedupe[:unique_count] %> Unique (-<%= @dedupe[:removed_count] %>)</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_dedupe_path %>" class="panel stack">
+    <label>JSON Array Input
+      <textarea name="raw_json" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @dedupe_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Deduplicate</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @dedupe[:valid] %>
+      <pre style="white-space:pre-wrap;margin:0"><%= @dedupe[:output] %></pre>
+    <% else %>
+      <p style="color:#f87171"><%= @dedupe[:error] %></p>
+    <% end %>
+  </div>
+</section>

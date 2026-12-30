@@ -1,0 +1,43 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Log Severity Analyzer</h2>
+    <span class="status-pill online"><%= @log_stats[:total_lines] %> Lines</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_log_analyzer_path %>" class="panel stack">
+    <label>Log Lines
+      <textarea name="logs" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @log_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Analyze Logs</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th>Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @log_stats[:counts].each do |lvl, cnt| %>
+          <tr>
+            <td><code><%= lvl %></code></td>
+            <td><strong><%= cnt %></strong></td>
+          </tr>
+        <% end %>
+        <tr>
+          <td><code>OTHER</code></td>
+          <td><%= @log_stats[:other_count] %></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

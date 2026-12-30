@@ -340,6 +340,9 @@
         <label>Webhook Sample JSON
           <input type="text" value="<%= { event: 'issue.updated', issue_id: @issue.id, priority: @issue.priority, column: @issue.column&.name }.to_json %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Git Switch Command
+          <input type="text" value="git switch -c <%= @git_helper[:branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

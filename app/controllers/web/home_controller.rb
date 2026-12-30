@@ -109,4 +109,9 @@ class Web::HomeController < Web::BaseController
   def livez
     render json: { live: true, timestamp: Time.current.iso8601 }, status: :ok
   end
+
+  def readyz
+    db_ok = ActiveRecord::Base.connection.active?
+    render json: { ready: db_ok }, status: (db_ok ? :ok : :service_unavailable)
+  end
 end

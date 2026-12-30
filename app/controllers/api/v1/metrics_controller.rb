@@ -89,4 +89,15 @@ class Api::V1::MetricsController < ApplicationController
       tables: tables
     }
   end
+
+  def counts
+    render json: {
+      users: User.count,
+      teams: Team.count,
+      projects: Project.count,
+      issues: Issue.count,
+      comments: Comment.count,
+      worklogs: Worklog.count
+    }
+  end
 end

@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>HTTP Query String Builder</h2>
+    <span class="status-pill online"><%= @qs[:count] %> Params</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_query_builder_path %>" class="panel stack">
+    <label>Base URL
+      <input type="text" name="base_url" value="<%= @qs_base %>" style="font-family:monospace" />
+    </label>
+    <label>Key=Value Pairs (one per line)
+      <textarea name="pairs" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @qs_pairs %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Build URL</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>Full Encoded URL
+      <input type="text" value="<%= @qs[:full_url] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>
