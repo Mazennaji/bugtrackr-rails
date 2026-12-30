@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Duration &amp; Interval Calculator</h2>
+    <% if @dur[:valid] %>
+      <span class="status-pill online"><%= @dur[:hours] %> hrs</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_duration_calc_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="start_at" value="<%= @dur_start %>" style="flex:1;font-family:monospace" />
+    <input type="text" name="end_at" value="<%= @dur_end %>" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Calculate</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @dur[:valid] %>
+      <p><strong>Seconds:</strong> <code><%= @dur[:seconds] %></code> · <strong>Minutes:</strong> <code><%= @dur[:minutes] %></code></p>
+      <p><strong>Hours:</strong> <code><%= @dur[:hours] %></code> · <strong>Days:</strong> <code><%= @dur[:days] %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @dur[:error] %></p>
+    <% end %>
+  </div>
+</section>

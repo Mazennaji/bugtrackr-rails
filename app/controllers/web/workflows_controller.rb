@@ -564,7 +564,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "Database Foreign Key Map", desc: "Inspect all foreign-key constraints across database tables", path: web_fk_map_path },
       { group: "Exports, Files & Config", title: "JSON Schema Type Inferrer", desc: "Infer Draft-07 JSON Schema properties from any sample JSON object", path: web_json_schema_infer_path },
       { group: "Diagnostics & Runtime", title: "Hex & Binary Bitwise Inspector", desc: "Convert decimal, hex, and binary integers with bit-length output", path: web_bitwise_tool_path },
-      { group: "Security & Audit", title: "SLA Business-Hours Estimator", desc: "Estimate Mon-Fri target completion dates from SLA hour budgets", path: web_sla_hours_tool_path }
+      { group: "Security & Audit", title: "SLA Business-Hours Estimator", desc: "Estimate Mon-Fri target completion dates from SLA hour budgets", path: web_sla_hours_tool_path },
+      { group: "Diagnostics & Runtime", title: "Subsystem Latency Benchmarker", desc: "Measure in-process database and subsystem probe latencies", path: web_endpoint_bench_path },
+      { group: "Exports, Files & Config", title: "CSV Column Profiler", desc: "Inspect non-empty and unique value counts per CSV column", path: web_csv_profiler_path },
+      { group: "Exports, Files & Config", title: "JSON Object Diff Calculator", desc: "Compare two JSON objects for added, removed, and changed keys", path: web_json_diff_tool_path },
+      { group: "Security & Audit", title: "Policy Token Generator", desc: "Generate cryptographic tokens in alphanumeric, hex, or URL-safe mode", path: web_token_policy_gen_path },
+      { group: "Diagnostics & Runtime", title: "Duration & Interval Calculator", desc: "Compute exact seconds, minutes, hours, and days between timestamps", path: web_duration_calc_path }
     ]
 
     filtered = if @query.present?

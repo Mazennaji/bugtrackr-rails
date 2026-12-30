@@ -352,6 +352,9 @@
         <label>Git Tag Command
           <input type="text" value="git tag -a issue-<%= @issue.id %> -m &quot;Issue #<%= @issue.id %>&quot;" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Git Merge Command
+          <input type="text" value="git checkout main &amp;&amp; git merge --no-ff <%= @git_helper[:branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">
