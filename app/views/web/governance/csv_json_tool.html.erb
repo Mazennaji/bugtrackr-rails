@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>CSV to JSON Converter</h2>
+    <% if @csv_result[:valid] %>
+      <span class="status-pill online"><%= @csv_result[:row_count] %> Rows</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_csv_json_tool_path %>" class="panel stack">
+    <label>CSV Input (with header row)
+      <textarea name="csv" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @csv_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Convert to JSON</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <% if @csv_result[:valid] %>
+      <p><strong>Headers:</strong> <code><%= @csv_result[:headers].join(", ") %></code></p>
+      <pre style="white-space:pre-wrap;margin:0"><%= @csv_result[:json] %></pre>
+    <% else %>
+      <p style="color:#f87171"><%= @csv_result[:error] %></p>
+    <% end %>
+  </div>
+</section>

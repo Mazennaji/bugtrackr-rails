@@ -472,4 +472,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["api_version"]).to eq("v1")
   end
+
+  it "supports subnet calc, csv json tool, diff tool, mime lookup, slug tool, well-known health, and api ready" do
+    get web_subnet_calc_path(cidr: "192.168.1.0/24")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("192.168.1.255")
+
+    get web_csv_json_tool_path(csv: "a,b\n1,2")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("CSV to JSON Converter")
+
+    get web_diff_tool_path(left: "x", right: "y")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Text &amp; Payload Diff Checker")
+
+    get web_mime_lookup_path(q: "json")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("application/json")
+
+    get web_slug_tool_path(text: "Add API Ready")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("feat/add-api-ready")
+
+    get "/.well-known/health"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["status"]).to eq("ok")
+
+    get "/api/v1/ready"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["ready"]).to be(true)
+  end
 end

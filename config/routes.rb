@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     get "robots.txt", to: "home#robots"
     get "humans.txt", to: "home#humans"
     get "manifest.webmanifest", to: "home#manifest"
+    get ".well-known/health", to: "home#well_known_health"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -419,6 +420,11 @@ Rails.application.routes.draw do
     get "epoch_tool", to: "governance#epoch_tool", as: :epoch_tool
     get "url_inspector", to: "governance#url_inspector", as: :url_inspector
     get "contrast_check", to: "governance#contrast_check", as: :contrast_check
+    get "subnet_calc", to: "governance#subnet_calc", as: :subnet_calc
+    get "csv_json_tool", to: "governance#csv_json_tool", as: :csv_json_tool
+    get "diff_tool", to: "governance#diff_tool", as: :diff_tool
+    get "mime_lookup", to: "governance#mime_lookup", as: :mime_lookup
+    get "slug_tool", to: "governance#slug_tool", as: :slug_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -494,6 +500,7 @@ Rails.application.routes.draw do
       get "openapi.json", to: "metrics#openapi_json"
       get "ping", to: "metrics#ping"
       get "version", to: "metrics#version"
+      get "ready", to: "metrics#ready"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

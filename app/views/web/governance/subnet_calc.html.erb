@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>CIDR &amp; IP Subnet Calculator</h2>
+    <span class="status-pill <%= @subnet[:valid] ? 'online' : 'offline' %>"><%= @subnet[:valid] ? @subnet[:cidr] : "Invalid CIDR" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_subnet_calc_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="cidr" value="<%= @cidr_input %>" placeholder="e.g. 10.0.0.0/24" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Calculate</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @subnet[:valid] %>
+      <p><strong>Network Address:</strong> <code><%= @subnet[:network] %></code></p>
+      <p><strong>Broadcast Address:</strong> <code><%= @subnet[:broadcast] %></code></p>
+      <p><strong>Subnet Mask:</strong> <code><%= @subnet[:netmask] %></code></p>
+      <p><strong>Total IPs:</strong> <%= @subnet[:total_ips] %> · <strong>Usable Hosts:</strong> <%= @subnet[:usable_hosts] %></p>
+    <% else %>
+      <p style="color:#f87171"><%= @subnet[:error] %></p>
+    <% end %>
+  </div>
+</section>

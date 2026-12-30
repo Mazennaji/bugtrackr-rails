@@ -519,7 +519,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "HTTP Status Code Reference", desc: "Search standard HTTP status codes and API usage conventions", path: web_http_codes_path },
       { group: "Diagnostics & Runtime", title: "Timestamp & Epoch Converter", desc: "Convert Unix epoch seconds/millis and ISO-8601 timestamps", path: web_epoch_tool_path },
       { group: "Exports, Files & Config", title: "URL & Query String Parser", desc: "Inspect URL scheme, host, port, path, and decoded query parameters", path: web_url_inspector_path },
-      { group: "Security & Audit", title: "Color Contrast & WCAG Checker", desc: "Check WCAG AA/AAA contrast ratios for label and theme colors", path: web_contrast_check_path }
+      { group: "Security & Audit", title: "Color Contrast & WCAG Checker", desc: "Check WCAG AA/AAA contrast ratios for label and theme colors", path: web_contrast_check_path },
+      { group: "Diagnostics & Runtime", title: "CIDR & IP Subnet Calculator", desc: "Calculate IPv4 network, broadcast, netmask, and usable host counts", path: web_subnet_calc_path },
+      { group: "Exports, Files & Config", title: "CSV to JSON Converter", desc: "Convert CSV tables with headers into formatted JSON arrays", path: web_csv_json_tool_path },
+      { group: "Exports, Files & Config", title: "Text & Payload Diff Checker", desc: "Compare two text blocks line-by-line for added or removed lines", path: web_diff_tool_path },
+      { group: "Exports, Files & Config", title: "MIME Type & Extension Lookup", desc: "Search standard file extensions and MIME content types", path: web_mime_lookup_path },
+      { group: "Exports, Files & Config", title: "Slug & Branch Name Generator", desc: "Convert issue titles into URL slugs, branch names, and case variants", path: web_slug_tool_path }
     ]
 
     filtered = if @query.present?

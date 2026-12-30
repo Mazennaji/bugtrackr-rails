@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Slug &amp; Branch Name Generator</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_slug_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="text" value="<%= @slug_input %>" placeholder="Enter issue title or feature name" style="flex:1" />
+    <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+  </form>
+
+  <div class="panel stack">
+    <label>URL Slug
+      <input type="text" value="<%= @slug_out[:slug] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>Feature Branch
+      <input type="text" value="<%= @slug_out[:feat_branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>Bugfix Branch
+      <input type="text" value="<%= @slug_out[:fix_branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>snake_case
+      <input type="text" value="<%= @slug_out[:snake_case] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>CONSTANT_CASE
+      <input type="text" value="<%= @slug_out[:constant_case] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>
