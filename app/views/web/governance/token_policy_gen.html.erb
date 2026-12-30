@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Policy Token Generator</h2>
+    <span class="status-pill online"><%= @ptok[:mode] %> · <%= @ptok[:length] %> chars</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_token_policy_gen_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <select name="mode">
+      <option value="alnum" <%= "selected" if @ptok[:mode] == "alnum" %>>Alphanumeric</option>
+      <option value="hex" <%= "selected" if @ptok[:mode] == "hex" %>>Hex</option>
+      <option value="urlsafe" <%= "selected" if @ptok[:mode] == "urlsafe" %>>URL-Safe Base64</option>
+    </select>
+    <label style="margin:0">Length
+      <input type="number" name="length" value="<%= @ptok[:length] %>" min="8" max="64" style="width:90px" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Generate Token</button>
+  </form>
+
+  <div class="panel stack">
+    <label>Generated Token
+      <input type="text" value="<%= @ptok[:token] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.85rem" />
+    </label>
+  </div>
+</section>

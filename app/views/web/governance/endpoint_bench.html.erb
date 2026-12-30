@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Subsystem Latency Benchmarker</h2>
+    <span class="status-pill online"><%= @bench_out[:total_ms] %> ms</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_endpoint_bench_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Re-run</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Probe</th>
+          <th>Latency (ms)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @bench_out[:probes].each do |row| %>
+          <tr>
+            <td><code><%= row[:probe] %></code></td>
+            <td><strong><%= row[:ms] %> ms</strong></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

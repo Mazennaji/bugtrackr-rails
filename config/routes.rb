@@ -21,6 +21,7 @@ Rails.application.routes.draw do
     get "readyz", to: "home#readyz"
     get "ping.txt", to: "home#ping_txt"
     get "time.json", to: "home#server_time"
+    get "version.json", to: "home#version_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -473,6 +474,11 @@ Rails.application.routes.draw do
     get "json_schema_infer", to: "governance#json_schema_infer", as: :json_schema_infer
     get "bitwise_tool", to: "governance#bitwise_tool", as: :bitwise_tool
     get "sla_hours_tool", to: "governance#sla_hours_tool", as: :sla_hours_tool
+    get "endpoint_bench", to: "governance#endpoint_bench", as: :endpoint_bench
+    get "csv_profiler", to: "governance#csv_profiler", as: :csv_profiler
+    get "json_diff_tool", to: "governance#json_diff_tool", as: :json_diff_tool
+    get "token_policy_gen", to: "governance#token_policy_gen", as: :token_policy_gen
+    get "duration_calc", to: "governance#duration_calc", as: :duration_calc
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -557,6 +563,7 @@ Rails.application.routes.draw do
       get "echo_headers", to: "metrics#echo_headers"
       get "endpoints", to: "metrics#endpoints"
       get "diagnostics", to: "metrics#diagnostics"
+      get "summary", to: "metrics#summary"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

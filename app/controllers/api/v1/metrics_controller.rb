@@ -138,4 +138,16 @@ class Api::V1::MetricsController < ApplicationController
       timestamp: Time.current.utc.iso8601
     }
   end
+
+  def summary
+    done_col_ids = Column.where("LOWER(name) = ?", "done").pluck(:id)
+    done_count = done_col_ids.empty? ? 0 : Issue.where(column_id: done_col_ids).count
+    total = Issue.count
+    render json: {
+      issues_total: total,
+      open_issues: total - done_count,
+      done_issues: done_count,
+      teams_total: Team.count
+    }
+  end
 end

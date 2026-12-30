@@ -741,4 +741,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["database_connected"]).to be(true)
   end
+
+  it "supports endpoint bench, csv profiler, json diff tool, token policy gen, duration calc, version.json, and api summary" do
+    get web_endpoint_bench_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Subsystem Latency Benchmarker")
+
+    get web_csv_profiler_path(csv: "col1,col2\na,1\nb,2")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("CSV Column Profiler")
+
+    get web_json_diff_tool_path(left: '{"x":1}', right: '{"x":2}')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("JSON Object Diff Calculator")
+
+    get web_token_policy_gen_path(length: 16, mode: "hex")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Policy Token Generator")
+
+    get web_duration_calc_path(start_at: "2026-12-30T10:00:00Z", end_at: "2026-12-30T11:00:00Z")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("1.0 hrs")
+
+    get "/version.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["app"]).to eq("BugTrackr")
+
+    get "/api/v1/summary"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("issues_total")
+  end
 end

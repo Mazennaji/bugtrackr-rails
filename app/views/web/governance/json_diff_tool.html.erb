@@ -1,0 +1,54 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Object Diff Calculator</h2>
+    <% if @jdiff[:valid] %>
+      <span class="status-pill online"><%= @jdiff[:change_count] %> Changes</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_diff_tool_path %>" class="panel stack">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+      <label>Before JSON
+        <textarea name="left" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @jdiff_left %></textarea>
+      </label>
+      <label>After JSON
+        <textarea name="right" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @jdiff_right %></textarea>
+      </label>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Compute Diff</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @jdiff[:valid] %>
+      <table class="data-table" style="width:100%">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Status</th>
+            <th>Before</th>
+            <th>After</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @jdiff[:changes].each do |c| %>
+            <tr>
+              <td><code><%= c[:key] %></code></td>
+              <td><code><%= c[:status] %></code></td>
+              <td><code><%= c[:before].inspect %></code></td>
+              <td><code><%= c[:after].inspect %></code></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p style="color:#f87171"><%= @jdiff[:error] %></p>
+    <% end %>
+  </div>
+</section>

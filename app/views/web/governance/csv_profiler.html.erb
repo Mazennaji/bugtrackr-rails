@@ -1,0 +1,49 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>CSV Column Profiler</h2>
+    <% if @csv_prof[:valid] %>
+      <span class="status-pill online"><%= @csv_prof[:row_count] %> Rows</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_csv_profiler_path %>" class="panel stack">
+    <label>CSV Input
+      <textarea name="csv" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @csv_prof_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Profile Columns</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @csv_prof[:valid] %>
+      <table class="data-table" style="width:100%">
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Non-Empty</th>
+            <th>Unique</th>
+            <th>Sample</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @csv_prof[:profiles].each do |p| %>
+            <tr>
+              <td><code><%= p[:column] %></code></td>
+              <td><%= p[:non_empty] %></td>
+              <td><%= p[:unique_count] %></td>
+              <td><code><%= p[:sample] %></code></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p style="color:#f87171"><%= @csv_prof[:error] %></p>
+    <% end %>
+  </div>
+</section>

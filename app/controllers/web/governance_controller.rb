@@ -1632,4 +1632,32 @@ class Web::GovernanceController < Web::BaseController
   def sla_hours_tool
     @sla_est = BusinessHoursEstimator.new(sla_hours: params[:hours].presence || 16).call
   end
+
+  def endpoint_bench
+    @bench_out = LocalHealthBenchmarker.new.call
+  end
+
+  def csv_profiler
+    @csv_prof_in = params[:csv].presence || "priority,owner\nhigh,Ada\nhigh,Linus\nlow,"
+    @csv_prof = CsvColumnProfiler.new(csv_text: @csv_prof_in).call
+  end
+
+  def json_diff_tool
+    @jdiff_left = params[:left].presence || '{"status":"todo","priority":"medium"}'
+    @jdiff_right = params[:right].presence || '{"status":"done","priority":"high","owner":"Ada"}'
+    @jdiff = JsonDiffCalculator.new(left_json: @jdiff_left, right_json: @jdiff_right).call
+  end
+
+  def token_policy_gen
+    @ptok = PolicyTokenGenerator.new(
+      length: params[:length].presence || 24,
+      mode: params[:mode].presence || "alnum"
+    ).call
+  end
+
+  def duration_calc
+    @dur_start = params[:start_at].presence || 2.hours.ago.utc.iso8601
+    @dur_end = params[:end_at].presence || Time.current.utc.iso8601
+    @dur = DurationIntervalCalculator.new(start_at: @dur_start, end_at: @dur_end).call
+  end
 end
