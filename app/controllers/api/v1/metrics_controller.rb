@@ -128,4 +128,14 @@ class Api::V1::MetricsController < ApplicationController
       ]
     }
   end
+
+  def diagnostics
+    conn = ActiveRecord::Base.connection
+    render json: {
+      database_connected: conn.active?,
+      tables_count: conn.tables.size,
+      issues_count: Issue.count,
+      timestamp: Time.current.utc.iso8601
+    }
+  end
 end

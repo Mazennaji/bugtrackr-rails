@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database Foreign Key Map</h2>
+    <span class="status-pill online"><%= @fk_map[:total_foreign_keys] %> Constraints</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>From Table</th>
+          <th>Column</th>
+          <th>References Table</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @fk_map[:foreign_keys].each do |fk| %>
+          <tr>
+            <td><code><%= fk[:from_table] %></code></td>
+            <td><code><%= fk[:column] %></code></td>
+            <td><code><%= fk[:to_table] %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

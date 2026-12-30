@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Schema Type Inferrer</h2>
+    <% if @schema_out[:valid] %>
+      <span class="status-pill online"><%= @schema_out[:property_count] %> Properties</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_schema_infer_path %>" class="panel stack">
+    <label>Sample JSON Object
+      <textarea name="raw_json" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @schema_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Infer Schema</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @schema_out[:valid] %>
+      <pre style="white-space:pre-wrap;margin:0"><%= @schema_out[:schema] %></pre>
+    <% else %>
+      <p style="color:#f87171"><%= @schema_out[:error] %></p>
+    <% end %>
+  </div>
+</section>
