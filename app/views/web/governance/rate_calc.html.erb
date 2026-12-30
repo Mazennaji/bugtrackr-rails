@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Rate Limit &amp; Quota Estimator</h2>
+    <span class="status-pill online"><%= @rate[:requests_per_second] %> req/s</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_rate_calc_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Requests
+      <input type="number" name="requests" value="<%= @rate[:requests] %>" min="1" style="width:110px" />
+    </label>
+    <label style="margin:0">Window (sec)
+      <input type="number" name="window" value="<%= @rate[:window_seconds] %>" min="1" style="width:110px" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Calculate</button>
+  </form>
+
+  <div class="panel stack">
+    <p><strong>Requests / Second:</strong> <code><%= @rate[:requests_per_second] %></code></p>
+    <p><strong>Requests / Minute:</strong> <code><%= @rate[:requests_per_minute] %></code></p>
+    <p><strong>24h Capacity:</strong> <code><%= @rate[:daily_capacity] %></code> requests</p>
+  </div>
+</section>

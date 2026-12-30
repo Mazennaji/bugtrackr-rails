@@ -1472,4 +1472,30 @@ class Web::GovernanceController < Web::BaseController
   def schema_ddl
     @ddl_out = SchemaDdlExporter.new.call
   end
+
+  def rate_calc
+    @rate = RateLimitCalculator.new(
+      requests: params[:requests].presence || 120,
+      window_seconds: params[:window].presence || 60
+    ).call
+  end
+
+  def migrations_view
+    @migrations = MigrationHistoryInspector.new.call
+  end
+
+  def json_flatten
+    @flat_input = params[:raw_json].presence || '{"issue":{"id":1,"priority":"high"},"tags":["api","v1"]}'
+    @flat = JsonKeyFlattener.new(raw_json: @flat_input).call
+  end
+
+  def key_fingerprint
+    @fp_input = params[:material].presence || "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBugTrackr"
+    @fp = KeyFingerprintFormatter.new(material: @fp_input).call
+  end
+
+  def xml_validator
+    @xml_input = params[:xml].presence || "<bugtrackr><issue id=\"1\" priority=\"high\"/></bugtrackr>"
+    @xml_out = XmlPayloadValidator.new(xml_text: @xml_input).call
+  end
 end

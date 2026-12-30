@@ -1,0 +1,20 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database Migration History</h2>
+    <span class="status-pill online"><%= @migrations[:total_count] %> Applied</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <p><strong>Latest Version:</strong> <code><%= @migrations[:latest_version] %></code></p>
+    <ul style="margin:0;padding-left:1.2rem">
+      <% @migrations[:recent_versions].each do |ver| %>
+        <li><code><%= ver %></code></li>
+      <% end %>
+    </ul>
+  </div>
+</section>

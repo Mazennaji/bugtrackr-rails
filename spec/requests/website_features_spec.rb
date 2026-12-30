@@ -561,4 +561,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["status"]).to eq("up")
   end
+
+  it "supports rate calc, migrations view, json flatten, key fingerprint, xml validator, healthz, and api limits" do
+    get web_rate_calc_path(requests: 300, window: 60)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("5.0 req/s")
+
+    get web_migrations_view_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database Migration History")
+
+    get web_json_flatten_path(raw_json: '{"a":{"b":2}}')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("a.b")
+
+    get web_key_fingerprint_path(material: "secret-key")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("SHA256:")
+
+    get web_xml_validator_path(xml: "<ok/>")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Valid XML")
+
+    get "/healthz"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["ok"]).to be(true)
+
+    get "/api/v1/limits"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["api_version"]).to eq("v1")
+  end
 end

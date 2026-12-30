@@ -1,0 +1,43 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Key Flattener</h2>
+    <span class="status-pill <%= @flat[:valid] ? 'online' : 'offline' %>"><%= @flat[:valid] ? "#{@flat[:key_count]} Paths" : "Invalid JSON" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_flatten_path %>" class="panel stack">
+    <label>Nested JSON Input
+      <textarea name="raw_json" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @flat_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Flatten Paths</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @flat[:valid] %>
+      <table class="data-table" style="width:100%">
+        <thead>
+          <tr>
+            <th>Path</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @flat[:entries].each do |k, v| %>
+            <tr>
+              <td><code><%= k %></code></td>
+              <td><code><%= v.inspect %></code></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p style="color:#f87171"><%= @flat[:error] %></p>
+    <% end %>
+  </div>
+</section>
