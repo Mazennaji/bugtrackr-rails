@@ -119,4 +119,8 @@ class Web::HomeController < Web::BaseController
   def status_txt
     render plain: "OK #{Time.current.utc.iso8601}\n", content_type: "text/plain; charset=utf-8"
   end
+
+  def ping_txt
+    render plain: "pong\n", content_type: "text/plain; charset=utf-8"
+  end
 end

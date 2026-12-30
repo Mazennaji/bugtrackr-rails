@@ -109,4 +109,23 @@ class Api::V1::MetricsController < ApplicationController
       user_agent: request.user_agent
     }
   end
+
+  def endpoints
+    render json: {
+      endpoints: %w[
+        /api/v1/health
+        /api/v1/ping
+        /api/v1/ready
+        /api/v1/version
+        /api/v1/uptime
+        /api/v1/limits
+        /api/v1/counts
+        /api/v1/stats
+        /api/v1/schema
+        /api/v1/metrics
+        /api/v1/metrics.prom
+        /api/v1/openapi.json
+      ]
+    }
+  end
 end

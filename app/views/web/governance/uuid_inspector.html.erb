@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>UUID Version &amp; Variant Inspector</h2>
+    <span class="status-pill <%= @uuid_out[:valid] ? 'online' : 'offline' %>"><%= @uuid_out[:valid] ? @uuid_out[:version] : "Invalid UUID" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_uuid_inspector_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="uuid" value="<%= @uuid_in %>" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Inspect UUID</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @uuid_out[:valid] %>
+      <p><strong>Canonical:</strong> <code><%= @uuid_out[:canonical] %></code></p>
+      <p><strong>Version:</strong> <code><%= @uuid_out[:version] %></code> · <strong>Variant:</strong> <code><%= @uuid_out[:variant] %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @uuid_out[:error] %></p>
+    <% end %>
+  </div>
+</section>
