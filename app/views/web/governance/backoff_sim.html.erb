@@ -1,0 +1,45 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Webhook Retry Backoff Simulator</h2>
+    <span class="status-pill online"><%= @backoff[:attempts] %> Attempts · <%= @backoff[:total_seconds] %>s Total</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_backoff_sim_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Base (s)
+      <input type="number" name="base" value="<%= @backoff[:base_seconds] %>" min="1" style="width:90px" />
+    </label>
+    <label style="margin:0">Attempts
+      <input type="number" name="attempts" value="<%= @backoff[:attempts] %>" min="1" max="12" style="width:90px" />
+    </label>
+    <label style="margin:0">Cap (s)
+      <input type="number" name="max" value="<%= @backoff[:max_seconds] %>" min="1" style="width:100px" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Simulate</button>
+  </form>
+
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Attempt</th>
+          <th>Delay (s)</th>
+          <th>Cumulative Elapsed (s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @backoff[:schedule].each do |row| %>
+          <tr>
+            <td>#<%= row[:attempt] %></td>
+            <td><code><%= row[:delay_seconds] %>s</code></td>
+            <td><code><%= row[:cumulative_seconds] %>s</code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

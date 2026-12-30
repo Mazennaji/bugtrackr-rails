@@ -132,4 +132,8 @@ class Web::HomeController < Web::BaseController
   def version_json
     render json: { app: "BugTrackr", api: "v1", status: "operational" }
   end
+
+  def info_json
+    render json: { name: "BugTrackr", docs: "/docs", status: "/status", openapi: "/api/v1/openapi.json" }
+  end
 end

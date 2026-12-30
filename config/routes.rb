@@ -22,6 +22,7 @@ Rails.application.routes.draw do
     get "ping.txt", to: "home#ping_txt"
     get "time.json", to: "home#server_time"
     get "version.json", to: "home#version_json"
+    get "info.json", to: "home#info_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -479,6 +480,11 @@ Rails.application.routes.draw do
     get "json_diff_tool", to: "governance#json_diff_tool", as: :json_diff_tool
     get "token_policy_gen", to: "governance#token_policy_gen", as: :token_policy_gen
     get "duration_calc", to: "governance#duration_calc", as: :duration_calc
+    get "backoff_sim", to: "governance#backoff_sim", as: :backoff_sim
+    get "table_snapshot", to: "governance#table_snapshot", as: :table_snapshot
+    get "json_pluck", to: "governance#json_pluck", as: :json_pluck
+    get "data_uri_tool", to: "governance#data_uri_tool", as: :data_uri_tool
+    get "sql_in_tool", to: "governance#sql_in_tool", as: :sql_in_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -564,6 +570,7 @@ Rails.application.routes.draw do
       get "endpoints", to: "metrics#endpoints"
       get "diagnostics", to: "metrics#diagnostics"
       get "summary", to: "metrics#summary"
+      get "priorities", to: "metrics#priorities"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

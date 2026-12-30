@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Array Field Plucker</h2>
+    <% if @pluck[:valid] %>
+      <span class="status-pill online"><%= @pluck[:count] %> Values</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_pluck_path %>" class="panel stack">
+    <label>Key to Pluck
+      <input type="text" name="key" value="<%= @pluck_key %>" style="font-family:monospace" />
+    </label>
+    <label>JSON Array Input
+      <textarea name="raw_json" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @pluck_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Pluck Key</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @pluck[:valid] %>
+      <pre style="white-space:pre-wrap;margin:0"><%= @pluck[:json] %></pre>
+    <% else %>
+      <p style="color:#f87171"><%= @pluck[:error] %></p>
+    <% end %>
+  </div>
+</section>
