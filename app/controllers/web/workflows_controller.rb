@@ -524,7 +524,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "CSV to JSON Converter", desc: "Convert CSV tables with headers into formatted JSON arrays", path: web_csv_json_tool_path },
       { group: "Exports, Files & Config", title: "Text & Payload Diff Checker", desc: "Compare two text blocks line-by-line for added or removed lines", path: web_diff_tool_path },
       { group: "Exports, Files & Config", title: "MIME Type & Extension Lookup", desc: "Search standard file extensions and MIME content types", path: web_mime_lookup_path },
-      { group: "Exports, Files & Config", title: "Slug & Branch Name Generator", desc: "Convert issue titles into URL slugs, branch names, and case variants", path: web_slug_tool_path }
+      { group: "Exports, Files & Config", title: "Slug & Branch Name Generator", desc: "Convert issue titles into URL slugs, branch names, and case variants", path: web_slug_tool_path },
+      { group: "Diagnostics & Runtime", title: "SQL EXPLAIN Plan Inspector", desc: "Inspect PostgreSQL query execution plans for preset workspace queries", path: web_query_explain_path },
+      { group: "Exports, Files & Config", title: "Markdown to HTML Previewer", desc: "Render Markdown snippets into sanitized HTML preview and source", path: web_markdown_preview_path },
+      { group: "Exports, Files & Config", title: "YAML to JSON Converter", desc: "Parse YAML configuration into formatted JSON output", path: web_yaml_json_tool_path },
+      { group: "Security & Audit", title: "Email Address Linter", desc: "Validate email syntax, normalize casing, and detect disposable domains", path: web_email_lint_path },
+      { group: "Diagnostics & Runtime", title: "SemVer Bump Calculator", desc: "Compute next patch, minor, major versions, and git release tags", path: web_semver_tool_path }
     ]
 
     filtered = if @query.present?

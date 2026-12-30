@@ -93,4 +93,8 @@ class Web::HomeController < Web::BaseController
     db_ok = ActiveRecord::Base.connection.active?
     render json: { status: (db_ok ? "ok" : "degraded"), database: db_ok, timestamp: Time.current.iso8601 }
   end
+
+  def change_password_redirect
+    redirect_to web_forgot_password_path, allow_other_host: false
+  end
 end

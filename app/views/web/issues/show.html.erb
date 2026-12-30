@@ -328,6 +328,9 @@
         <label>PR Title
           <input type="text" value="<%= @issue.priority.in?(%w[high critical]) ? 'fix' : 'feat' %>(#<%= @issue.id %>): <%= @issue.title %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Git Checkout &amp; Push
+          <input type="text" value="git checkout -b <%= @git_helper[:branch] %> &amp;&amp; git push -u origin <%= @git_helper[:branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

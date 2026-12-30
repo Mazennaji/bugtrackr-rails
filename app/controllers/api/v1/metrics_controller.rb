@@ -60,4 +60,13 @@ class Api::V1::MetricsController < ApplicationController
     db_ok = ActiveRecord::Base.connection.active?
     render json: { ready: db_ok, timestamp: Time.current.iso8601 }, status: (db_ok ? :ok : :service_unavailable)
   end
+
+  def stats
+    render json: {
+      issues_by_priority: Issue.unscoped.group(:priority).count,
+      comments_total: Comment.count,
+      subtasks_total: Subtask.count,
+      timestamp: Time.current.iso8601
+    }
+  end
 end

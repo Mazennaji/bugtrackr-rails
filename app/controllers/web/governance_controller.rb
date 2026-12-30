@@ -1425,4 +1425,28 @@ class Web::GovernanceController < Web::BaseController
     @slug_input = params[:text].presence || "Fix OAuth Token Refresh"
     @slug_out = SlugGeneratorTool.new(text: @slug_input).call
   end
+
+  def query_explain
+    @explain = QueryExplainInspector.new(preset: params[:preset]).call
+  end
+
+  def markdown_preview
+    @md_input = params[:md].presence || "# Release Notes\n- Fixed **auth** token `refresh`"
+    @md_result = MarkdownPreviewRenderer.new(markdown: @md_input).call
+  end
+
+  def yaml_json_tool
+    @yaml_input = params[:yaml].presence || "app: BugTrackr\nversion: 1\nfeatures:\n  - kanban\n  - api"
+    @yaml_result = YamlJsonConverter.new(yaml_text: @yaml_input).call
+  end
+
+  def email_lint
+    @email_input = params[:email].presence || "engineer@bugtrackr.local"
+    @email_result = EmailAddressLinter.new(email: @email_input).call
+  end
+
+  def semver_tool
+    @semver_input = params[:version].presence || "1.4.2"
+    @semver = SemverCalculatorTool.new(version: @semver_input).call
+  end
 end
