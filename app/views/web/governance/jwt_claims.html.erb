@@ -1,0 +1,22 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JWT Claims &amp; Expiry Simulator</h2>
+    <span class="status-pill online"><%= @claims[:ttl_minutes] %>m TTL</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_jwt_claims_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="sub" value="<%= @claims[:sub] %>" placeholder="Subject (e.g. user:1)" style="flex:1" />
+    <input type="number" name="ttl" value="<%= @claims[:ttl_minutes] %>" min="1" max="43200" style="width:110px" />
+    <button type="submit" class="btn btn-primary btn-sm">Simulate Claims</button>
+  </form>
+
+  <div class="panel stack">
+    <p><strong>Expires (ISO-8601):</strong> <code><%= @claims[:expires_iso] %></code></p>
+    <pre style="white-space:pre-wrap;margin:0"><%= JSON.pretty_generate(@claims) %></pre>
+  </div>
+</section>

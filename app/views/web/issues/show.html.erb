@@ -337,6 +337,9 @@
         <label>cURL DELETE Snippet
           <input type="text" value="curl -X DELETE <%= request.base_url %>/api/v1/teams/<%= current_team&.id %>/projects/<%= current_project.id %>/issues/<%= @issue.id %> -H 'Authorization: Bearer <TOKEN>'" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Webhook Sample JSON
+          <input type="text" value="<%= { event: 'issue.updated', issue_id: @issue.id, priority: @issue.priority, column: @issue.column&.name }.to_json %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

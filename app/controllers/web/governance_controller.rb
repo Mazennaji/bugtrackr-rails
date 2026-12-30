@@ -1498,4 +1498,31 @@ class Web::GovernanceController < Web::BaseController
     @xml_input = params[:xml].presence || "<bugtrackr><issue id=\"1\" priority=\"high\"/></bugtrackr>"
     @xml_out = XmlPayloadValidator.new(xml_text: @xml_input).call
   end
+
+  def basic_auth_tool
+    @auth_user = params[:username].presence || "api_client"
+    @auth_pass = params[:password].presence || "demo_token"
+    @basic_auth = BasicAuthHeaderBuilder.new(username: @auth_user, password: @auth_pass).call
+  end
+
+  def pool_inspector
+    @pool = DbPoolInspector.new.call
+  end
+
+  def md_table_tool
+    @md_csv = params[:csv].presence || "Endpoint,Method,Auth\n/api/v1/issues,GET,JWT\n/api/v1/health,GET,Public"
+    @md_table = MarkdownTableBuilder.new(csv_text: @md_csv).call
+  end
+
+  def color_converter
+    @hex_in = params[:hex].presence || "#ef4444"
+    @color = ColorFormatConverter.new(hex: @hex_in).call
+  end
+
+  def jwt_claims
+    @claims = JwtClaimsInspector.new(
+      subject: params[:sub],
+      ttl_minutes: params[:ttl].presence || 60
+    ).call
+  end
 end

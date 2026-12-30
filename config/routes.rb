@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     get ".well-known/change-password", to: "home#change_password_redirect"
     get "ads.txt", to: "home#ads_txt"
     get "healthz", to: "home#healthz"
+    get "livez", to: "home#livez"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -443,6 +444,11 @@ Rails.application.routes.draw do
     get "json_flatten", to: "governance#json_flatten", as: :json_flatten
     get "key_fingerprint", to: "governance#key_fingerprint", as: :key_fingerprint
     get "xml_validator", to: "governance#xml_validator", as: :xml_validator
+    get "basic_auth_tool", to: "governance#basic_auth_tool", as: :basic_auth_tool
+    get "pool_inspector", to: "governance#pool_inspector", as: :pool_inspector
+    get "md_table_tool", to: "governance#md_table_tool", as: :md_table_tool
+    get "color_converter", to: "governance#color_converter", as: :color_converter
+    get "jwt_claims", to: "governance#jwt_claims", as: :jwt_claims
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -522,6 +528,7 @@ Rails.application.routes.draw do
       get "stats", to: "metrics#stats"
       get "uptime", to: "metrics#uptime"
       get "limits", to: "metrics#limits"
+      get "schema", to: "metrics#schema_summary"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

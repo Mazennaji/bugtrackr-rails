@@ -1,0 +1,18 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database Connection Pool Inspector</h2>
+    <span class="status-pill online"><%= @pool[:busy] %> / <%= @pool[:size] %> Busy</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_pool_inspector_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Refresh</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <p><strong>Adapter:</strong> <code><%= @pool[:adapter] %></code></p>
+    <p><strong>Pool Size:</strong> <code><%= @pool[:size] %></code> · <strong>Active Connections:</strong> <code><%= @pool[:connections] %></code></p>
+    <p><strong>Busy:</strong> <code><%= @pool[:busy] %></code> · <strong>Idle:</strong> <code><%= @pool[:idle] %></code> · <strong>Dead:</strong> <code><%= @pool[:dead] %></code> · <strong>Waiting:</strong> <code><%= @pool[:waiting] %></code></p>
+  </div>
+</section>

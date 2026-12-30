@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Hex / RGB / HSL Color Converter</h2>
+    <% if @color[:valid] %>
+      <span class="status-pill online"><%= @color[:hex] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_color_converter_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="hex" value="<%= @hex_in %>" placeholder="#ef4444" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Convert</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @color[:valid] %>
+      <div style="height:36px;border-radius:8px;background:<%= @color[:hex] %>"></div>
+      <p><strong>HEX:</strong> <code><%= @color[:hex] %></code></p>
+      <p><strong>RGB:</strong> <code><%= @color[:rgb] %></code></p>
+      <p><strong>HSL:</strong> <code><%= @color[:hsl] %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @color[:error] %></p>
+    <% end %>
+  </div>
+</section>

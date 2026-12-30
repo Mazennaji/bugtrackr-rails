@@ -364,6 +364,11 @@
 <li><a href="<%= web_json_flatten_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_flatten' %>">JSON Flatten</a></li>
 <li><a href="<%= web_key_fingerprint_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'key_fingerprint' %>">Key Print</a></li>
 <li><a href="<%= web_xml_validator_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'xml_validator' %>">XML Check</a></li>
+<li><a href="<%= web_basic_auth_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'basic_auth_tool' %>">Basic Auth</a></li>
+<li><a href="<%= web_pool_inspector_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'pool_inspector' %>">DB Pool</a></li>
+<li><a href="<%= web_md_table_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'md_table_tool' %>">MD Table</a></li>
+<li><a href="<%= web_color_converter_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'color_converter' %>">Color Calc</a></li>
+<li><a href="<%= web_jwt_claims_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'jwt_claims' %>">JWT Claims</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

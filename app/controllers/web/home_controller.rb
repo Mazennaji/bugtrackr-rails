@@ -105,4 +105,8 @@ class Web::HomeController < Web::BaseController
   def healthz
     render json: { ok: true }, status: :ok
   end
+
+  def livez
+    render json: { live: true, timestamp: Time.current.iso8601 }, status: :ok
+  end
 end
