@@ -1,0 +1,48 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Array Group-By Counter</h2>
+    <% if @jgroup[:valid] %>
+      <span class="status-pill online"><%= @jgroup[:counts].size %> Groups</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_groupby_path %>" class="panel stack">
+    <label>Group Key
+      <input type="text" name="key" value="<%= @jgroup_key %>" style="font-family:monospace" />
+    </label>
+    <label>JSON Array
+      <textarea name="raw_json" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @jgroup_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Group &amp; Count</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @jgroup[:valid] %>
+      <table class="data-table" style="width:100%">
+        <thead>
+          <tr>
+            <th><%= @jgroup[:key] %></th>
+            <th>Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @jgroup[:counts].each do |val, cnt| %>
+            <tr>
+              <td><code><%= val %></code></td>
+              <td><strong><%= cnt %></strong></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p style="color:#f87171"><%= @jgroup[:error] %></p>
+    <% end %>
+  </div>
+</section>

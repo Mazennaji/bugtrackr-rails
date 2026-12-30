@@ -831,4 +831,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("activities_total")
   end
+
+  it "supports link header tool, type dist, json groupby, slug batch tool, color shades, ok.txt, and api storage stats" do
+    get web_link_header_tool_path(base_url: "https://api.example.com/items", page: 2, total: 4)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Pagination Link Header Builder")
+
+    get web_type_dist_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Column Type Distribution")
+
+    get web_json_groupby_path(raw_json: '[{"s":"ok"}]', key: "s")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("JSON Array Group-By Counter")
+
+    get web_slug_batch_tool_path(lines: "One\nOne")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("one-2")
+
+    get web_color_shades_path(hex: "#ef4444")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Color Shade &amp; Tint Generator")
+
+    get "/ok.txt"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to eq("ok\n")
+
+    get "/api/v1/storage_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("blobs_count")
+  end
 end

@@ -168,4 +168,12 @@ class Api::V1::MetricsController < ApplicationController
       webhooks_total: Webhook.count
     }
   end
+
+  def storage_stats
+    render json: {
+      blobs_count: ActiveStorage::Blob.count,
+      attachments_count: ActiveStorage::Attachment.count,
+      total_bytes: ActiveStorage::Blob.sum(:byte_size)
+    }
+  end
 end

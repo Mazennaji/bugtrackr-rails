@@ -1,0 +1,24 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Pagination Link Header Builder</h2>
+    <span class="status-pill online">Page <%= @link_hdr[:page] %> / <%= @link_hdr[:total_pages] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_link_header_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="base_url" value="<%= @link_base %>" style="flex:1;font-family:monospace" />
+    <label style="margin:0">Page <input type="number" name="page" value="<%= @link_hdr[:page] %>" min="1" style="width:75px" /></label>
+    <label style="margin:0">Total <input type="number" name="total" value="<%= @link_hdr[:total_pages] %>" min="1" style="width:75px" /></label>
+    <button type="submit" class="btn btn-primary btn-sm">Build</button>
+  </form>
+
+  <div class="panel stack">
+    <label>RFC 8288 Link Header
+      <input type="text" value="<%= @link_hdr[:header] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

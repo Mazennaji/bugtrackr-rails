@@ -140,4 +140,8 @@ class Web::HomeController < Web::BaseController
   def heartbeat_json
     render json: { alive: true, utc: Time.current.utc.iso8601 }
   end
+
+  def ok_txt
+    render plain: "ok\n", content_type: "text/plain; charset=utf-8"
+  end
 end
