@@ -539,7 +539,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "Database Migration History", desc: "Inspect applied schema migration versions and total count", path: web_migrations_view_path },
       { group: "Exports, Files & Config", title: "JSON Key Flattener", desc: "Flatten nested JSON objects into dot-notation paths for debugging", path: web_json_flatten_path },
       { group: "Security & Audit", title: "Key Fingerprint Formatter", desc: "Compute SHA-256 and MD5 colon fingerprints for keys or secrets", path: web_key_fingerprint_path },
-      { group: "Exports, Files & Config", title: "XML Payload Validator", desc: "Check XML well-formedness, root element name, and element count", path: web_xml_validator_path }
+      { group: "Exports, Files & Config", title: "XML Payload Validator", desc: "Check XML well-formedness, root element name, and element count", path: web_xml_validator_path },
+      { group: "Security & Audit", title: "Basic Auth Header Builder", desc: "Encode username/password credentials into Authorization Basic headers", path: web_basic_auth_tool_path },
+      { group: "Diagnostics & Runtime", title: "DB Connection Pool Inspector", desc: "Inspect live database pool size, busy, idle, and waiting connections", path: web_pool_inspector_path },
+      { group: "Exports, Files & Config", title: "Markdown Table Generator", desc: "Convert comma-separated rows into aligned Markdown tables", path: web_md_table_tool_path },
+      { group: "Exports, Files & Config", title: "Hex / RGB / HSL Converter", desc: "Convert hex color codes to CSS RGB and HSL with a live swatch", path: web_color_converter_path },
+      { group: "Security & Audit", title: "JWT Claims & Expiry Simulator", desc: "Simulate iat, nbf, and exp Unix claims for any JWT TTL window", path: web_jwt_claims_path }
     ]
 
     filtered = if @query.present?

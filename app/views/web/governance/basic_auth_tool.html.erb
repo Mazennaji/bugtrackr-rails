@@ -1,0 +1,22 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>HTTP Basic Auth Header Generator</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_basic_auth_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="username" value="<%= @auth_user %>" placeholder="Username" style="flex:1" />
+    <input type="text" name="password" value="<%= @auth_pass %>" placeholder="Password / Token" style="flex:1" />
+    <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+  </form>
+
+  <div class="panel stack">
+    <label>Authorization Header
+      <input type="text" value="<%= @basic_auth[:header] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

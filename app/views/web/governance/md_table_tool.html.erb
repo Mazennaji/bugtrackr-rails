@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Markdown Table Generator</h2>
+    <% if @md_table[:valid] %>
+      <span class="status-pill online"><%= @md_table[:row_count] %> Data Rows</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_md_table_tool_path %>" class="panel stack">
+    <label>Comma-Separated Rows
+      <textarea name="csv" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @md_csv %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Build Table</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @md_table[:valid] %>
+      <pre style="white-space:pre-wrap;margin:0"><%= @md_table[:markdown] %></pre>
+    <% else %>
+      <p style="color:#f87171"><%= @md_table[:error] %></p>
+    <% end %>
+  </div>
+</section>

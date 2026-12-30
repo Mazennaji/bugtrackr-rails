@@ -591,4 +591,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["api_version"]).to eq("v1")
   end
+
+  it "supports basic auth tool, pool inspector, md table tool, color converter, jwt claims, livez, and api schema" do
+    get web_basic_auth_tool_path(username: "u", password: "p")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Authorization: Basic ")
+
+    get web_pool_inspector_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database Connection Pool Inspector")
+
+    get web_md_table_tool_path(csv: "A,B\n1,2")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("| A | B |")
+
+    get web_color_converter_path(hex: "#ef4444")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("rgb(239, 68, 68)")
+
+    get web_jwt_claims_path(sub: "user:5", ttl: 15)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("user:5")
+
+    get "/livez"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["live"]).to be(true)
+
+    get "/api/v1/schema"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["tables"]).to include("issues")
+  end
 end

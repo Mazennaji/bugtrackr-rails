@@ -81,4 +81,12 @@ class Api::V1::MetricsController < ApplicationController
       api_version: "v1"
     }
   end
+
+  def schema_summary
+    tables = ActiveRecord::Base.connection.tables.sort
+    render json: {
+      tables_count: tables.size,
+      tables: tables
+    }
+  end
 end
