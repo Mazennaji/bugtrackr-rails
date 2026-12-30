@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>ISO Week &amp; Quarter Calculator</h2>
+    <% if @cal[:valid] %>
+      <span class="status-pill online"><%= @cal[:quarter] %> · W<%= @cal[:iso_week] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_calendar_calc_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="date" value="<%= @cal_in %>" placeholder="YYYY-MM-DD" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Calculate</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @cal[:valid] %>
+      <p><strong>Date:</strong> <code><%= @cal[:date] %></code> · <strong>Quarter:</strong> <code><%= @cal[:quarter] %></code></p>
+      <p><strong>ISO Week:</strong> <code><%= @cal[:iso_week] %></code> · <strong>Day of Year:</strong> <code><%= @cal[:day_of_year] %></code> · <strong>Leap Year:</strong> <%= @cal[:leap_year] ? "Yes" : "No" %></p>
+    <% else %>
+      <p style="color:#f87171"><%= @cal[:error] %></p>
+    <% end %>
+  </div>
+</section>

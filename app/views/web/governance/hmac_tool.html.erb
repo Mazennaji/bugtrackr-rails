@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>HMAC Multi-Algorithm Signer</h2>
+    <span class="status-pill online"><%= @hmac[:bytes] %> bytes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_hmac_tool_path %>" class="panel stack">
+    <label>Secret Key
+      <input type="text" name="secret" value="<%= @hmac_secret %>" style="font-family:monospace" />
+    </label>
+    <label>Message Payload
+      <textarea name="message" rows="3" style="font-family:monospace;font-size:0.82rem"><%= @hmac_msg %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Sign Message</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>HMAC-SHA256
+      <input type="text" value="<%= @hmac[:sha256] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>HMAC-SHA384
+      <input type="text" value="<%= @hmac[:sha384] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>HMAC-SHA512
+      <input type="text" value="<%= @hmac[:sha512] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

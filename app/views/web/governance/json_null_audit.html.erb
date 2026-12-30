@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Null &amp; Empty Auditor</h2>
+    <% if @null_audit[:valid] %>
+      <span class="status-pill online"><%= @null_audit[:null_count] %> Nulls</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_null_audit_path %>" class="panel stack">
+    <label>JSON Input
+      <textarea name="raw_json" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @null_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Audit JSON</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <% if @null_audit[:valid] %>
+      <p><strong>Total Leaf Values:</strong> <%= @null_audit[:total_values] %></p>
+      <p><strong>Null Values:</strong> <code><%= @null_audit[:null_count] %></code></p>
+      <p><strong>Empty Strings:</strong> <code><%= @null_audit[:empty_string_count] %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @null_audit[:error] %></p>
+    <% end %>
+  </div>
+</section>

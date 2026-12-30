@@ -1689,4 +1689,28 @@ class Web::GovernanceController < Web::BaseController
     @sql_quote = params[:quote] == "1"
     @sql_in = SqlInListFormatter.new(raw_items: @sql_items, quote_strings: @sql_quote).call
   end
+
+  def hmac_tool
+    @hmac_secret = params[:secret].presence || "demo_secret"
+    @hmac_msg = params[:message].presence || "issue.updated:1"
+    @hmac = HmacMultiSigner.new(secret: @hmac_secret, message: @hmac_msg).call
+  end
+
+  def pk_inspector
+    @pk = PrimaryKeyInspector.new.call
+  end
+
+  def json_null_audit
+    @null_in = params[:raw_json].presence || '{"id":1,"assignee":null,"notes":""}'
+    @null_audit = JsonNullAuditor.new(raw_json: @null_in).call
+  end
+
+  def regex_escape
+    @re_out = RegexEscapeTool.new(input: params[:input].presence || "v1.2+hotfix?").call
+  end
+
+  def calendar_calc
+    @cal_in = params[:date].presence || Date.current.iso8601
+    @cal = CalendarQuarterCalculator.new(date_str: @cal_in).call
+  end
 end

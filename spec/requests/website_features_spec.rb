@@ -801,4 +801,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("critical")
   end
+
+  it "supports hmac tool, pk inspector, json null audit, regex escape, calendar calc, heartbeat.json, and api activity stats" do
+    get web_hmac_tool_path(secret: "k", message: "m")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("HMAC Multi-Algorithm Signer")
+
+    get web_pk_inspector_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Primary Key Inspector")
+
+    get web_json_null_audit_path(raw_json: '{"a":null}')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("1 Nulls")
+
+    get web_regex_escape_path(input: "a.b")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('a\.b')
+
+    get web_calendar_calc_path(date: "2026-12-30")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Q4")
+
+    get "/heartbeat.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["alive"]).to be(true)
+
+    get "/api/v1/activity_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("activities_total")
+  end
 end

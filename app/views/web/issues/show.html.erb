@@ -358,6 +358,9 @@
         <label>Git Cleanup Command
           <input type="text" value="git branch -d <%= @git_helper[:branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Git Force-Lease Push
+          <input type="text" value="git push --force-with-lease origin <%= @git_helper[:branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

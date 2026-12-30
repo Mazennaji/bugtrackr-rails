@@ -136,4 +136,8 @@ class Web::HomeController < Web::BaseController
   def info_json
     render json: { name: "BugTrackr", docs: "/docs", status: "/status", openapi: "/api/v1/openapi.json" }
   end
+
+  def heartbeat_json
+    render json: { alive: true, utc: Time.current.utc.iso8601 }
+  end
 end
