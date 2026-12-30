@@ -549,7 +549,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Security & Audit", title: "Environment Secret Redactor", desc: "Mask sensitive keys and secrets in .env blocks before sharing", path: web_env_redactor_path },
       { group: "Exports, Files & Config", title: "JSON Array Deduplicator", desc: "Remove duplicate items from JSON arrays and count removals", path: web_json_dedupe_path },
       { group: "Diagnostics & Runtime", title: "IPv4 / IPv6 Address Classifier", desc: "Classify IP address family, private/loopback status, and integer value", path: web_ip_classifier_path },
-      { group: "Diagnostics & Runtime", title: "Log Severity Analyzer", desc: "Count ERROR, WARN, INFO, and DEBUG lines in pasted log snippets", path: web_log_analyzer_path }
+      { group: "Diagnostics & Runtime", title: "Log Severity Analyzer", desc: "Count ERROR, WARN, INFO, and DEBUG lines in pasted log snippets", path: web_log_analyzer_path },
+      { group: "Exports, Files & Config", title: "HTTP cURL Command Builder", desc: "Build ready-to-run cURL commands with method, Bearer token, and body", path: web_curl_builder_path },
+      { group: "Diagnostics & Runtime", title: "Table Column & Default Inspector", desc: "Inspect SQL column types, nullability, and default values per table", path: web_column_defaults_path },
+      { group: "Exports, Files & Config", title: "JSON Key Sorter & Canonicalizer", desc: "Sort JSON keys alphabetically for deterministic diffs and hashing", path: web_json_canonical_path },
+      { group: "Exports, Files & Config", title: "Text Metrics & Reading Time", desc: "Count characters, words, lines, and reading time for specs", path: web_text_metrics_path },
+      { group: "Security & Audit", title: "Connection String (DSN) Parser", desc: "Parse database/service DSN URLs while automatically masking passwords", path: web_dsn_parser_path }
     ]
 
     filtered = if @query.present?

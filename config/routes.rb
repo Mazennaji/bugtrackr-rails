@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     get "healthz", to: "home#healthz"
     get "livez", to: "home#livez"
     get "readyz", to: "home#readyz"
+    get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -455,6 +456,11 @@ Rails.application.routes.draw do
     get "json_dedupe", to: "governance#json_dedupe", as: :json_dedupe
     get "ip_classifier", to: "governance#ip_classifier", as: :ip_classifier
     get "log_analyzer", to: "governance#log_analyzer", as: :log_analyzer
+    get "curl_builder", to: "governance#curl_builder", as: :curl_builder
+    get "column_defaults", to: "governance#column_defaults", as: :column_defaults
+    get "json_canonical", to: "governance#json_canonical", as: :json_canonical
+    get "text_metrics", to: "governance#text_metrics", as: :text_metrics
+    get "dsn_parser", to: "governance#dsn_parser", as: :dsn_parser
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -536,6 +542,7 @@ Rails.application.routes.draw do
       get "limits", to: "metrics#limits"
       get "schema", to: "metrics#schema_summary"
       get "counts", to: "metrics#counts"
+      get "echo_headers", to: "metrics#echo_headers"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

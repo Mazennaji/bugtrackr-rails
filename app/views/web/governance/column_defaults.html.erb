@@ -1,0 +1,43 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Table Column &amp; Default Inspector</h2>
+    <span class="status-pill online"><%= @col_info[:table] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_column_defaults_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <select name="table" style="flex:1">
+      <% @col_info[:tables].each do |t| %>
+        <option value="<%= t %>" <%= "selected" if t == @col_info[:table] %>><%= t %></option>
+      <% end %>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Inspect Table</button>
+  </form>
+
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>SQL Type</th>
+          <th>Nullable</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @col_info[:columns].each do |c| %>
+          <tr>
+            <td><code><%= c[:name] %></code></td>
+            <td><code><%= c[:sql_type] %></code></td>
+            <td><%= c[:null] ? "YES" : "NO" %></td>
+            <td><code><%= c[:default].nil? ? "(none)" : c[:default] %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

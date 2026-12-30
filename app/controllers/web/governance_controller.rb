@@ -1551,4 +1551,35 @@ class Web::GovernanceController < Web::BaseController
     @log_in = params[:logs].presence || "INFO Server started\nWARN Slow query\nERROR Timeout"
     @log_stats = LogSeverityAnalyzer.new(logs: @log_in).call
   end
+
+  def curl_builder
+    @curl_url = params[:url].presence || "#{request.base_url}/api/v1/health"
+    @curl_token = params[:token].to_s
+    @curl_body = params[:body].to_s
+    @curl_out = CurlCommandBuilder.new(
+      method: params[:http_method],
+      url: @curl_url,
+      token: @curl_token,
+      body: @curl_body
+    ).call
+  end
+
+  def column_defaults
+    @col_info = ColumnDefaultsInspector.new(table: params[:table]).call
+  end
+
+  def json_canonical
+    @canon_in = params[:raw_json].presence || '{"z":1,"a":{"d":4,"b":2}}'
+    @canon = JsonCanonicalizer.new(raw_json: @canon_in).call
+  end
+
+  def text_metrics
+    @text_in = params[:text].presence || "BugTrackr release notes and issue specification summary."
+    @metrics = TextMetricsAnalyzer.new(text: @text_in).call
+  end
+
+  def dsn_parser
+    @dsn_in = params[:dsn].presence || "postgres://bugtrackr:demo_pass@localhost:5432/bugtrackr_dev"
+    @dsn_out = DsnUrlInspector.new(dsn: @dsn_in).call
+  end
 end

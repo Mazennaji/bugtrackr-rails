@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Text Metrics &amp; Reading-Time Estimator</h2>
+    <span class="status-pill online"><%= @metrics[:words] %> Words</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_text_metrics_path %>" class="panel stack">
+    <label>Spec / Release Notes Text
+      <textarea name="text" rows="5" style="font-size:0.85rem"><%= @text_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Measure</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <p><strong>Characters:</strong> <%= @metrics[:characters] %> · <strong>Words:</strong> <%= @metrics[:words] %> · <strong>Lines:</strong> <%= @metrics[:lines] %></p>
+    <p><strong>Estimated Reading Time:</strong> ~<%= @metrics[:reading_minutes] %> min</p>
+  </div>
+</section>

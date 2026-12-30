@@ -34,6 +34,7 @@ class Web::HomeController < Web::BaseController
     respond_to do |format|
       format.html
       format.json { render json: { ok: @db_ok, checked_at: @checked_at.iso8601, metrics: @metrics, services: @services } }
+      format.text { render plain: "OK #{@checked_at.utc.iso8601}\n" }
     end
   end
 
@@ -113,5 +114,9 @@ class Web::HomeController < Web::BaseController
   def readyz
     db_ok = ActiveRecord::Base.connection.active?
     render json: { ready: db_ok }, status: (db_ok ? :ok : :service_unavailable)
+  end
+
+  def status_txt
+    render plain: "OK #{Time.current.utc.iso8601}\n", content_type: "text/plain; charset=utf-8"
   end
 end

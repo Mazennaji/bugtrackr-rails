@@ -1,0 +1,33 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>HTTP cURL Command Builder</h2>
+    <span class="status-pill online"><%= @curl_out[:method] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_curl_builder_path %>" class="panel stack">
+    <div style="display:flex;gap:0.75rem">
+      <select name="http_method" style="width:120px">
+        <% CurlCommandBuilder::METHODS.each do |m| %>
+          <option value="<%= m %>" <%= "selected" if m == @curl_out[:method] %>><%= m %></option>
+        <% end %>
+      </select>
+      <input type="text" name="url" value="<%= @curl_url %>" placeholder="Endpoint URL" style="flex:1;font-family:monospace" />
+    </div>
+    <input type="text" name="token" value="<%= @curl_token %>" placeholder="Bearer Token (optional)" style="font-family:monospace" />
+    <textarea name="body" rows="3" placeholder="JSON Body (for POST/PATCH/PUT)" style="font-family:monospace;font-size:0.82rem"><%= @curl_body %></textarea>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Build Command</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>Generated cURL Command
+      <input type="text" value="<%= @curl_out[:command] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

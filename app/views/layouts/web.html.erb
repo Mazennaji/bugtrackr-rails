@@ -374,6 +374,11 @@
 <li><a href="<%= web_json_dedupe_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_dedupe' %>">JSON Dedupe</a></li>
 <li><a href="<%= web_ip_classifier_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'ip_classifier' %>">IP Classifier</a></li>
 <li><a href="<%= web_log_analyzer_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'log_analyzer' %>">Log Analyzer</a></li>
+<li><a href="<%= web_curl_builder_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'curl_builder' %>">cURL Builder</a></li>
+<li><a href="<%= web_column_defaults_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'column_defaults' %>">Col Defaults</a></li>
+<li><a href="<%= web_json_canonical_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_canonical' %>">JSON Sort</a></li>
+<li><a href="<%= web_text_metrics_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'text_metrics' %>">Text Metrics</a></li>
+<li><a href="<%= web_dsn_parser_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'dsn_parser' %>">DSN Parser</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>
