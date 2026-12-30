@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Column Type Distribution</h2>
+    <span class="status-pill online"><%= @type_dist[:total_columns] %> Columns</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Column Type</th>
+          <th>Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @type_dist[:types].each do |type_name, cnt| %>
+          <tr>
+            <td><code><%= type_name %></code></td>
+            <td><strong><%= cnt %></strong></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

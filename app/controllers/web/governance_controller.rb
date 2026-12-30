@@ -1713,4 +1713,33 @@ class Web::GovernanceController < Web::BaseController
     @cal_in = params[:date].presence || Date.current.iso8601
     @cal = CalendarQuarterCalculator.new(date_str: @cal_in).call
   end
+
+  def link_header_tool
+    @link_base = params[:base_url].presence || "#{request.base_url}/api/v1/issues"
+    @link_hdr = PaginationLinkHeaderBuilder.new(
+      base_url: @link_base,
+      page: params[:page].presence || 2,
+      total_pages: params[:total].presence || 5
+    ).call
+  end
+
+  def type_dist
+    @type_dist = ColumnTypeDistribution.new.call
+  end
+
+  def json_groupby
+    @jgroup_key = params[:key].presence || "priority"
+    @jgroup_in = params[:raw_json].presence || '[{"priority":"high"},{"priority":"low"},{"priority":"high"}]'
+    @jgroup = JsonGroupByCounter.new(raw_json: @jgroup_in, key: @jgroup_key).call
+  end
+
+  def slug_batch_tool
+    @slug_lines = params[:lines].presence || "Fix Login\nFix Login\nAdd API Docs"
+    @slug_batch = SlugBatchGenerator.new(lines_text: @slug_lines).call
+  end
+
+  def color_shades
+    @shades_in = params[:hex].presence || "#ef4444"
+    @shades = ColorShadeGenerator.new(hex: @shades_in).call
+  end
 end

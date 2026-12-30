@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Batch Unique Slug Generator</h2>
+    <span class="status-pill online"><%= @slug_batch[:count] %> Slugs</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_slug_batch_tool_path %>" class="panel stack">
+    <label>Titles (one per line)
+      <textarea name="lines" rows="4" style="font-size:0.85rem"><%= @slug_lines %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Generate Slugs</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <ul style="margin:0;padding-left:1.2rem">
+      <% @slug_batch[:slugs].each do |s| %>
+        <li><code><%= s %></code></li>
+      <% end %>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Color Shade &amp; Tint Generator</h2>
+    <% if @shades[:valid] %>
+      <span class="status-pill online"><%= @shades[:base] %></span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_color_shades_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="hex" value="<%= @shades_in %>" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Generate Palette</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @shades[:valid] %>
+      <% %i[tint_40 tint_20 base shade_20 shade_40].each do |key| %>
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <span style="display:inline-block;width:28px;height:28px;border-radius:6px;background:<%= @shades[key] %>"></span>
+          <strong><%= key %>:</strong> <code><%= @shades[key] %></code>
+        </div>
+      <% end %>
+    <% else %>
+      <p style="color:#f87171"><%= @shades[:error] %></p>
+    <% end %>
+  </div>
+</section>

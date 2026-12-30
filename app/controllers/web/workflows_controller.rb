@@ -579,7 +579,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "Primary Key Inspector", desc: "List primary key columns and SQL types for all tables", path: web_pk_inspector_path },
       { group: "Exports, Files & Config", title: "JSON Null & Empty Auditor", desc: "Count null values and empty strings inside JSON payloads", path: web_json_null_audit_path },
       { group: "Exports, Files & Config", title: "Regex Escape & Literalizer", desc: "Escape special regex characters into safe literal and anchored patterns", path: web_regex_escape_path },
-      { group: "Diagnostics & Runtime", title: "ISO Week & Quarter Calc", desc: "Compute ISO week number, calendar quarter, and leap-year status", path: web_calendar_calc_path }
+      { group: "Diagnostics & Runtime", title: "ISO Week & Quarter Calc", desc: "Compute ISO week number, calendar quarter, and leap-year status", path: web_calendar_calc_path },
+      { group: "Exports, Files & Config", title: "Pagination Link Header Builder", desc: "Generate RFC 8288 Link headers for paginated API endpoints", path: web_link_header_tool_path },
+      { group: "Diagnostics & Runtime", title: "Column Type Distribution", desc: "Summarize SQL column type distribution across all tables", path: web_type_dist_path },
+      { group: "Exports, Files & Config", title: "JSON Array Group-By Counter", desc: "Group JSON array objects by any key and count occurrences", path: web_json_groupby_path },
+      { group: "Exports, Files & Config", title: "Batch Unique Slug Generator", desc: "Generate collision-free URL slugs from multi-line title lists", path: web_slug_batch_tool_path },
+      { group: "Security & Audit", title: "Color Shade & Tint Generator", desc: "Generate lighter tints and darker shades for any 6-digit hex color", path: web_color_shades_path }
     ]
 
     filtered = if @query.present?
