@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Key Fingerprint Formatter</h2>
+    <span class="status-pill online"><%= @fp[:bytes] %> bytes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_key_fingerprint_path %>" class="panel stack">
+    <label>Key or Secret Material
+      <textarea name="material" rows="3" style="font-family:monospace;font-size:0.82rem"><%= @fp_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Compute Fingerprints</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>SHA-256 Fingerprint
+      <input type="text" value="<%= @fp[:sha256_fingerprint] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+    <label>MD5 Colon Fingerprint
+      <input type="text" value="<%= @fp[:md5_fingerprint] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

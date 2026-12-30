@@ -534,7 +534,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Security & Audit", title: "JWT Payload Builder & Signer", desc: "Mint signed HS256 Bearer tokens with custom TTL for API testing", path: web_jwt_builder_path },
       { group: "Exports, Files & Config", title: "JSON to YAML Converter", desc: "Convert formatted JSON payloads into YAML configuration", path: web_json_yaml_tool_path },
       { group: "Exports, Files & Config", title: "Unicode Codepoint Inspector", desc: "Inspect character counts, UTF-8 byte lengths, and hex codepoints", path: web_char_inspector_path },
-      { group: "Diagnostics & Runtime", title: "Database Schema DDL Exporter", desc: "Export live SQL CREATE TABLE DDL statements for all tables", path: web_schema_ddl_path }
+      { group: "Diagnostics & Runtime", title: "Database Schema DDL Exporter", desc: "Export live SQL CREATE TABLE DDL statements for all tables", path: web_schema_ddl_path },
+      { group: "Diagnostics & Runtime", title: "Rate Limit & Quota Estimator", desc: "Calculate RPS, RPM, and 24-hour capacity from request quotas", path: web_rate_calc_path },
+      { group: "Diagnostics & Runtime", title: "Database Migration History", desc: "Inspect applied schema migration versions and total count", path: web_migrations_view_path },
+      { group: "Exports, Files & Config", title: "JSON Key Flattener", desc: "Flatten nested JSON objects into dot-notation paths for debugging", path: web_json_flatten_path },
+      { group: "Security & Audit", title: "Key Fingerprint Formatter", desc: "Compute SHA-256 and MD5 colon fingerprints for keys or secrets", path: web_key_fingerprint_path },
+      { group: "Exports, Files & Config", title: "XML Payload Validator", desc: "Check XML well-formedness, root element name, and element count", path: web_xml_validator_path }
     ]
 
     filtered = if @query.present?

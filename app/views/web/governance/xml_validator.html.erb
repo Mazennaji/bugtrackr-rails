@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>XML Payload Validator</h2>
+    <span class="status-pill <%= @xml_out[:valid] ? 'online' : 'offline' %>"><%= @xml_out[:valid] ? "Valid XML" : "Invalid XML" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_xml_validator_path %>" class="panel stack">
+    <label>XML Input
+      <textarea name="xml" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @xml_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Validate XML</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <% if @xml_out[:valid] %>
+      <p><strong>Root Element:</strong> <code>&lt;<%= @xml_out[:root_name] %>&gt;</code> · <strong>Total Elements:</strong> <%= @xml_out[:element_count] %></p>
+    <% else %>
+      <p style="color:#f87171"><%= @xml_out[:error] %></p>
+    <% end %>
+  </div>
+</section>

@@ -16,6 +16,7 @@ Rails.application.routes.draw do
     get ".well-known/health", to: "home#well_known_health"
     get ".well-known/change-password", to: "home#change_password_redirect"
     get "ads.txt", to: "home#ads_txt"
+    get "healthz", to: "home#healthz"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
     get "board", to: "boards#index"
@@ -437,6 +438,11 @@ Rails.application.routes.draw do
     get "json_yaml_tool", to: "governance#json_yaml_tool", as: :json_yaml_tool
     get "char_inspector", to: "governance#char_inspector", as: :char_inspector
     get "schema_ddl", to: "governance#schema_ddl", as: :schema_ddl
+    get "rate_calc", to: "governance#rate_calc", as: :rate_calc
+    get "migrations_view", to: "governance#migrations_view", as: :migrations_view
+    get "json_flatten", to: "governance#json_flatten", as: :json_flatten
+    get "key_fingerprint", to: "governance#key_fingerprint", as: :key_fingerprint
+    get "xml_validator", to: "governance#xml_validator", as: :xml_validator
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -515,6 +521,7 @@ Rails.application.routes.draw do
       get "ready", to: "metrics#ready"
       get "stats", to: "metrics#stats"
       get "uptime", to: "metrics#uptime"
+      get "limits", to: "metrics#limits"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

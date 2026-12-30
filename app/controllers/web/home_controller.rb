@@ -101,4 +101,8 @@ class Web::HomeController < Web::BaseController
   def ads_txt
     render plain: "# BugTrackr authorized digital sellers\n# No third-party ad networks authorized\n", content_type: "text/plain; charset=utf-8"
   end
+
+  def healthz
+    render json: { ok: true }, status: :ok
+  end
 end

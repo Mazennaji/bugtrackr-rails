@@ -73,4 +73,12 @@ class Api::V1::MetricsController < ApplicationController
   def uptime
     render json: { status: "up", server_time_utc: Time.current.utc.iso8601, epoch: Time.current.to_i }
   end
+
+  def limits
+    render json: {
+      max_attachment_bytes: Issue::MAX_ATTACHMENT_SIZE,
+      allowed_priorities: Issue::PRIORITIES,
+      api_version: "v1"
+    }
+  end
 end
