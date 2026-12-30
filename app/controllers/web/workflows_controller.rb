@@ -569,7 +569,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Exports, Files & Config", title: "CSV Column Profiler", desc: "Inspect non-empty and unique value counts per CSV column", path: web_csv_profiler_path },
       { group: "Exports, Files & Config", title: "JSON Object Diff Calculator", desc: "Compare two JSON objects for added, removed, and changed keys", path: web_json_diff_tool_path },
       { group: "Security & Audit", title: "Policy Token Generator", desc: "Generate cryptographic tokens in alphanumeric, hex, or URL-safe mode", path: web_token_policy_gen_path },
-      { group: "Diagnostics & Runtime", title: "Duration & Interval Calculator", desc: "Compute exact seconds, minutes, hours, and days between timestamps", path: web_duration_calc_path }
+      { group: "Diagnostics & Runtime", title: "Duration & Interval Calculator", desc: "Compute exact seconds, minutes, hours, and days between timestamps", path: web_duration_calc_path },
+      { group: "Diagnostics & Runtime", title: "Retry Backoff Simulator", desc: "Simulate exponential backoff webhook retry delays with cap", path: web_backoff_sim_path },
+      { group: "Diagnostics & Runtime", title: "Database Row Snapshot", desc: "Capture a JSON snapshot of live row counts across all tables", path: web_table_snapshot_path },
+      { group: "Exports, Files & Config", title: "JSON Array Field Plucker", desc: "Extract a specific key across every object in a JSON array", path: web_json_pluck_path },
+      { group: "Exports, Files & Config", title: "Data-URI Base64 Encoder", desc: "Encode text, JSON, or SVG snippets into base64 data URIs", path: web_data_uri_tool_path },
+      { group: "Exports, Files & Config", title: "SQL WHERE IN Formatter", desc: "Format lists of IDs or strings into SQL IN (...) clauses", path: web_sql_in_tool_path }
     ]
 
     filtered = if @query.present?

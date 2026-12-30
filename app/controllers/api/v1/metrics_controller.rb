@@ -150,4 +150,14 @@ class Api::V1::MetricsController < ApplicationController
       teams_total: Team.count
     }
   end
+
+  def priorities
+    counts = Issue.unscoped.group(:priority).count
+    render json: {
+      low: counts["low"] || 0,
+      medium: counts["medium"] || 0,
+      high: counts["high"] || 0,
+      critical: counts["critical"] || 0
+    }
+  end
 end

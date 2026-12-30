@@ -1,0 +1,17 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Database Row-Count Snapshot</h2>
+    <span class="status-pill online"><%= @snap[:table_count] %> Tables</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_table_snapshot_path %>" class="btn btn-primary btn-sm" style="text-decoration:none">Capture Snapshot</a>
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel stack">
+    <p><strong>Captured At:</strong> <code><%= @snap[:captured_at] %></code></p>
+    <pre style="white-space:pre-wrap;margin:0"><%= @snap[:json] %></pre>
+  </div>
+</section>

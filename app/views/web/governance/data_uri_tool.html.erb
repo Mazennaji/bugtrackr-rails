@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Data-URI Base64 Encoder</h2>
+    <span class="status-pill online"><%= @duri[:bytes] %> bytes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_data_uri_tool_path %>" class="panel stack">
+    <label>MIME Type
+      <input type="text" name="mime" value="<%= @duri[:mime] %>" style="font-family:monospace" />
+    </label>
+    <label>Content
+      <textarea name="content" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @duri_content %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Encode Data URI</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>Data URI
+      <input type="text" value="<%= @duri[:data_uri] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>

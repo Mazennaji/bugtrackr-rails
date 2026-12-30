@@ -394,6 +394,11 @@
 <li><a href="<%= web_json_diff_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_diff_tool' %>">JSON Diff</a></li>
 <li><a href="<%= web_token_policy_gen_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'token_policy_gen' %>">Token Gen</a></li>
 <li><a href="<%= web_duration_calc_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'duration_calc' %>">Duration</a></li>
+<li><a href="<%= web_backoff_sim_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'backoff_sim' %>">Backoff Sim</a></li>
+<li><a href="<%= web_table_snapshot_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'table_snapshot' %>">DB Snapshot</a></li>
+<li><a href="<%= web_json_pluck_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_pluck' %>">JSON Pluck</a></li>
+<li><a href="<%= web_data_uri_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'data_uri_tool' %>">Data URI</a></li>
+<li><a href="<%= web_sql_in_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'sql_in_tool' %>">SQL IN</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

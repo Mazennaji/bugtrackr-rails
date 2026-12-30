@@ -1,0 +1,29 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>SQL WHERE IN List Formatter</h2>
+    <span class="status-pill online"><%= @sql_in[:count] %> Items</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_sql_in_tool_path %>" class="panel stack">
+    <label>Items (comma or newline separated)
+      <textarea name="items" rows="4" style="font-family:monospace;font-size:0.82rem"><%= @sql_items %></textarea>
+    </label>
+    <label style="display:flex;align-items:center;gap:0.5rem">
+      <input type="checkbox" name="quote" value="1" <%= "checked" if @sql_quote %> /> Quote items as SQL strings
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Format IN Clause</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>SQL Clause
+      <input type="text" value="<%= @sql_in[:clause] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.82rem" />
+    </label>
+  </div>
+</section>

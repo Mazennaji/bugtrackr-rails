@@ -771,4 +771,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("issues_total")
   end
+
+  it "supports backoff sim, table snapshot, json pluck, data uri tool, sql in tool, info.json, and api priorities" do
+    get web_backoff_sim_path(base: 2, attempts: 3, max: 10)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Webhook Retry Backoff Simulator")
+
+    get web_table_snapshot_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Database Row-Count Snapshot")
+
+    get web_json_pluck_path(raw_json: '[{"name":"ok"}]', key: "name")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("1 Values")
+
+    get web_data_uri_tool_path(mime: "text/plain", content: "hi")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("data:text/plain;base64,aGk=")
+
+    get web_sql_in_tool_path(items: "1,2")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("IN (1, 2)")
+
+    get "/info.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["name"]).to eq("BugTrackr")
+
+    get "/api/v1/priorities"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("critical")
+  end
 end

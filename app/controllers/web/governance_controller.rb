@@ -1660,4 +1660,33 @@ class Web::GovernanceController < Web::BaseController
     @dur_end = params[:end_at].presence || Time.current.utc.iso8601
     @dur = DurationIntervalCalculator.new(start_at: @dur_start, end_at: @dur_end).call
   end
+
+  def backoff_sim
+    @backoff = RetryBackoffSimulator.new(
+      base_seconds: params[:base].presence || 5,
+      attempts: params[:attempts].presence || 5,
+      max_seconds: params[:max].presence || 300
+    ).call
+  end
+
+  def table_snapshot
+    @snap = TableSnapshotCollector.new.call
+  end
+
+  def json_pluck
+    @pluck_key = params[:key].presence || "title"
+    @pluck_in = params[:raw_json].presence || '[{"id":1,"title":"Auth Bug"},{"id":2,"title":"API Docs"}]'
+    @pluck = JsonArrayPlucker.new(raw_json: @pluck_in, key: @pluck_key).call
+  end
+
+  def data_uri_tool
+    @duri_content = params[:content].presence || '{"status":"ok"}'
+    @duri = DataUriEncoder.new(mime: params[:mime], content: @duri_content).call
+  end
+
+  def sql_in_tool
+    @sql_items = params[:items].presence || "101, 102, 103"
+    @sql_quote = params[:quote] == "1"
+    @sql_in = SqlInListFormatter.new(raw_items: @sql_items, quote_strings: @sql_quote).call
+  end
 end
