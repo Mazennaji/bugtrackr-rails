@@ -343,6 +343,9 @@
         <label>Git Switch Command
           <input type="text" value="git switch -c <%= @git_helper[:branch] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
         </label>
+        <label>Issue Patch Payload
+          <input type="text" value="<%= { issue: { priority: @issue.priority, column_id: @issue.column_id } }.to_json %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.75rem" />
+        </label>
       </div>
 
       <div class="panel stack">

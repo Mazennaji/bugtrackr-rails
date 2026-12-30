@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Key Sorter &amp; Canonicalizer</h2>
+    <span class="status-pill <%= @canon[:valid] ? 'online' : 'offline' %>"><%= @canon[:valid] ? "Canonicalized" : "Invalid JSON" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_canonical_path %>" class="panel stack">
+    <label>JSON Input
+      <textarea name="raw_json" rows="5" style="font-family:monospace;font-size:0.82rem"><%= @canon_in %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Sort Keys</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @canon[:valid] %>
+      <pre style="white-space:pre-wrap;margin:0"><%= @canon[:canonical] %></pre>
+    <% else %>
+      <p style="color:#f87171"><%= @canon[:error] %></p>
+    <% end %>
+  </div>
+</section>

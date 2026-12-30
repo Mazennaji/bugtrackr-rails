@@ -100,4 +100,13 @@ class Api::V1::MetricsController < ApplicationController
       worklogs: Worklog.count
     }
   end
+
+  def echo_headers
+    render json: {
+      method: request.request_method,
+      path: request.path,
+      content_type: request.content_type,
+      user_agent: request.user_agent
+    }
+  end
 end

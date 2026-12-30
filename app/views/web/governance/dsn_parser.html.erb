@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Connection String (DSN) Parser</h2>
+    <span class="status-pill <%= @dsn_out[:valid] ? 'online' : 'offline' %>"><%= @dsn_out[:valid] ? @dsn_out[:scheme] : "Invalid DSN" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_dsn_parser_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="dsn" value="<%= @dsn_in %>" placeholder="postgres://user:pass@host:5432/dbname" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Parse DSN</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @dsn_out[:valid] %>
+      <p><strong>Scheme:</strong> <code><%= @dsn_out[:scheme] %></code> · <strong>Host:</strong> <code><%= @dsn_out[:host] %></code> · <strong>Port:</strong> <code><%= @dsn_out[:port] || "(default)" %></code></p>
+      <p><strong>Database:</strong> <code><%= @dsn_out[:database] %></code> · <strong>Username:</strong> <code><%= @dsn_out[:username] || "(none)" %></code> · <strong>Password:</strong> <code><%= @dsn_out[:password_masked] || "(none)" %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @dsn_out[:error] %></p>
+    <% end %>
+  </div>
+</section>

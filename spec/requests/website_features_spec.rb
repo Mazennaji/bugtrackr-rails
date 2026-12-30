@@ -651,4 +651,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("issues")
   end
+
+  it "supports curl builder, column defaults, json canonical, text metrics, dsn parser, status.txt, and echo headers" do
+    get web_curl_builder_path(http_method: "GET", url: "https://api.example.com/v1")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("curl -X GET")
+
+    get web_column_defaults_path(table: "issues")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Table Column &amp; Default Inspector")
+
+    get web_json_canonical_path(raw_json: '{"b":1,"a":2}')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Canonicalized")
+
+    get web_text_metrics_path(text: "one two three")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("3 Words")
+
+    get web_dsn_parser_path(dsn: "postgres://u:p@localhost:5432/db")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("[REDACTED]")
+
+    get "/status.txt"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to start_with("OK ")
+
+    get "/api/v1/echo_headers"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["method"]).to eq("GET")
+  end
 end
