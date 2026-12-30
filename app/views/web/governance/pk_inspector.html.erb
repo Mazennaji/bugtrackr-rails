@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Primary Key Inspector</h2>
+    <span class="status-pill online"><%= @pk[:table_count] %> Tables</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Table</th>
+          <th>Primary Key</th>
+          <th>SQL Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @pk[:entries].each do |row| %>
+          <tr>
+            <td><code><%= row[:table] %></code></td>
+            <td><code><%= row[:primary_key] %></code></td>
+            <td><code><%= row[:sql_type] %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

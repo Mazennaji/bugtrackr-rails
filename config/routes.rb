@@ -23,6 +23,7 @@ Rails.application.routes.draw do
     get "time.json", to: "home#server_time"
     get "version.json", to: "home#version_json"
     get "info.json", to: "home#info_json"
+    get "heartbeat.json", to: "home#heartbeat_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -485,6 +486,11 @@ Rails.application.routes.draw do
     get "json_pluck", to: "governance#json_pluck", as: :json_pluck
     get "data_uri_tool", to: "governance#data_uri_tool", as: :data_uri_tool
     get "sql_in_tool", to: "governance#sql_in_tool", as: :sql_in_tool
+    get "hmac_tool", to: "governance#hmac_tool", as: :hmac_tool
+    get "pk_inspector", to: "governance#pk_inspector", as: :pk_inspector
+    get "json_null_audit", to: "governance#json_null_audit", as: :json_null_audit
+    get "regex_escape", to: "governance#regex_escape", as: :regex_escape
+    get "calendar_calc", to: "governance#calendar_calc", as: :calendar_calc
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -571,6 +577,7 @@ Rails.application.routes.draw do
       get "diagnostics", to: "metrics#diagnostics"
       get "summary", to: "metrics#summary"
       get "priorities", to: "metrics#priorities"
+      get "activity_stats", to: "metrics#activity_stats"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

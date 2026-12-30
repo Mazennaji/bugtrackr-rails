@@ -574,7 +574,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "Database Row Snapshot", desc: "Capture a JSON snapshot of live row counts across all tables", path: web_table_snapshot_path },
       { group: "Exports, Files & Config", title: "JSON Array Field Plucker", desc: "Extract a specific key across every object in a JSON array", path: web_json_pluck_path },
       { group: "Exports, Files & Config", title: "Data-URI Base64 Encoder", desc: "Encode text, JSON, or SVG snippets into base64 data URIs", path: web_data_uri_tool_path },
-      { group: "Exports, Files & Config", title: "SQL WHERE IN Formatter", desc: "Format lists of IDs or strings into SQL IN (...) clauses", path: web_sql_in_tool_path }
+      { group: "Exports, Files & Config", title: "SQL WHERE IN Formatter", desc: "Format lists of IDs or strings into SQL IN (...) clauses", path: web_sql_in_tool_path },
+      { group: "Security & Audit", title: "HMAC Multi-Algo Signer", desc: "Compute HMAC-SHA256, SHA384, and SHA512 signatures for payloads", path: web_hmac_tool_path },
+      { group: "Diagnostics & Runtime", title: "Primary Key Inspector", desc: "List primary key columns and SQL types for all tables", path: web_pk_inspector_path },
+      { group: "Exports, Files & Config", title: "JSON Null & Empty Auditor", desc: "Count null values and empty strings inside JSON payloads", path: web_json_null_audit_path },
+      { group: "Exports, Files & Config", title: "Regex Escape & Literalizer", desc: "Escape special regex characters into safe literal and anchored patterns", path: web_regex_escape_path },
+      { group: "Diagnostics & Runtime", title: "ISO Week & Quarter Calc", desc: "Compute ISO week number, calendar quarter, and leap-year status", path: web_calendar_calc_path }
     ]
 
     filtered = if @query.present?

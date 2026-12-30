@@ -160,4 +160,12 @@ class Api::V1::MetricsController < ApplicationController
       critical: counts["critical"] || 0
     }
   end
+
+  def activity_stats
+    render json: {
+      activities_total: Activity.count,
+      comments_total: Comment.count,
+      webhooks_total: Webhook.count
+    }
+  end
 end
