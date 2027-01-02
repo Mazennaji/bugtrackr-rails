@@ -454,6 +454,11 @@
 <li><a href="<%= web_regex_tester_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'regex_tester_tool' %>">Regex Tester</a></li>
 <li><a href="<%= web_hash_digest_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'hash_digest_tool' %>">Hash Digest</a></li>
 <li><a href="<%= web_cidr_range_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'cidr_range_tool' %>">CIDR Range</a></li>
+<li><a href="<%= web_tls_header_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'tls_header_tool' %>">TLS Headers</a></li>
+<li><a href="<%= web_column_type_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'column_type_audit' %>">Column Types</a></li>
+<li><a href="<%= web_uuid_v4_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'uuid_v4_tool' %>">UUID v4</a></li>
+<li><a href="<%= web_json_pretty_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_pretty_tool' %>">JSON Pretty</a></li>
+<li><a href="<%= web_semver_compare_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'semver_compare_tool' %>">SemVer Cmp</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

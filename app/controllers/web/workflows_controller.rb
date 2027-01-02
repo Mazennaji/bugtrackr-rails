@@ -629,7 +629,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Database & Schema", title: "Table Row Estimator", desc: "Inspect row counts across all 10 core application tables", path: web_table_row_audit_path },
       { group: "Developer Utilities", title: "Regex Tester Tool", desc: "Test regular expression patterns and inspect capture groups", path: web_regex_tester_tool_path },
       { group: "Security & Audit", title: "Hash Digest Generator", desc: "Compute SHA-256, SHA-512, and MD5 digests for text payloads", path: web_hash_digest_tool_path },
-      { group: "Developer Utilities", title: "IPv4 CIDR Range Calculator", desc: "Calculate first IP, last IP, and address count for IPv4 CIDR blocks", path: web_cidr_range_tool_path }
+      { group: "Developer Utilities", title: "IPv4 CIDR Range Calculator", desc: "Calculate first IP, last IP, and address count for IPv4 CIDR blocks", path: web_cidr_range_tool_path },
+      { group: "Security & Audit", title: "TLS & Cross-Domain Header Tool", desc: "Generate Strict-Transport-Security and cross-domain policy headers", path: web_tls_header_tool_path },
+      { group: "Database & Schema", title: "Column Type Auditor", desc: "Aggregate column data types and counts across all database tables", path: web_column_type_audit_path },
+      { group: "Security & Audit", title: "UUID v4 Generator", desc: "Generate batches of RFC-4122 v4 UUIDs with optional uppercase formatting", path: web_uuid_v4_tool_path },
+      { group: "Developer Utilities", title: "JSON Pretty Formatter", desc: "Format JSON payloads with configurable 2-space or 4-space indentation", path: web_json_pretty_tool_path },
+      { group: "Developer Utilities", title: "SemVer Comparator", desc: "Compare two semantic versions (MAJOR.MINOR.PATCH) for ordering", path: web_semver_compare_tool_path }
     ]
 
     filtered = if @query.present?

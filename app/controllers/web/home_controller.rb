@@ -187,4 +187,13 @@ class Web::HomeController < Web::BaseController
       timestamp: Time.current.iso8601
     }, status: :ok
   end
+
+  def status_build_json
+    render json: {
+      service: "bugtrackr",
+      services_count: Dir.glob(Rails.root.join("app/services/*.rb")).size,
+      environment: Rails.env,
+      timestamp: Time.current.iso8601
+    }, status: :ok
+  end
 end

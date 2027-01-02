@@ -1131,4 +1131,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("watchers_total")
   end
+
+  it "supports tls header tool, column type audit, uuid v4 tool, json pretty tool, semver compare, status/build.json, and api activity counts" do
+    get "/tls_header_tool", params: { max_age: "3600", cross_domain: "none" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Strict-Transport-Security: max-age=3600")
+
+    get "/column_type_audit"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Column Type Auditor")
+
+    get "/uuid_v4_tool", params: { count: "2" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2 UUIDs")
+
+    get "/json_pretty_tool", params: { raw_json: '{"k":1}', indent: "4" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("4-space")
+
+    get "/semver_compare_tool", params: { version_a: "2.1.0", version_b: "2.0.0" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("newer than")
+
+    get "/status/build.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("services_count")
+
+    get "/api/v1/activity_counts"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("activities_total")
+  end
 end

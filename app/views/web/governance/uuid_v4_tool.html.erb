@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>UUID v4 Generator</h2>
+    <span class="status-pill online"><%= @uuid_res[:count] %> UUIDs</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_uuid_v4_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Count <input type="number" name="count" value="<%= @uuid_res[:count] %>" min="1" max="25" style="width:80px" /></label>
+    <label style="margin:0"><input type="checkbox" name="uppercase" value="1" <%= 'checked' if @uuid_res[:uppercase] %> /> Uppercase</label>
+    <button type="submit" class="btn btn-primary btn-sm">Generate UUIDs</button>
+  </form>
+
+  <div class="panel stack">
+    <% @uuid_res[:uuids].each do |u| %>
+      <input type="text" value="<%= u %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    <% end %>
+  </div>
+</section>
