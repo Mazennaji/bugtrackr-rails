@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>HSTS Header Builder</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_hsts_builder_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+    <label style="margin:0">max-age (s) <input type="number" name="max_age" value="<%= @hsts[:max_age] %>" min="0" style="width:130px" /></label>
+    <label style="margin:0;display:flex;align-items:center;gap:0.4rem">
+      <input type="checkbox" name="subdomains" value="1" <%= "checked" if @hsts[:include_subdomains] %> /> includeSubDomains
+    </label>
+    <label style="margin:0;display:flex;align-items:center;gap:0.4rem">
+      <input type="checkbox" name="preload" value="1" <%= "checked" if @hsts[:preload] %> /> preload
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Build Header</button>
+  </form>
+
+  <div class="panel stack">
+    <label>Strict-Transport-Security Header
+      <input type="text" value="<%= @hsts[:header] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.82rem" />
+    </label>
+  </div>
+</section>

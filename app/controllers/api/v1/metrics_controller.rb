@@ -184,4 +184,14 @@ class Api::V1::MetricsController < ApplicationController
       invitations_total: TeamInvitation.count
     }
   end
+
+  def webhook_stats
+    active = Webhook.where(active: true).count
+    total = Webhook.count
+    render json: {
+      webhooks_total: total,
+      active_webhooks: active,
+      inactive_webhooks: total - active
+    }
+  end
 end

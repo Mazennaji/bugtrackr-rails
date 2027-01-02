@@ -891,4 +891,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("teams_total")
   end
+
+  it "supports hsts builder, timestamp audit, json sort tool, domain parser, uuid batch tool, alive.json, and api webhook stats" do
+    get web_hsts_builder_path(max_age: 3600, subdomains: "1", preload: "1")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Strict-Transport-Security:")
+
+    get web_timestamp_audit_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Timestamp Columns Auditor")
+
+    get web_json_sort_tool_path(raw_json: '["b","a"]')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2 Items")
+
+    get web_domain_parser_path(url: "https://sub.example.org/docs")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("example.org")
+
+    get web_uuid_batch_tool_path(prefix: "bug", count: 3)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("bug_")
+
+    get "/alive.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["alive"]).to be(true)
+
+    get "/api/v1/webhook_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("webhooks_total")
+  end
 end
