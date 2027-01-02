@@ -27,6 +27,7 @@ Rails.application.routes.draw do
     get "ok.txt", to: "home#ok_txt"
     get "ready.json", to: "home#ready_json"
     get "alive.json", to: "home#alive_json"
+    get "status/up.json", to: "home#status_up_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -509,6 +510,11 @@ Rails.application.routes.draw do
     get "json_sort_tool", to: "governance#json_sort_tool", as: :json_sort_tool
     get "domain_parser", to: "governance#domain_parser", as: :domain_parser
     get "uuid_batch_tool", to: "governance#uuid_batch_tool", as: :uuid_batch_tool
+    get "referrer_policy_tool", to: "governance#referrer_policy_tool", as: :referrer_policy_tool
+    get "table_naming_audit", to: "governance#table_naming_audit", as: :table_naming_audit
+    get "json_remap", to: "governance#json_remap", as: :json_remap
+    get "md_stats", to: "governance#md_stats", as: :md_stats
+    get "month_bounds", to: "governance#month_bounds", as: :month_bounds
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -599,6 +605,7 @@ Rails.application.routes.draw do
       get "storage_stats", to: "metrics#storage_stats"
       get "team_counts", to: "metrics#team_counts"
       get "webhook_stats", to: "metrics#webhook_stats"
+      get "worklog_stats", to: "metrics#worklog_stats"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

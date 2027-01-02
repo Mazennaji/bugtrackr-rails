@@ -594,7 +594,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "Timestamp Columns Auditor", desc: "Verify created_at and updated_at audit columns across all tables", path: web_timestamp_audit_path },
       { group: "Exports, Files & Config", title: "JSON Array Sorter", desc: "Sort JSON arrays ascending or descending with clean formatting", path: web_json_sort_tool_path },
       { group: "Exports, Files & Config", title: "URL Domain Extractor", desc: "Extract scheme, subdomain, root domain, TLD, and port from URLs", path: web_domain_parser_path },
-      { group: "Security & Audit", title: "Prefixed ID Batch Generator", desc: "Generate batches of prefixed random identifiers for fixtures and APIs", path: web_uuid_batch_tool_path }
+      { group: "Security & Audit", title: "Prefixed ID Batch Generator", desc: "Generate batches of prefixed random identifiers for fixtures and APIs", path: web_uuid_batch_tool_path },
+      { group: "Security & Audit", title: "Referrer & Permissions Policy Builder", desc: "Generate Referrer-Policy and Permissions-Policy HTTP security headers", path: web_referrer_policy_tool_path },
+      { group: "Database & Schema", title: "Table Naming Auditor", desc: "Audit database table names for snake_case conventions and length", path: web_table_naming_audit_path },
+      { group: "Developer Utilities", title: "JSON Key Remapper", desc: "Rename a specified key across a JSON object or array of objects", path: web_json_remap_path },
+      { group: "Developer Utilities", title: "Markdown Stats Analyzer", desc: "Count lines, headings, list items, code fences, and links in Markdown", path: web_md_stats_path },
+      { group: "Developer Utilities", title: "Month Bounds Calculator", desc: "Compute start-of-month, end-of-month, and business days for YYYY-MM", path: web_month_bounds_path }
     ]
 
     filtered = if @query.present?

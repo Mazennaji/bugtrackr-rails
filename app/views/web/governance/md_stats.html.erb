@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Markdown Stats Analyzer</h2>
+    <span class="status-pill online"><%= @md_stats[:lines] %> lines</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_md_stats_path %>" class="panel stack">
+    <label>Markdown Input
+      <textarea name="markdown" rows="6" style="font-family:monospace;font-size:0.8rem"><%= @markdown_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Analyze Markdown</button>
+    </div>
+  </form>
+
+  <div class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.75rem">
+    <div><div class="muted">Lines</div><strong><%= @md_stats[:lines] %></strong></div>
+    <div><div class="muted">Headings</div><strong><%= @md_stats[:headings] %></strong></div>
+    <div><div class="muted">List Items</div><strong><%= @md_stats[:list_items] %></strong></div>
+    <div><div class="muted">Code Fences</div><strong><%= @md_stats[:code_fences] %></strong></div>
+    <div><div class="muted">Links</div><strong><%= @md_stats[:links] %></strong></div>
+  </div>
+</section>

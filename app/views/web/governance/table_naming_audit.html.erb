@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Table Naming Auditor</h2>
+    <span class="status-pill online"><%= @table_audit[:compliant_count] %>/<%= @table_audit[:table_count] %> snake_case</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Table Name</th>
+          <th>Length</th>
+          <th>snake_case</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @table_audit[:entries].each do |entry| %>
+          <tr>
+            <td><code><%= entry[:table] %></code></td>
+            <td><%= entry[:length] %></td>
+            <td><%= entry[:snake_case] ? "Yes" : "No" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

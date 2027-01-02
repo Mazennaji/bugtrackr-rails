@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Key Remapper</h2>
+    <span class="status-pill <%= @json_remap[:valid] ? 'online' : 'offline' %>"><%= @json_remap[:valid] ? 'Valid JSON' : 'Invalid' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_remap_path %>" class="panel stack">
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+      <label style="margin:0">From Key <input type="text" name="from_key" value="<%= @from_key %>" style="font-family:monospace" /></label>
+      <label style="margin:0">To Key <input type="text" name="to_key" value="<%= @to_key %>" style="font-family:monospace" /></label>
+      <button type="submit" class="btn btn-primary btn-sm">Remap Keys</button>
+    </div>
+    <label>JSON Payload
+      <textarea name="raw_json" rows="5" style="font-family:monospace;font-size:0.8rem"><%= @raw_json %></textarea>
+    </label>
+  </form>
+
+  <div class="panel stack">
+    <% if @json_remap[:valid] %>
+      <label>Remapped Output
+        <textarea rows="6" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem"><%= @json_remap[:output] %></textarea>
+      </label>
+    <% else %>
+      <p class="muted"><%= @json_remap[:error] %></p>
+    <% end %>
+  </div>
+</section>
