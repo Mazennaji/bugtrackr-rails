@@ -1101,4 +1101,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("labels_total")
   end
+
+  it "supports sitemap xml, table row estimator, regex tester, hash digest, cidr range, status/metrics.json, and api watcher stats" do
+    get "/sitemap_xml_tool", params: { urls_text: "https://bugtrackr.dev/" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Sitemap XML Generator")
+
+    get "/table_row_audit"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Table Row Estimator")
+
+    get "/regex_tester_tool", params: { pattern: 'issue-(\d+)', text: "fix/issue-99" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("issue-99")
+
+    get "/hash_digest_tool", params: { text: "bugtrackr" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Hash Digest Generator")
+
+    get "/cidr_range_tool", params: { cidr: "10.0.0.0/24" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("256 IPs")
+
+    get "/status/metrics.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("services_count")
+
+    get "/api/v1/watcher_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("watchers_total")
+  end
 end

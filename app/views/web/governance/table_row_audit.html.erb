@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Table Row Estimator</h2>
+    <span class="status-pill online"><%= @row_est[:total_rows] %> total rows</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Table Name</th>
+          <th>Row Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @row_est[:entries].each do |entry| %>
+          <tr>
+            <td><code><%= entry[:table] %></code></td>
+            <td><strong><%= entry[:row_count] %></strong></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

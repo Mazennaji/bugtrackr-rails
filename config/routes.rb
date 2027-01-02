@@ -33,6 +33,7 @@ Rails.application.routes.draw do
     get "status/ping.json", to: "home#status_ping_json"
     get "status/info.json", to: "home#status_info_json"
     get "status/version.json", to: "home#status_version_json"
+    get "status/metrics.json", to: "home#status_metrics_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -545,6 +546,11 @@ Rails.application.routes.draw do
     get "csv_header_tool", to: "governance#csv_header_tool", as: :csv_header_tool
     get "text_case_tool", to: "governance#text_case_tool", as: :text_case_tool
     get "timezone_offset_tool", to: "governance#timezone_offset_tool", as: :timezone_offset_tool
+    get "sitemap_xml_tool", to: "governance#sitemap_xml_tool", as: :sitemap_xml_tool
+    get "table_row_audit", to: "governance#table_row_audit", as: :table_row_audit
+    get "regex_tester_tool", to: "governance#regex_tester_tool", as: :regex_tester_tool
+    get "hash_digest_tool", to: "governance#hash_digest_tool", as: :hash_digest_tool
+    get "cidr_range_tool", to: "governance#cidr_range_tool", as: :cidr_range_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -641,6 +647,7 @@ Rails.application.routes.draw do
       get "subtask_stats", to: "metrics#subtask_stats"
       get "sprint_stats", to: "metrics#sprint_stats"
       get "label_stats", to: "metrics#label_stats"
+      get "watcher_stats", to: "metrics#watcher_stats"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

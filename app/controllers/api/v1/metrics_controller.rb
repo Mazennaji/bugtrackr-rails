@@ -244,4 +244,11 @@ class Api::V1::MetricsController < ApplicationController
       assigned_labels_total: IssueLabel.count
     }
   end
+
+  def watcher_stats
+    render json: {
+      watchers_total: IssueWatcher.count,
+      watched_issues_count: IssueWatcher.distinct.count(:issue_id)
+    }
+  end
 end

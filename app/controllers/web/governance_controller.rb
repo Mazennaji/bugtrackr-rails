@@ -1968,4 +1968,30 @@ class Web::GovernanceController < Web::BaseController
     @zone_input = params[:zone].presence || "UTC"
     @tz_check = TimezoneOffsetChecker.new(zone_name: @zone_input).call
   end
+
+  def sitemap_xml_tool
+    @urls_input = params[:urls_text].presence || "https://bugtrackr.dev/\nhttps://bugtrackr.dev/commands"
+    @priority_input = params[:priority].presence || "0.8"
+    @sitemap = SitemapXmlGenerator.new(urls_text: @urls_input, priority: @priority_input).call
+  end
+
+  def table_row_audit
+    @row_est = TableRowEstimator.new.call
+  end
+
+  def regex_tester_tool
+    @regex_pattern = params[:pattern].presence || 'issue-(\d+)'
+    @regex_text = params[:text].presence || "fix/issue-42"
+    @regex_res = RegexTesterTool.new(pattern: @regex_pattern, text: @regex_text).call
+  end
+
+  def hash_digest_tool
+    @digest_input = params[:text].presence || "bugtrackr"
+    @digest = HashDigestGenerator.new(text: @digest_input).call
+  end
+
+  def cidr_range_tool
+    @cidr_input = params[:cidr].presence || "10.0.0.0/24"
+    @cidr_res = CidrRangeCalculator.new(cidr: @cidr_input).call
+  end
 end

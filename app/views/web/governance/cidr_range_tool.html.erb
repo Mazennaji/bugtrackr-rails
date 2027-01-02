@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>IPv4 CIDR Range Calculator</h2>
+    <span class="status-pill <%= @cidr_res[:valid] ? 'online' : 'offline' %>"><%= @cidr_res[:valid] ? "#{@cidr_res[:total_addresses]} IPs" : 'Invalid' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_cidr_range_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">IPv4 CIDR <input type="text" name="cidr" value="<%= @cidr_input %>" style="width:180px;font-family:monospace" /></label>
+    <button type="submit" class="btn btn-primary btn-sm">Calculate Range</button>
+  </form>
+
+  <div class="panel">
+    <% if @cidr_res[:valid] %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.75rem">
+        <div><div class="muted">First IP</div><code><%= @cidr_res[:first_ip] %></code></div>
+        <div><div class="muted">Last IP</div><code><%= @cidr_res[:last_ip] %></code></div>
+        <div><div class="muted">Total Addresses</div><strong><%= @cidr_res[:total_addresses] %></strong></div>
+      </div>
+    <% else %>
+      <p class="muted"><%= @cidr_res[:error] %></p>
+    <% end %>
+  </div>
+</section>

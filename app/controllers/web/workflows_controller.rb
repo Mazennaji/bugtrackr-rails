@@ -624,7 +624,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Database & Schema", title: "Schema Version Checker", desc: "Inspect applied database migration counts and latest schema version", path: web_schema_version_audit_path },
       { group: "Developer Utilities", title: "CSV Header Inspector", desc: "Inspect CSV column headers, row counts, and duplicate header names", path: web_csv_header_tool_path },
       { group: "Developer Utilities", title: "Text Case Converter", desc: "Convert identifiers between snake_case, kebab-case, PascalCase, and camelCase", path: web_text_case_tool_path },
-      { group: "Developer Utilities", title: "Timezone Offset Checker", desc: "Check UTC offset, DST status, and ISO-8601 timestamp for any time zone", path: web_timezone_offset_tool_path }
+      { group: "Developer Utilities", title: "Timezone Offset Checker", desc: "Check UTC offset, DST status, and ISO-8601 timestamp for any time zone", path: web_timezone_offset_tool_path },
+      { group: "Security & Audit", title: "Sitemap XML Generator", desc: "Generate valid sitemap.xml urlset markup from URL lists", path: web_sitemap_xml_tool_path },
+      { group: "Database & Schema", title: "Table Row Estimator", desc: "Inspect row counts across all 10 core application tables", path: web_table_row_audit_path },
+      { group: "Developer Utilities", title: "Regex Tester Tool", desc: "Test regular expression patterns and inspect capture groups", path: web_regex_tester_tool_path },
+      { group: "Security & Audit", title: "Hash Digest Generator", desc: "Compute SHA-256, SHA-512, and MD5 digests for text payloads", path: web_hash_digest_tool_path },
+      { group: "Developer Utilities", title: "IPv4 CIDR Range Calculator", desc: "Calculate first IP, last IP, and address count for IPv4 CIDR blocks", path: web_cidr_range_tool_path }
     ]
 
     filtered = if @query.present?
