@@ -604,7 +604,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Database & Schema", title: "Foreign Key Auditor", desc: "Inspect all database foreign keys, target tables, and delete rules", path: web_foreign_key_audit_path },
       { group: "Developer Utilities", title: "JSON Depth Analyzer", desc: "Measure maximum nesting depth, total keys, and arrays in JSON payloads", path: web_json_depth_tool_path },
       { group: "Developer Utilities", title: "Slugify Batch Tool", desc: "Convert multi-line titles into URL-safe lowercase kebab-case slugs", path: web_slugify_batch_path },
-      { group: "Developer Utilities", title: "Quarter Bounds Calculator", desc: "Compute start, end, total days, and business days for YYYY-Q1..Q4", path: web_quarter_bounds_path }
+      { group: "Developer Utilities", title: "Quarter Bounds Calculator", desc: "Compute start, end, total days, and business days for YYYY-Q1..Q4", path: web_quarter_bounds_path },
+      { group: "Security & Audit", title: "CORS Header Builder", desc: "Generate Access-Control-Allow-* HTTP headers for cross-origin APIs", path: web_cors_header_tool_path },
+      { group: "Database & Schema", title: "Primary Key Auditor", desc: "Inspect primary key columns and coverage across all database tables", path: web_primary_key_audit_path },
+      { group: "Developer Utilities", title: "YAML Syntax Validator", desc: "Validate YAML syntax and inspect top-level configuration keys", path: web_yaml_validator_path },
+      { group: "Developer Utilities", title: "Base64 Codec Tool", desc: "Encode and decode UTF-8 text payloads using strict Base64", path: web_base64_tool_path },
+      { group: "Developer Utilities", title: "ISO Week Number Calculator", desc: "Compute ISO-8601 week number, ISO year, day of year, and quarter", path: web_week_number_tool_path }
     ]
 
     filtered = if @query.present?

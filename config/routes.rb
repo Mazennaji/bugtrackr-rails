@@ -29,6 +29,7 @@ Rails.application.routes.draw do
     get "alive.json", to: "home#alive_json"
     get "status/up.json", to: "home#status_up_json"
     get "status/ready.json", to: "home#status_ready_json"
+    get "status/health.json", to: "home#status_health_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -521,6 +522,11 @@ Rails.application.routes.draw do
     get "json_depth_tool", to: "governance#json_depth_tool", as: :json_depth_tool
     get "slugify_batch", to: "governance#slugify_batch", as: :slugify_batch
     get "quarter_bounds", to: "governance#quarter_bounds", as: :quarter_bounds
+    get "cors_header_tool", to: "governance#cors_header_tool", as: :cors_header_tool
+    get "primary_key_audit", to: "governance#primary_key_audit", as: :primary_key_audit
+    get "yaml_validator", to: "governance#yaml_validator", as: :yaml_validator
+    get "base64_tool", to: "governance#base64_tool", as: :base64_tool
+    get "week_number_tool", to: "governance#week_number_tool", as: :week_number_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -613,6 +619,7 @@ Rails.application.routes.draw do
       get "webhook_stats", to: "metrics#webhook_stats"
       get "worklog_stats", to: "metrics#worklog_stats"
       get "comment_stats", to: "metrics#comment_stats"
+      get "attachment_stats", to: "metrics#attachment_stats"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"
