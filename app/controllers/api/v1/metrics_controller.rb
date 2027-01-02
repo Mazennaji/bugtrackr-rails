@@ -220,4 +220,14 @@ class Api::V1::MetricsController < ApplicationController
       total_bytes: ActiveStorage::Blob.sum(:byte_size)
     }
   end
+
+  def subtask_stats
+    total = Subtask.count
+    completed = Subtask.where(completed: true).count
+    render json: {
+      subtasks_total: total,
+      completed_subtasks: completed,
+      pending_subtasks: total - completed
+    }
+  end
 end

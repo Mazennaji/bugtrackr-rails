@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Column Nullability Auditor</h2>
+    <span class="status-pill online"><%= @null_audit[:not_null_columns] %>/<%= @null_audit[:total_columns] %> NOT NULL</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Table Name</th>
+          <th>Total Columns</th>
+          <th>NOT NULL</th>
+          <th>Nullable</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @null_audit[:entries].each do |entry| %>
+          <tr>
+            <td><code><%= entry[:table] %></code></td>
+            <td><%= entry[:total_columns] %></td>
+            <td><%= entry[:not_null_columns] %></td>
+            <td><%= entry[:nullable_columns] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

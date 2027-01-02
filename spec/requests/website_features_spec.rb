@@ -1011,4 +1011,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("blobs_total")
   end
+
+  it "supports cache control builder, nullability audit, hex color, word frequency, leap year, status/ping.json, and api subtask stats" do
+    get "/cache_control_tool", params: { mode: "private", max_age: "120" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Cache-Control: private, max-age=120")
+
+    get "/nullability_audit"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Column Nullability Auditor")
+
+    get "/hex_color_tool", params: { hex: "#3b82f6" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("rgb(59, 130, 246)")
+
+    get "/word_frequency_tool", params: { text: "bug bug fix" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("3 words")
+
+    get "/leap_year_tool", params: { year: "2028" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("366 days")
+
+    get "/status/ping.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["pong"]).to be(true)
+
+    get "/api/v1/subtask_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("subtasks_total")
+  end
 end

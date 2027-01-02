@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Cache-Control Header Builder</h2>
+    <span class="status-pill online"><%= @cache_ctrl[:mode] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_cache_control_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+    <label style="margin:0">Visibility
+      <select name="mode">
+        <% HttpCacheDirectiveBuilder::MODES.each do |m| %>
+          <option value="<%= m %>" <%= 'selected' if @cache_ctrl[:mode] == m %>><%= m %></option>
+        <% end %>
+      </select>
+    </label>
+    <label style="margin:0">Max-Age (s) <input type="number" name="max_age" value="<%= @cache_ctrl[:max_age] %>" min="0" style="width:100px" /></label>
+    <label style="margin:0">SWR (s) <input type="number" name="swr" value="<%= @cache_ctrl[:swr] %>" min="0" style="width:100px" /></label>
+    <button type="submit" class="btn btn-primary btn-sm">Build Header</button>
+  </form>
+
+  <div class="panel stack">
+    <label>Cache-Control Header
+      <input type="text" value="<%= @cache_ctrl[:header] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>
