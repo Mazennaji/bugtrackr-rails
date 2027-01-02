@@ -173,4 +173,9 @@ class Web::HomeController < Web::BaseController
   def status_info_json
     render json: { service: "bugtrackr", version: "1.0", status: "ok", timestamp: Time.current.iso8601 }, status: :ok
   end
+
+  def status_version_json
+    latest = ActiveRecord::Base.connection.select_value("SELECT MAX(version) FROM schema_migrations")
+    render json: { service: "bugtrackr", api_version: "v1", schema_version: latest.to_s }, status: :ok
+  end
 end

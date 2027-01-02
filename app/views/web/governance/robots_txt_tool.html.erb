@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>robots.txt Generator</h2>
+    <span class="status-pill online"><%= @robots[:rule_count] %> rules</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_robots_txt_tool_path %>" class="panel stack">
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+      <label style="margin:0">User-agent <input type="text" name="user_agent" value="<%= @robots[:user_agent] %>" style="width:140px;font-family:monospace" /></label>
+      <label style="margin:0;flex:1">Sitemap URL <input type="text" name="sitemap_url" value="<%= @sitemap_url %>" style="width:100%;font-family:monospace" /></label>
+      <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+    </div>
+    <label>Disallow Paths (one per line)
+      <textarea name="disallow_paths" rows="3" style="font-family:monospace;font-size:0.8rem"><%= @disallow_paths %></textarea>
+    </label>
+  </form>
+
+  <div class="panel stack">
+    <label>Generated robots.txt
+      <textarea rows="6" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem"><%= @robots[:content] %></textarea>
+    </label>
+  </div>
+</section>

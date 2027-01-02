@@ -1071,4 +1071,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("sprints_total")
   end
+
+  it "supports robots.txt generator, schema version audit, csv header inspector, text case converter, timezone offset, status/version.json, and api label stats" do
+    get "/robots_txt_tool", params: { user_agent: "Googlebot" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("User-agent: Googlebot")
+
+    get "/schema_version_audit"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Schema Version Checker")
+
+    get "/csv_header_tool", params: { csv_text: "a,b\n1,2" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2 columns")
+
+    get "/text_case_tool", params: { text: "BugTrackr API" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("bug_trackr_api")
+
+    get "/timezone_offset_tool", params: { zone: "UTC" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("+00:00")
+
+    get "/status/version.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["api_version"]).to eq("v1")
+
+    get "/api/v1/label_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("labels_total")
+  end
 end

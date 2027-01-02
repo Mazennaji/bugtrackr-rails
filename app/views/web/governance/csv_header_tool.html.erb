@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>CSV Header Inspector</h2>
+    <span class="status-pill <%= @csv_inspect[:valid] ? 'online' : 'offline' %>"><%= @csv_inspect[:valid] ? "#{@csv_inspect[:column_count]} columns" : 'Invalid' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_csv_header_tool_path %>" class="panel stack">
+    <label>CSV Input
+      <textarea name="csv_text" rows="5" style="font-family:monospace;font-size:0.8rem"><%= @csv_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Inspect CSV</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @csv_inspect[:valid] %>
+      <p>Columns: <strong><%= @csv_inspect[:column_count] %></strong> · Rows: <strong><%= @csv_inspect[:row_count] %></strong></p>
+      <p>Headers: <code><%= @csv_inspect[:headers].join(", ") %></code></p>
+      <% if @csv_inspect[:duplicate_headers].any? %>
+        <p class="muted">Duplicate headers: <code><%= @csv_inspect[:duplicate_headers].join(", ") %></code></p>
+      <% end %>
+    <% else %>
+      <p class="muted"><%= @csv_inspect[:error] %></p>
+    <% end %>
+  </div>
+</section>
