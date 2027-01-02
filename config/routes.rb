@@ -31,6 +31,7 @@ Rails.application.routes.draw do
     get "status/ready.json", to: "home#status_ready_json"
     get "status/health.json", to: "home#status_health_json"
     get "status/ping.json", to: "home#status_ping_json"
+    get "status/info.json", to: "home#status_info_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -533,6 +534,11 @@ Rails.application.routes.draw do
     get "hex_color_tool", to: "governance#hex_color_tool", as: :hex_color_tool
     get "word_frequency_tool", to: "governance#word_frequency_tool", as: :word_frequency_tool
     get "leap_year_tool", to: "governance#leap_year_tool", as: :leap_year_tool
+    get "nosniff_header_tool", to: "governance#nosniff_header_tool", as: :nosniff_header_tool
+    get "index_coverage_audit", to: "governance#index_coverage_audit", as: :index_coverage_audit
+    get "query_string_tool", to: "governance#query_string_tool", as: :query_string_tool
+    get "line_ending_tool", to: "governance#line_ending_tool", as: :line_ending_tool
+    get "epoch_duration_tool", to: "governance#epoch_duration_tool", as: :epoch_duration_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -627,6 +633,7 @@ Rails.application.routes.draw do
       get "comment_stats", to: "metrics#comment_stats"
       get "attachment_stats", to: "metrics#attachment_stats"
       get "subtask_stats", to: "metrics#subtask_stats"
+      get "sprint_stats", to: "metrics#sprint_stats"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

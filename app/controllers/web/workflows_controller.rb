@@ -614,7 +614,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Database & Schema", title: "Column Nullability Auditor", desc: "Audit NOT NULL vs nullable column counts across all database tables", path: web_nullability_audit_path },
       { group: "Developer Utilities", title: "Hex Color Converter", desc: "Convert 6-digit hex colors to RGB values and relative luminance", path: web_hex_color_tool_path },
       { group: "Developer Utilities", title: "Word Frequency Analyzer", desc: "Rank case-insensitive word frequencies across text or Markdown", path: web_word_frequency_tool_path },
-      { group: "Developer Utilities", title: "Leap Year Checker", desc: "Check leap year status, total days in year, and next leap year", path: web_leap_year_tool_path }
+      { group: "Developer Utilities", title: "Leap Year Checker", desc: "Check leap year status, total days in year, and next leap year", path: web_leap_year_tool_path },
+      { group: "Security & Audit", title: "Browser Isolation Header Tool", desc: "Generate X-Content-Type-Options, X-Frame-Options, and COOP headers", path: web_nosniff_header_tool_path },
+      { group: "Database & Schema", title: "Index Coverage Auditor", desc: "Inspect index counts and unique index coverage across all tables", path: web_index_coverage_audit_path },
+      { group: "Developer Utilities", title: "URL Query String Parser", desc: "Decode URL query parameters and produce a sorted normalized query", path: web_query_string_tool_path },
+      { group: "Developer Utilities", title: "Line Ending Normalizer", desc: "Count CRLF/LF endings and normalize multi-line text to LF or CRLF", path: web_line_ending_tool_path },
+      { group: "Developer Utilities", title: "Epoch Duration Formatter", desc: "Convert raw seconds into human-readable durations and milliseconds", path: web_epoch_duration_tool_path }
     ]
 
     filtered = if @query.present?
