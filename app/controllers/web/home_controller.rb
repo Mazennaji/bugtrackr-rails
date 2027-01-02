@@ -149,4 +149,8 @@ class Web::HomeController < Web::BaseController
     db_ok = ActiveRecord::Base.connection.active?
     render json: { ready: db_ok, database: db_ok }, status: (db_ok ? :ok : :service_unavailable)
   end
+
+  def alive_json
+    render json: { alive: true, service: "bugtrackr" }, status: :ok
+  end
 end

@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>URL Domain &amp; Subdomain Extractor</h2>
+    <span class="status-pill <%= @dom[:valid] ? 'online' : 'offline' %>"><%= @dom[:valid] ? @dom[:root_domain] : "Invalid URL" %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_domain_parser_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="url" value="<%= @dom_in %>" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Extract Domain</button>
+  </form>
+
+  <div class="panel stack">
+    <% if @dom[:valid] %>
+      <p><strong>Scheme:</strong> <code><%= @dom[:scheme] %></code> · <strong>Host:</strong> <code><%= @dom[:host] %></code> · <strong>Port:</strong> <code><%= @dom[:port] %></code></p>
+      <p><strong>Subdomain:</strong> <code><%= @dom[:subdomain] %></code> · <strong>Root Domain:</strong> <code><%= @dom[:root_domain] %></code> · <strong>TLD:</strong> <code><%= @dom[:tld] %></code></p>
+    <% else %>
+      <p style="color:#f87171"><%= @dom[:error] %></p>
+    <% end %>
+  </div>
+</section>

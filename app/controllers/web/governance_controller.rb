@@ -1777,4 +1777,34 @@ class Web::GovernanceController < Web::BaseController
       end_ms: params[:end_ms].presence || now_ms
     ).call
   end
+
+  def hsts_builder
+    @hsts = HstsHeaderBuilder.new(
+      max_age: params[:max_age].presence || 31_536_000,
+      include_subdomains: params[:subdomains].nil? ? true : params[:subdomains] == "1",
+      preload: params[:preload] == "1"
+    ).call
+  end
+
+  def timestamp_audit
+    @ts_audit = TimestampColumnsAuditor.new.call
+  end
+
+  def json_sort_tool
+    @jsort_in = params[:raw_json].presence || '["zebra","alpha","middle"]'
+    @jsort_desc = params[:desc] == "1"
+    @jsort = JsonArraySorter.new(raw_json: @jsort_in, descending: @jsort_desc).call
+  end
+
+  def domain_parser
+    @dom_in = params[:url].presence || "#{request.base_url}/api/v1/health"
+    @dom = UrlDomainExtractor.new(url: @dom_in).call
+  end
+
+  def uuid_batch_tool
+    @pid = PrefixedIdBatchGenerator.new(
+      prefix: params[:prefix].presence || "iss",
+      count: params[:count].presence || 5
+    ).call
+  end
 end

@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Prefixed ID Batch Generator</h2>
+    <span class="status-pill online"><%= @pid[:prefix] %>_ · <%= @pid[:count] %> IDs</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_uuid_batch_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Prefix <input type="text" name="prefix" value="<%= @pid[:prefix] %>" style="width:100px;font-family:monospace" /></label>
+    <label style="margin:0">Count <input type="number" name="count" value="<%= @pid[:count] %>" min="1" max="25" style="width:80px" /></label>
+    <button type="submit" class="btn btn-primary btn-sm">Generate IDs</button>
+  </form>
+
+  <div class="panel stack">
+    <% @pid[:ids].each do |id| %>
+      <input type="text" value="<%= id %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    <% end %>
+  </div>
+</section>

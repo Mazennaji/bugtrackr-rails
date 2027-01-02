@@ -589,7 +589,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "Nullable Columns Auditor", desc: "Scan database tables for nullable columns missing NOT NULL", path: web_nullable_audit_path },
       { group: "Exports, Files & Config", title: "JSON Minifier", desc: "Minify pretty JSON payloads and calculate byte savings", path: web_json_minify_path },
       { group: "Exports, Files & Config", title: "URL Path Segment Splitter", desc: "Split any URL path into indexed segments, depth, and extension", path: web_path_splitter_path },
-      { group: "Diagnostics & Runtime", title: "Millisecond Stopwatch Diff", desc: "Compute exact ms, seconds, and minutes between epoch ms timestamps", path: web_ms_diff_tool_path }
+      { group: "Diagnostics & Runtime", title: "Millisecond Stopwatch Diff", desc: "Compute exact ms, seconds, and minutes between epoch ms timestamps", path: web_ms_diff_tool_path },
+      { group: "Security & Audit", title: "HSTS Header Builder", desc: "Configure Strict-Transport-Security max-age, includeSubDomains, and preload", path: web_hsts_builder_path },
+      { group: "Diagnostics & Runtime", title: "Timestamp Columns Auditor", desc: "Verify created_at and updated_at audit columns across all tables", path: web_timestamp_audit_path },
+      { group: "Exports, Files & Config", title: "JSON Array Sorter", desc: "Sort JSON arrays ascending or descending with clean formatting", path: web_json_sort_tool_path },
+      { group: "Exports, Files & Config", title: "URL Domain Extractor", desc: "Extract scheme, subdomain, root domain, TLD, and port from URLs", path: web_domain_parser_path },
+      { group: "Security & Audit", title: "Prefixed ID Batch Generator", desc: "Generate batches of prefixed random identifiers for fixtures and APIs", path: web_uuid_batch_tool_path }
     ]
 
     filtered = if @query.present?

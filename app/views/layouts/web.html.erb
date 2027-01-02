@@ -414,6 +414,11 @@
 <li><a href="<%= web_json_minify_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_minify' %>">JSON Min</a></li>
 <li><a href="<%= web_path_splitter_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'path_splitter' %>">Path Split</a></li>
 <li><a href="<%= web_ms_diff_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'ms_diff_tool' %>">MS Diff</a></li>
+<li><a href="<%= web_hsts_builder_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'hsts_builder' %>">HSTS</a></li>
+<li><a href="<%= web_timestamp_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'timestamp_audit' %>">Timestamps</a></li>
+<li><a href="<%= web_json_sort_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'json_sort_tool' %>">Array Sort</a></li>
+<li><a href="<%= web_domain_parser_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'domain_parser' %>">Domain Info</a></li>
+<li><a href="<%= web_uuid_batch_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'uuid_batch_tool' %>">ID Batch</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>
