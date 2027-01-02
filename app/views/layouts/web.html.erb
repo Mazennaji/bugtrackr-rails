@@ -444,6 +444,11 @@
 <li><a href="<%= web_query_string_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'query_string_tool' %>">Query Parser</a></li>
 <li><a href="<%= web_line_ending_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'line_ending_tool' %>">Line Endings</a></li>
 <li><a href="<%= web_epoch_duration_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'epoch_duration_tool' %>">Epoch Duration</a></li>
+<li><a href="<%= web_robots_txt_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'robots_txt_tool' %>">robots.txt</a></li>
+<li><a href="<%= web_schema_version_audit_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'schema_version_audit' %>">Schema Version</a></li>
+<li><a href="<%= web_csv_header_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'csv_header_tool' %>">CSV Headers</a></li>
+<li><a href="<%= web_text_case_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'text_case_tool' %>">Case Converter</a></li>
+<li><a href="<%= web_timezone_offset_tool_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'timezone_offset_tool' %>">Timezone Offset</a></li>
               <% if current_user.admin? %>
                 <li><a href="<%= web_admin_path %>" class="nav-item nav-compact <%= 'active' if action_name == 'admin' %>">Admin Panel</a></li>
               <% end %>

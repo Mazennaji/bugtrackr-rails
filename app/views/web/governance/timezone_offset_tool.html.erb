@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Timezone Offset Checker</h2>
+    <span class="status-pill <%= @tz_check[:valid] ? 'online' : 'offline' %>"><%= @tz_check[:valid] ? @tz_check[:formatted_offset] : 'Invalid' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_timezone_offset_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Time Zone
+      <input type="text" name="zone" value="<%= @zone_input %>" style="width:200px;font-family:monospace" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Check Offset</button>
+  </form>
+
+  <div class="panel">
+    <% if @tz_check[:valid] %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.75rem">
+        <div><div class="muted">Zone</div><strong><%= @tz_check[:zone] %></strong></div>
+        <div><div class="muted">UTC Offset</div><strong><%= @tz_check[:formatted_offset] %></strong></div>
+        <div><div class="muted">DST Active</div><strong><%= @tz_check[:dst] ? "Yes" : "No" %></strong></div>
+        <div><div class="muted">ISO-8601</div><code><%= @tz_check[:iso8601] %></code></div>
+      </div>
+    <% else %>
+      <p class="muted"><%= @tz_check[:error] %></p>
+    <% end %>
+  </div>
+</section>

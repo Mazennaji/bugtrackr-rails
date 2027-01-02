@@ -619,7 +619,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Database & Schema", title: "Index Coverage Auditor", desc: "Inspect index counts and unique index coverage across all tables", path: web_index_coverage_audit_path },
       { group: "Developer Utilities", title: "URL Query String Parser", desc: "Decode URL query parameters and produce a sorted normalized query", path: web_query_string_tool_path },
       { group: "Developer Utilities", title: "Line Ending Normalizer", desc: "Count CRLF/LF endings and normalize multi-line text to LF or CRLF", path: web_line_ending_tool_path },
-      { group: "Developer Utilities", title: "Epoch Duration Formatter", desc: "Convert raw seconds into human-readable durations and milliseconds", path: web_epoch_duration_tool_path }
+      { group: "Developer Utilities", title: "Epoch Duration Formatter", desc: "Convert raw seconds into human-readable durations and milliseconds", path: web_epoch_duration_tool_path },
+      { group: "Security & Audit", title: "robots.txt Generator", desc: "Generate crawler robots.txt policies with disallow rules and sitemap", path: web_robots_txt_tool_path },
+      { group: "Database & Schema", title: "Schema Version Checker", desc: "Inspect applied database migration counts and latest schema version", path: web_schema_version_audit_path },
+      { group: "Developer Utilities", title: "CSV Header Inspector", desc: "Inspect CSV column headers, row counts, and duplicate header names", path: web_csv_header_tool_path },
+      { group: "Developer Utilities", title: "Text Case Converter", desc: "Convert identifiers between snake_case, kebab-case, PascalCase, and camelCase", path: web_text_case_tool_path },
+      { group: "Developer Utilities", title: "Timezone Offset Checker", desc: "Check UTC offset, DST status, and ISO-8601 timestamp for any time zone", path: web_timezone_offset_tool_path }
     ]
 
     filtered = if @query.present?

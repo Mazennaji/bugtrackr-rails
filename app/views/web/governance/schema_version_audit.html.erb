@@ -1,0 +1,26 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Schema Version Checker</h2>
+    <span class="status-pill online"><%= @schema_ver[:migration_count] %> migrations</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem">
+    <div><div class="muted">Applied Migrations</div><strong><%= @schema_ver[:migration_count] %></strong></div>
+    <div><div class="muted">Latest Version</div><code><%= @schema_ver[:latest_version] %></code></div>
+    <div><div class="muted">Tables</div><strong><%= @schema_ver[:table_count] %></strong></div>
+  </div>
+
+  <div class="panel">
+    <h3>Recent Applied Versions</h3>
+    <ul>
+      <% @schema_ver[:recent_versions].each do |ver| %>
+        <li><code><%= ver %></code></li>
+      <% end %>
+    </ul>
+  </div>
+</section>

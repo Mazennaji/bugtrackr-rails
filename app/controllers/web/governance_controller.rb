@@ -1940,4 +1940,32 @@ class Web::GovernanceController < Web::BaseController
     @seconds_input = params[:seconds].presence || "3661"
     @duration = EpochDurationFormatter.new(seconds: @seconds_input).call
   end
+
+  def robots_txt_tool
+    @disallow_paths = params[:disallow_paths].presence || "/admin\n/api/"
+    @sitemap_url = params[:sitemap_url].presence || "https://bugtrackr.dev/sitemap.xml"
+    @robots = RobotsTxtGenerator.new(
+      user_agent: params[:user_agent].presence || "*",
+      disallow_paths: @disallow_paths,
+      sitemap_url: @sitemap_url
+    ).call
+  end
+
+  def schema_version_audit
+    @schema_ver = SchemaVersionChecker.new.call
+  end
+
+  def csv_header_tool
+    @csv_input = params[:csv_text].presence || "id,title,priority\n1,Login Bug,high"
+    @csv_inspect = CsvHeaderInspector.new(csv_text: @csv_input).call
+  end
+
+  def text_case_tool
+    @case_result = TextCaseConverter.new(text: params[:text].presence || "BugTrackr Issue Sync").call
+  end
+
+  def timezone_offset_tool
+    @zone_input = params[:zone].presence || "UTC"
+    @tz_check = TimezoneOffsetChecker.new(zone_name: @zone_input).call
+  end
 end

@@ -1,0 +1,23 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Text Case Converter</h2>
+    <span class="status-pill online">4 formats</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_text_case_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0;flex:1">Input Text <input type="text" name="text" value="<%= @case_result[:input] %>" style="width:100%;font-family:monospace" /></label>
+    <button type="submit" class="btn btn-primary btn-sm">Convert</button>
+  </form>
+
+  <div class="panel stack">
+    <label>snake_case <input type="text" value="<%= @case_result[:snake_case] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" /></label>
+    <label>kebab-case <input type="text" value="<%= @case_result[:kebab_case] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" /></label>
+    <label>PascalCase <input type="text" value="<%= @case_result[:pascal_case] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" /></label>
+    <label>camelCase <input type="text" value="<%= @case_result[:camel_case] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" /></label>
+  </div>
+</section>

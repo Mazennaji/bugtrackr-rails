@@ -237,4 +237,11 @@ class Api::V1::MetricsController < ApplicationController
       active_sprints: Sprint.where(status: "active").count
     }
   end
+
+  def label_stats
+    render json: {
+      labels_total: Label.count,
+      assigned_labels_total: IssueLabel.count
+    }
+  end
 end
