@@ -161,4 +161,8 @@ class Web::HomeController < Web::BaseController
   def status_ready_json
     render json: { ready: true, service: "bugtrackr", timestamp: Time.current.iso8601 }, status: :ok
   end
+
+  def status_health_json
+    render json: { healthy: true, service: "bugtrackr", timestamp: Time.current.iso8601 }, status: :ok
+  end
 end

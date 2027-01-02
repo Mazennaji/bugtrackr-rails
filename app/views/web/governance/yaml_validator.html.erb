@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>YAML Syntax Validator</h2>
+    <span class="status-pill <%= @yaml_val[:valid] ? 'online' : 'offline' %>"><%= @yaml_val[:valid] ? 'Valid YAML' : 'Invalid' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_yaml_validator_path %>" class="panel stack">
+    <label>YAML Input
+      <textarea name="raw_yaml" rows="6" style="font-family:monospace;font-size:0.8rem"><%= @raw_yaml %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Validate YAML</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @yaml_val[:valid] %>
+      <p>Parsed type: <strong><%= @yaml_val[:type] %></strong> · Top-level keys (<%= @yaml_val[:top_key_count] %>): <code><%= @yaml_val[:top_keys].join(", ") %></code></p>
+    <% else %>
+      <p class="muted"><%= @yaml_val[:error] %></p>
+    <% end %>
+  </div>
+</section>

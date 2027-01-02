@@ -981,4 +981,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("comments_total")
   end
+
+  it "supports cors header builder, primary key audit, yaml validator, base64 codec, week number, status/health.json, and api attachment stats" do
+    get "/cors_header_tool", params: { origin: "https://client.dev" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Access-Control-Allow-Origin: https://client.dev")
+
+    get "/primary_key_audit"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Primary Key Auditor")
+
+    get "/yaml_validator", params: { raw_yaml: "name: bugtrackr" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Valid YAML")
+
+    get "/base64_tool", params: { text: "bugtrackr", mode: "encode" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("YnVndHJhY2ty")
+
+    get "/week_number_tool", params: { date: "2027-01-02" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2026-W53")
+
+    get "/status/health.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["healthy"]).to be(true)
+
+    get "/api/v1/attachment_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("blobs_total")
+  end
 end

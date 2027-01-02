@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Primary Key Auditor</h2>
+    <span class="status-pill online"><%= @pk_audit[:with_pk_count] %>/<%= @pk_audit[:table_count] %> with PK</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Table Name</th>
+          <th>Primary Key</th>
+          <th>Present</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @pk_audit[:entries].each do |entry| %>
+          <tr>
+            <td><code><%= entry[:table] %></code></td>
+            <td><code><%= entry[:primary_key] %></code></td>
+            <td><%= entry[:has_pk] ? "Yes" : "No" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

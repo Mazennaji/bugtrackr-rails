@@ -1,0 +1,36 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Base64 Codec Tool</h2>
+    <span class="status-pill <%= @b64[:valid] ? 'online' : 'offline' %>"><%= @b64[:mode].upcase %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_base64_tool_path %>" class="panel stack">
+    <div style="display:flex;gap:0.75rem;align-items:center">
+      <label style="margin:0">Mode
+        <select name="mode">
+          <option value="encode" <%= 'selected' if @b64[:mode] == 'encode' %>>Encode</option>
+          <option value="decode" <%= 'selected' if @b64[:mode] == 'decode' %>>Decode</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Run Codec</button>
+    </div>
+    <label>Input Text
+      <textarea name="text" rows="4" style="font-family:monospace;font-size:0.8rem"><%= @b64_input %></textarea>
+    </label>
+  </form>
+
+  <div class="panel stack">
+    <% if @b64[:valid] %>
+      <label>Output
+        <textarea rows="4" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem"><%= @b64[:output] %></textarea>
+      </label>
+    <% else %>
+      <p class="muted"><%= @b64[:error] %></p>
+    <% end %>
+  </div>
+</section>

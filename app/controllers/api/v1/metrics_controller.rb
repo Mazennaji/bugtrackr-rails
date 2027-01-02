@@ -212,4 +212,12 @@ class Api::V1::MetricsController < ApplicationController
       issues_with_comments: Comment.distinct.count(:issue_id)
     }
   end
+
+  def attachment_stats
+    render json: {
+      blobs_total: ActiveStorage::Blob.count,
+      attachments_total: ActiveStorage::Attachment.count,
+      total_bytes: ActiveStorage::Blob.sum(:byte_size)
+    }
+  end
 end

@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>ISO Week Number Calculator</h2>
+    <% if @week_calc[:valid] %>
+      <span class="status-pill online"><%= @week_calc[:iso_year] %>-W<%= format("%02d", @week_calc[:iso_week]) %></span>
+    <% else %>
+      <span class="status-pill offline">Invalid</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_week_number_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Date (YYYY-MM-DD)
+      <input type="text" name="date" value="<%= params[:date].presence || @week_calc[:date] %>" style="width:140px;font-family:monospace" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Calculate Week</button>
+  </form>
+
+  <div class="panel">
+    <% if @week_calc[:valid] %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.75rem">
+        <div><div class="muted">ISO Week</div><strong>W<%= format("%02d", @week_calc[:iso_week]) %></strong></div>
+        <div><div class="muted">ISO Year</div><strong><%= @week_calc[:iso_year] %></strong></div>
+        <div><div class="muted">Day of Year</div><strong><%= @week_calc[:day_of_year] %></strong></div>
+        <div><div class="muted">Quarter</div><strong>Q<%= @week_calc[:quarter] %></strong></div>
+      </div>
+    <% else %>
+      <p class="muted"><%= @week_calc[:error] %></p>
+    <% end %>
+  </div>
+</section>

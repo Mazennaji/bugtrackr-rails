@@ -1862,4 +1862,30 @@ class Web::GovernanceController < Web::BaseController
   def quarter_bounds
     @quarter_bounds = QuarterBoundsCalculator.new(quarter_str: params[:quarter]).call
   end
+
+  def cors_header_tool
+    @cors = CorsHeaderBuilder.new(
+      origin: params[:origin].presence || "https://app.bugtrackr.dev",
+      methods: params[:methods],
+      credentials: params[:credentials] == "1"
+    ).call
+  end
+
+  def primary_key_audit
+    @pk_audit = PrimaryKeyAuditor.new.call
+  end
+
+  def yaml_validator
+    @raw_yaml = params[:raw_yaml].presence || "service: bugtrackr\nversion: 1\n"
+    @yaml_val = YamlSyntaxValidator.new(raw_yaml: @raw_yaml).call
+  end
+
+  def base64_tool
+    @b64_input = params[:text].presence || "bugtrackr"
+    @b64 = Base64CodecTool.new(text: @b64_input, mode: params[:mode].presence || "encode").call
+  end
+
+  def week_number_tool
+    @week_calc = WeekNumberCalculator.new(date_str: params[:date]).call
+  end
 end
