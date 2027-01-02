@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>URL Path Segment Splitter</h2>
+    <span class="status-pill online">Depth <%= @path_out[:depth] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_path_splitter_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <input type="text" name="path" value="<%= @path_in %>" style="flex:1;font-family:monospace" />
+    <button type="submit" class="btn btn-primary btn-sm">Split Path</button>
+  </form>
+
+  <div class="panel stack">
+    <p><strong>Normalized:</strong> <code><%= @path_out[:normalized_path] %></code> · <strong>Extension:</strong> <code><%= @path_out[:extension] %></code></p>
+    <ol style="margin:0;padding-left:1.2rem">
+      <% @path_out[:segments].each do |seg| %>
+        <li><code><%= seg %></code></li>
+      <% end %>
+    </ol>
+  </div>
+</section>

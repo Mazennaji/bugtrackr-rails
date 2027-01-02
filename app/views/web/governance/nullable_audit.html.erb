@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Nullable Columns Auditor</h2>
+    <span class="status-pill online"><%= @nullable[:nullable_count] %> Nullable</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="data-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>Table</th>
+          <th>Column</th>
+          <th>SQL Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @nullable[:findings].each do |row| %>
+          <tr>
+            <td><code><%= row[:table] %></code></td>
+            <td><code><%= row[:column] %></code></td>
+            <td><code><%= row[:sql_type] %></code></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -584,7 +584,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Diagnostics & Runtime", title: "Column Type Distribution", desc: "Summarize SQL column type distribution across all tables", path: web_type_dist_path },
       { group: "Exports, Files & Config", title: "JSON Array Group-By Counter", desc: "Group JSON array objects by any key and count occurrences", path: web_json_groupby_path },
       { group: "Exports, Files & Config", title: "Batch Unique Slug Generator", desc: "Generate collision-free URL slugs from multi-line title lists", path: web_slug_batch_tool_path },
-      { group: "Security & Audit", title: "Color Shade & Tint Generator", desc: "Generate lighter tints and darker shades for any 6-digit hex color", path: web_color_shades_path }
+      { group: "Security & Audit", title: "Color Shade & Tint Generator", desc: "Generate lighter tints and darker shades for any 6-digit hex color", path: web_color_shades_path },
+      { group: "Security & Audit", title: "Content-Security-Policy Builder", desc: "Compose CSP directives into a ready-to-use HTTP security header", path: web_csp_builder_path },
+      { group: "Diagnostics & Runtime", title: "Nullable Columns Auditor", desc: "Scan database tables for nullable columns missing NOT NULL", path: web_nullable_audit_path },
+      { group: "Exports, Files & Config", title: "JSON Minifier", desc: "Minify pretty JSON payloads and calculate byte savings", path: web_json_minify_path },
+      { group: "Exports, Files & Config", title: "URL Path Segment Splitter", desc: "Split any URL path into indexed segments, depth, and extension", path: web_path_splitter_path },
+      { group: "Diagnostics & Runtime", title: "Millisecond Stopwatch Diff", desc: "Compute exact ms, seconds, and minutes between epoch ms timestamps", path: web_ms_diff_tool_path }
     ]
 
     filtered = if @query.present?
