@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Hex Color Converter</h2>
+    <span class="status-pill <%= @hex_color[:valid] ? 'online' : 'offline' %>"><%= @hex_color[:valid] ? @hex_color[:hex] : 'Invalid' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_hex_color_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Hex Color <input type="text" name="hex" value="<%= @hex_input %>" style="width:120px;font-family:monospace" /></label>
+    <button type="submit" class="btn btn-primary btn-sm">Convert</button>
+  </form>
+
+  <div class="panel">
+    <% if @hex_color[:valid] %>
+      <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+        <span style="width:36px;height:36px;border-radius:6px;border:1px solid #334155;background:<%= @hex_color[:hex] %>"></span>
+        <div><div class="muted">RGB</div><code><%= @hex_color[:rgb] %></code></div>
+        <div><div class="muted">Luminance</div><strong><%= @hex_color[:luminance] %></strong></div>
+      </div>
+    <% else %>
+      <p class="muted"><%= @hex_color[:error] %></p>
+    <% end %>
+  </div>
+</section>

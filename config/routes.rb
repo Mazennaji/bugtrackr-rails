@@ -30,6 +30,7 @@ Rails.application.routes.draw do
     get "status/up.json", to: "home#status_up_json"
     get "status/ready.json", to: "home#status_ready_json"
     get "status/health.json", to: "home#status_health_json"
+    get "status/ping.json", to: "home#status_ping_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -527,6 +528,11 @@ Rails.application.routes.draw do
     get "yaml_validator", to: "governance#yaml_validator", as: :yaml_validator
     get "base64_tool", to: "governance#base64_tool", as: :base64_tool
     get "week_number_tool", to: "governance#week_number_tool", as: :week_number_tool
+    get "cache_control_tool", to: "governance#cache_control_tool", as: :cache_control_tool
+    get "nullability_audit", to: "governance#nullability_audit", as: :nullability_audit
+    get "hex_color_tool", to: "governance#hex_color_tool", as: :hex_color_tool
+    get "word_frequency_tool", to: "governance#word_frequency_tool", as: :word_frequency_tool
+    get "leap_year_tool", to: "governance#leap_year_tool", as: :leap_year_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -620,6 +626,7 @@ Rails.application.routes.draw do
       get "worklog_stats", to: "metrics#worklog_stats"
       get "comment_stats", to: "metrics#comment_stats"
       get "attachment_stats", to: "metrics#attachment_stats"
+      get "subtask_stats", to: "metrics#subtask_stats"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

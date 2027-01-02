@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Leap Year Checker</h2>
+    <% if @leap_check[:valid] %>
+      <span class="status-pill online"><%= @leap_check[:year] %> · <%= @leap_check[:days_in_year] %> days</span>
+    <% else %>
+      <span class="status-pill offline">Invalid</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_leap_year_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Year
+      <input type="text" name="year" value="<%= params[:year].presence || @leap_check[:year] %>" style="width:100px;font-family:monospace" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Check Year</button>
+  </form>
+
+  <div class="panel">
+    <% if @leap_check[:valid] %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.75rem">
+        <div><div class="muted">Leap Year</div><strong><%= @leap_check[:leap_year] ? "Yes" : "No" %></strong></div>
+        <div><div class="muted">Days in Year</div><strong><%= @leap_check[:days_in_year] %></strong></div>
+        <div><div class="muted">Next Leap Year</div><strong><%= @leap_check[:next_leap_year] %></strong></div>
+      </div>
+    <% else %>
+      <p class="muted"><%= @leap_check[:error] %></p>
+    <% end %>
+  </div>
+</section>

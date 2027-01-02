@@ -1888,4 +1888,30 @@ class Web::GovernanceController < Web::BaseController
   def week_number_tool
     @week_calc = WeekNumberCalculator.new(date_str: params[:date]).call
   end
+
+  def cache_control_tool
+    @cache_ctrl = HttpCacheDirectiveBuilder.new(
+      mode: params[:mode].presence || "public",
+      max_age: params[:max_age].presence || 300,
+      swr: params[:swr].presence || 60
+    ).call
+  end
+
+  def nullability_audit
+    @null_audit = NullabilityAuditor.new.call
+  end
+
+  def hex_color_tool
+    @hex_input = params[:hex].presence || "#3b82f6"
+    @hex_color = HexColorConverter.new(hex: @hex_input).call
+  end
+
+  def word_frequency_tool
+    @freq_text = params[:text].presence || "bug fix sprint release bug triage fix"
+    @word_freq = WordFrequencyAnalyzer.new(text: @freq_text).call
+  end
+
+  def leap_year_tool
+    @leap_check = LeapYearChecker.new(year: params[:year]).call
+  end
 end

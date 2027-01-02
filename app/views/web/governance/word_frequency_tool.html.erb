@@ -1,0 +1,39 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Word Frequency Analyzer</h2>
+    <span class="status-pill online"><%= @word_freq[:total_words] %> words · <%= @word_freq[:unique_words] %> unique</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_word_frequency_tool_path %>" class="panel stack">
+    <label>Text Input
+      <textarea name="text" rows="5" style="font-family:monospace;font-size:0.8rem"><%= @freq_text %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Analyze Words</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Token</th>
+          <th>Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @word_freq[:top_words].each do |row| %>
+          <tr>
+            <td><code><%= row[:word] %></code></td>
+            <td><%= row[:count] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

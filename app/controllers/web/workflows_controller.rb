@@ -609,7 +609,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Database & Schema", title: "Primary Key Auditor", desc: "Inspect primary key columns and coverage across all database tables", path: web_primary_key_audit_path },
       { group: "Developer Utilities", title: "YAML Syntax Validator", desc: "Validate YAML syntax and inspect top-level configuration keys", path: web_yaml_validator_path },
       { group: "Developer Utilities", title: "Base64 Codec Tool", desc: "Encode and decode UTF-8 text payloads using strict Base64", path: web_base64_tool_path },
-      { group: "Developer Utilities", title: "ISO Week Number Calculator", desc: "Compute ISO-8601 week number, ISO year, day of year, and quarter", path: web_week_number_tool_path }
+      { group: "Developer Utilities", title: "ISO Week Number Calculator", desc: "Compute ISO-8601 week number, ISO year, day of year, and quarter", path: web_week_number_tool_path },
+      { group: "Security & Audit", title: "Cache-Control Header Builder", desc: "Generate Cache-Control HTTP headers with max-age and stale-while-revalidate", path: web_cache_control_tool_path },
+      { group: "Database & Schema", title: "Column Nullability Auditor", desc: "Audit NOT NULL vs nullable column counts across all database tables", path: web_nullability_audit_path },
+      { group: "Developer Utilities", title: "Hex Color Converter", desc: "Convert 6-digit hex colors to RGB values and relative luminance", path: web_hex_color_tool_path },
+      { group: "Developer Utilities", title: "Word Frequency Analyzer", desc: "Rank case-insensitive word frequencies across text or Markdown", path: web_word_frequency_tool_path },
+      { group: "Developer Utilities", title: "Leap Year Checker", desc: "Check leap year status, total days in year, and next leap year", path: web_leap_year_tool_path }
     ]
 
     filtered = if @query.present?
