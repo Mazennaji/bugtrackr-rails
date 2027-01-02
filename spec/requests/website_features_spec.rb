@@ -1041,4 +1041,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("subtasks_total")
   end
+
+  it "supports nosniff header tool, index coverage audit, query string parser, line ending normalizer, epoch duration, status/info.json, and api sprint stats" do
+    get "/nosniff_header_tool", params: { frame_option: "SAMEORIGIN" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("X-Frame-Options: SAMEORIGIN")
+
+    get "/index_coverage_audit"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Index Coverage Auditor")
+
+    get "/query_string_tool", params: { raw_query: "?b=2&a=1" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("a=1&amp;b=2")
+
+    get "/line_ending_tool", params: { text: "a\nb", target: "crlf" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("CRLF")
+
+    get "/epoch_duration_tool", params: { seconds: "3661" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("1h 1m 1s")
+
+    get "/status/info.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["status"]).to eq("ok")
+
+    get "/api/v1/sprint_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("sprints_total")
+  end
 end

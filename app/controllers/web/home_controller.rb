@@ -169,4 +169,8 @@ class Web::HomeController < Web::BaseController
   def status_ping_json
     render json: { pong: true, service: "bugtrackr", timestamp: Time.current.iso8601 }, status: :ok
   end
+
+  def status_info_json
+    render json: { service: "bugtrackr", version: "1.0", status: "ok", timestamp: Time.current.iso8601 }, status: :ok
+  end
 end

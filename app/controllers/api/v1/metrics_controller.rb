@@ -230,4 +230,11 @@ class Api::V1::MetricsController < ApplicationController
       pending_subtasks: total - completed
     }
   end
+
+  def sprint_stats
+    render json: {
+      sprints_total: Sprint.count,
+      active_sprints: Sprint.where(status: "active").count
+    }
+  end
 end

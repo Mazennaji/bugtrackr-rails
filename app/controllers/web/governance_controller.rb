@@ -1914,4 +1914,30 @@ class Web::GovernanceController < Web::BaseController
   def leap_year_tool
     @leap_check = LeapYearChecker.new(year: params[:year]).call
   end
+
+  def nosniff_header_tool
+    @nosniff = XContentTypeHeaderTool.new(
+      frame_option: params[:frame_option].presence || "DENY",
+      coop: params[:coop].presence || "same-origin"
+    ).call
+  end
+
+  def index_coverage_audit
+    @index_audit = IndexCoverageAuditor.new.call
+  end
+
+  def query_string_tool
+    @raw_query = params[:raw_query].presence || "?status=open&priority=high"
+    @qs = UrlQueryStringParser.new(raw_query: @raw_query).call
+  end
+
+  def line_ending_tool
+    @eol_input = params[:text].presence || "line1\r\nline2\n"
+    @eol = LineEndingNormalizer.new(text: @eol_input, target: params[:target].presence || "lf").call
+  end
+
+  def epoch_duration_tool
+    @seconds_input = params[:seconds].presence || "3661"
+    @duration = EpochDurationFormatter.new(seconds: @seconds_input).call
+  end
 end

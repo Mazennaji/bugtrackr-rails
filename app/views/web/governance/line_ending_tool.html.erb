@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Line Ending Normalizer</h2>
+    <span class="status-pill online"><%= @eol[:target].upcase %> · CRLF: <%= @eol[:crlf_count] %> · LF: <%= @eol[:lf_only_count] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_line_ending_tool_path %>" class="panel stack">
+    <div style="display:flex;gap:0.75rem;align-items:center">
+      <label style="margin:0">Target
+        <select name="target">
+          <option value="lf" <%= 'selected' if @eol[:target] == 'lf' %>>LF (\n)</option>
+          <option value="crlf" <%= 'selected' if @eol[:target] == 'crlf' %>>CRLF (\r\n)</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Normalize</button>
+    </div>
+    <label>Input Text
+      <textarea name="text" rows="4" style="font-family:monospace;font-size:0.8rem"><%= @eol_input %></textarea>
+    </label>
+  </form>
+
+  <div class="panel stack">
+    <label>Normalized Output
+      <textarea rows="4" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem"><%= @eol[:normalized] %></textarea>
+    </label>
+  </div>
+</section>

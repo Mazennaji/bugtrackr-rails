@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Index Coverage Auditor</h2>
+    <span class="status-pill online"><%= @index_audit[:total_indexes] %> indexes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Table Name</th>
+          <th>Indexes</th>
+          <th>Unique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @index_audit[:entries].each do |entry| %>
+          <tr>
+            <td><code><%= entry[:table] %></code></td>
+            <td><%= entry[:index_count] %></td>
+            <td><%= entry[:unique_count] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

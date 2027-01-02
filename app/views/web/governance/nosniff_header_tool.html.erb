@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Browser Isolation Header Tool</h2>
+    <span class="status-pill online"><%= @nosniff[:frame_option] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_nosniff_header_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+    <label style="margin:0">X-Frame-Options
+      <select name="frame_option">
+        <% XContentTypeHeaderTool::FRAME_OPTIONS.each do |opt| %>
+          <option value="<%= opt %>" <%= 'selected' if @nosniff[:frame_option] == opt %>><%= opt %></option>
+        <% end %>
+      </select>
+    </label>
+    <label style="margin:0">COOP
+      <select name="coop">
+        <% XContentTypeHeaderTool::COOP_OPTIONS.each do |opt| %>
+          <option value="<%= opt %>" <%= 'selected' if @nosniff[:coop] == opt %>><%= opt %></option>
+        <% end %>
+      </select>
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Generate Headers</button>
+  </form>
+
+  <div class="panel stack">
+    <% @nosniff[:headers].each do |header| %>
+      <input type="text" value="<%= header %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    <% end %>
+  </div>
+</section>
