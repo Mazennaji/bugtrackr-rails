@@ -25,6 +25,7 @@ Rails.application.routes.draw do
     get "info.json", to: "home#info_json"
     get "heartbeat.json", to: "home#heartbeat_json"
     get "ok.txt", to: "home#ok_txt"
+    get "ready.json", to: "home#ready_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -497,6 +498,11 @@ Rails.application.routes.draw do
     get "json_groupby", to: "governance#json_groupby", as: :json_groupby
     get "slug_batch_tool", to: "governance#slug_batch_tool", as: :slug_batch_tool
     get "color_shades", to: "governance#color_shades", as: :color_shades
+    get "csp_builder", to: "governance#csp_builder", as: :csp_builder
+    get "nullable_audit", to: "governance#nullable_audit", as: :nullable_audit
+    get "json_minify", to: "governance#json_minify", as: :json_minify
+    get "path_splitter", to: "governance#path_splitter", as: :path_splitter
+    get "ms_diff_tool", to: "governance#ms_diff_tool", as: :ms_diff_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -585,6 +591,7 @@ Rails.application.routes.draw do
       get "priorities", to: "metrics#priorities"
       get "activity_stats", to: "metrics#activity_stats"
       get "storage_stats", to: "metrics#storage_stats"
+      get "team_counts", to: "metrics#team_counts"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

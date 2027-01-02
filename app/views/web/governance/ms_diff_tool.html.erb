@@ -1,0 +1,22 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Unix Millisecond Stopwatch Diff</h2>
+    <span class="status-pill online"><%= @ms_diff[:diff_ms] %> ms</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_ms_diff_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Start (ms) <input type="number" name="start_ms" value="<%= @ms_diff[:start_ms] %>" style="width:170px;font-family:monospace" /></label>
+    <label style="margin:0">End (ms) <input type="number" name="end_ms" value="<%= @ms_diff[:end_ms] %>" style="width:170px;font-family:monospace" /></label>
+    <button type="submit" class="btn btn-primary btn-sm">Diff</button>
+  </form>
+
+  <div class="panel stack">
+    <p><strong>Milliseconds:</strong> <code><%= @ms_diff[:diff_ms] %> ms</code></p>
+    <p><strong>Seconds:</strong> <code><%= @ms_diff[:diff_seconds] %> s</code> · <strong>Minutes:</strong> <code><%= @ms_diff[:diff_minutes] %> min</code></p>
+  </div>
+</section>

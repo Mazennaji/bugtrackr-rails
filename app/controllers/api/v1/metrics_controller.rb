@@ -176,4 +176,12 @@ class Api::V1::MetricsController < ApplicationController
       total_bytes: ActiveStorage::Blob.sum(:byte_size)
     }
   end
+
+  def team_counts
+    render json: {
+      teams_total: Team.count,
+      memberships_total: TeamMember.count,
+      invitations_total: TeamInvitation.count
+    }
+  end
 end

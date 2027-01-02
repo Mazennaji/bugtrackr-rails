@@ -861,4 +861,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("blobs_count")
   end
+
+  it "supports csp builder, nullable audit, json minify, path splitter, ms diff tool, ready.json, and api team counts" do
+    get web_csp_builder_path(default_src: "'self'")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Content-Security-Policy:")
+
+    get web_nullable_audit_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Nullable Columns Auditor")
+
+    get web_json_minify_path(raw_json: '{ "a": 1 }')
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("{&quot;a&quot;:1}")
+
+    get web_path_splitter_path(path: "/api/v1/health")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Depth 3")
+
+    get web_ms_diff_tool_path(start_ms: 1000, end_ms: 2500)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("1500 ms")
+
+    get "/ready.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["ready"]).to be(true)
+
+    get "/api/v1/team_counts"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("teams_total")
+  end
 end

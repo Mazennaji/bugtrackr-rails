@@ -144,4 +144,9 @@ class Web::HomeController < Web::BaseController
   def ok_txt
     render plain: "ok\n", content_type: "text/plain; charset=utf-8"
   end
+
+  def ready_json
+    db_ok = ActiveRecord::Base.connection.active?
+    render json: { ready: db_ok, database: db_ok }, status: (db_ok ? :ok : :service_unavailable)
+  end
 end

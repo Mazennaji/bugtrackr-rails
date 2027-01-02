@@ -1742,4 +1742,39 @@ class Web::GovernanceController < Web::BaseController
     @shades_in = params[:hex].presence || "#ef4444"
     @shades = ColorShadeGenerator.new(hex: @shades_in).call
   end
+
+  def csp_builder
+    @csp_def = params[:default_src].presence || "'self'"
+    @csp_scr = params[:script_src].presence || "'self'"
+    @csp_img = params[:img_src].presence || "'self' data:"
+    @csp_conn = params[:connect_src].presence || "'self'"
+    @csp = CspPolicyBuilder.new(
+      default_src: @csp_def,
+      script_src: @csp_scr,
+      img_src: @csp_img,
+      connect_src: @csp_conn
+    ).call
+  end
+
+  def nullable_audit
+    @nullable = NullableColumnsAuditor.new.call
+  end
+
+  def json_minify
+    @min_in = params[:raw_json].presence || "{\n  \"status\": \"ok\",\n  \"items\": [1, 2]\n}"
+    @min = JsonMinifierTool.new(raw_json: @min_in).call
+  end
+
+  def path_splitter
+    @path_in = params[:path].presence || "/api/v1/teams/1/projects/2/issues/3"
+    @path_out = UrlPathSplitter.new(path: @path_in).call
+  end
+
+  def ms_diff_tool
+    now_ms = (Time.current.to_f * 1000).round
+    @ms_diff = MillisecondDiffCalculator.new(
+      start_ms: params[:start_ms].presence || (now_ms - 15_500),
+      end_ms: params[:end_ms].presence || now_ms
+    ).call
+  end
 end

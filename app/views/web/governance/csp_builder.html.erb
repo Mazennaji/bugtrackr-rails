@@ -1,0 +1,24 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Content-Security-Policy Builder</h2>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_csp_builder_path %>" class="panel stack">
+    <label>default-src <input type="text" name="default_src" value="<%= @csp_def %>" style="font-family:monospace" /></label>
+    <label>script-src <input type="text" name="script_src" value="<%= @csp_scr %>" style="font-family:monospace" /></label>
+    <label>img-src <input type="text" name="img_src" value="<%= @csp_img %>" style="font-family:monospace" /></label>
+    <label>connect-src <input type="text" name="connect_src" value="<%= @csp_conn %>" style="font-family:monospace" /></label>
+    <div><button type="submit" class="btn btn-primary btn-sm">Build Policy</button></div>
+  </form>
+
+  <div class="panel stack">
+    <label>CSP Header
+      <input type="text" value="<%= @csp[:header] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>
