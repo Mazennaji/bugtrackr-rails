@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>JSON Depth Analyzer</h2>
+    <span class="status-pill <%= @json_depth[:valid] ? 'online' : 'offline' %>"><%= @json_depth[:valid] ? "Depth #{@json_depth[:max_depth]}" : 'Invalid' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_json_depth_tool_path %>" class="panel stack">
+    <label>JSON Payload
+      <textarea name="raw_json" rows="5" style="font-family:monospace;font-size:0.8rem"><%= @raw_json %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Analyze Depth</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @json_depth[:valid] %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.75rem">
+        <div><div class="muted">Max Depth</div><strong><%= @json_depth[:max_depth] %></strong></div>
+        <div><div class="muted">Total Keys</div><strong><%= @json_depth[:keys] %></strong></div>
+        <div><div class="muted">Arrays</div><strong><%= @json_depth[:arrays] %></strong></div>
+      </div>
+    <% else %>
+      <p class="muted"><%= @json_depth[:error] %></p>
+    <% end %>
+  </div>
+</section>

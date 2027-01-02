@@ -1,0 +1,34 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Foreign Key Auditor</h2>
+    <span class="status-pill online"><%= @fk_audit[:foreign_key_count] %> foreign keys</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>From Table</th>
+          <th>Column</th>
+          <th>To Table</th>
+          <th>On Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @fk_audit[:entries].each do |fk| %>
+          <tr>
+            <td><code><%= fk[:from_table] %></code></td>
+            <td><code><%= fk[:column] %></code></td>
+            <td><code><%= fk[:to_table] %></code></td>
+            <td><%= fk[:on_delete] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

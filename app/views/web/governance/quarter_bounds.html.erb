@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Quarter Bounds Calculator</h2>
+    <% if @quarter_bounds[:valid] %>
+      <span class="status-pill online"><%= @quarter_bounds[:quarter] %> · <%= @quarter_bounds[:business_days] %> business days</span>
+    <% else %>
+      <span class="status-pill offline">Invalid</span>
+    <% end %>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_quarter_bounds_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center">
+    <label style="margin:0">Quarter (YYYY-Q1..Q4)
+      <input type="text" name="quarter" value="<%= params[:quarter].presence || @quarter_bounds[:quarter] %>" style="width:120px;font-family:monospace" />
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Calculate Bounds</button>
+  </form>
+
+  <div class="panel">
+    <% if @quarter_bounds[:valid] %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.75rem">
+        <div><div class="muted">Start Date</div><strong><%= @quarter_bounds[:start_date] %></strong></div>
+        <div><div class="muted">End Date</div><strong><%= @quarter_bounds[:end_date] %></strong></div>
+        <div><div class="muted">Total Days</div><strong><%= @quarter_bounds[:total_days] %></strong></div>
+        <div><div class="muted">Business Days</div><strong><%= @quarter_bounds[:business_days] %></strong></div>
+      </div>
+    <% else %>
+      <p class="muted"><%= @quarter_bounds[:error] %></p>
+    <% end %>
+  </div>
+</section>

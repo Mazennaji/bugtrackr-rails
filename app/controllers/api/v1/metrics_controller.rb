@@ -205,4 +205,11 @@ class Api::V1::MetricsController < ApplicationController
       avg_minutes: avg_minutes
     }
   end
+
+  def comment_stats
+    render json: {
+      comments_total: Comment.count,
+      issues_with_comments: Comment.distinct.count(:issue_id)
+    }
+  end
 end

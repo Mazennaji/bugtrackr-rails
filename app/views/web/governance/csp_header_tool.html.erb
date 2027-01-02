@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>CSP Header Builder</h2>
+    <span class="status-pill online"><%= @csp[:directives].size %> directives</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_csp_header_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+    <% [ ["default_src", "default-src", "'self'"], ["script_src", "script-src", "'self'"], ["img_src", "img-src", "'self'"], ["frame_ancestors", "frame-ancestors", "'none'"] ].each do |param_key, label_text, default_val| %>
+      <label style="margin:0"><%= label_text %>
+        <select name="<%= param_key %>">
+          <% CspHeaderBuilder::SOURCES.each do |src| %>
+            <option value="<%= src %>" <%= 'selected' if (params[param_key].presence || default_val) == src %>><%= src %></option>
+          <% end %>
+        </select>
+      </label>
+    <% end %>
+    <button type="submit" class="btn btn-primary btn-sm">Build CSP</button>
+  </form>
+
+  <div class="panel stack">
+    <label>Content-Security-Policy Header
+      <input type="text" value="<%= @csp[:header] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    </label>
+  </div>
+</section>
