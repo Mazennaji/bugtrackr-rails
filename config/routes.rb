@@ -28,6 +28,7 @@ Rails.application.routes.draw do
     get "ready.json", to: "home#ready_json"
     get "alive.json", to: "home#alive_json"
     get "status/up.json", to: "home#status_up_json"
+    get "status/ready.json", to: "home#status_ready_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -515,6 +516,11 @@ Rails.application.routes.draw do
     get "json_remap", to: "governance#json_remap", as: :json_remap
     get "md_stats", to: "governance#md_stats", as: :md_stats
     get "month_bounds", to: "governance#month_bounds", as: :month_bounds
+    get "csp_header_tool", to: "governance#csp_header_tool", as: :csp_header_tool
+    get "foreign_key_audit", to: "governance#foreign_key_audit", as: :foreign_key_audit
+    get "json_depth_tool", to: "governance#json_depth_tool", as: :json_depth_tool
+    get "slugify_batch", to: "governance#slugify_batch", as: :slugify_batch
+    get "quarter_bounds", to: "governance#quarter_bounds", as: :quarter_bounds
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -606,6 +612,7 @@ Rails.application.routes.draw do
       get "team_counts", to: "metrics#team_counts"
       get "webhook_stats", to: "metrics#webhook_stats"
       get "worklog_stats", to: "metrics#worklog_stats"
+      get "comment_stats", to: "metrics#comment_stats"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

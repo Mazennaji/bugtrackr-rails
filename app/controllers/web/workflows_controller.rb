@@ -599,7 +599,12 @@ class Web::WorkflowsController < Web::BaseController
       { group: "Database & Schema", title: "Table Naming Auditor", desc: "Audit database table names for snake_case conventions and length", path: web_table_naming_audit_path },
       { group: "Developer Utilities", title: "JSON Key Remapper", desc: "Rename a specified key across a JSON object or array of objects", path: web_json_remap_path },
       { group: "Developer Utilities", title: "Markdown Stats Analyzer", desc: "Count lines, headings, list items, code fences, and links in Markdown", path: web_md_stats_path },
-      { group: "Developer Utilities", title: "Month Bounds Calculator", desc: "Compute start-of-month, end-of-month, and business days for YYYY-MM", path: web_month_bounds_path }
+      { group: "Developer Utilities", title: "Month Bounds Calculator", desc: "Compute start-of-month, end-of-month, and business days for YYYY-MM", path: web_month_bounds_path },
+      { group: "Security & Audit", title: "CSP Header Builder", desc: "Build Content-Security-Policy HTTP headers for safe browser execution", path: web_csp_header_tool_path },
+      { group: "Database & Schema", title: "Foreign Key Auditor", desc: "Inspect all database foreign keys, target tables, and delete rules", path: web_foreign_key_audit_path },
+      { group: "Developer Utilities", title: "JSON Depth Analyzer", desc: "Measure maximum nesting depth, total keys, and arrays in JSON payloads", path: web_json_depth_tool_path },
+      { group: "Developer Utilities", title: "Slugify Batch Tool", desc: "Convert multi-line titles into URL-safe lowercase kebab-case slugs", path: web_slugify_batch_path },
+      { group: "Developer Utilities", title: "Quarter Bounds Calculator", desc: "Compute start, end, total days, and business days for YYYY-Q1..Q4", path: web_quarter_bounds_path }
     ]
 
     filtered = if @query.present?

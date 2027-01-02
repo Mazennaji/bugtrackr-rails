@@ -1835,4 +1835,31 @@ class Web::GovernanceController < Web::BaseController
   def month_bounds
     @month_bounds = MonthBoundsCalculator.new(month_str: params[:month]).call
   end
+
+  def csp_header_tool
+    @csp = CspHeaderBuilder.new(
+      default_src: params[:default_src].presence || "'self'",
+      script_src: params[:script_src].presence || "'self'",
+      img_src: params[:img_src].presence || "'self'",
+      frame_ancestors: params[:frame_ancestors].presence || "'none'"
+    ).call
+  end
+
+  def foreign_key_audit
+    @fk_audit = ForeignKeyAuditor.new.call
+  end
+
+  def json_depth_tool
+    @raw_json = params[:raw_json].presence || '{"issue": {"labels": ["bug", "urgent"]}}'
+    @json_depth = JsonDepthAnalyzer.new(raw_json: @raw_json).call
+  end
+
+  def slugify_batch
+    @lines_text = params[:lines_text].presence || "Fix Login Bug\nAdd Webhook Retry"
+    @slug_batch = SlugifyBatchTool.new(lines_text: @lines_text).call
+  end
+
+  def quarter_bounds
+    @quarter_bounds = QuarterBoundsCalculator.new(quarter_str: params[:quarter]).call
+  end
 end

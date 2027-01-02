@@ -951,4 +951,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("worklogs_total")
   end
+
+  it "supports csp header builder, foreign key audit, json depth, slugify batch, quarter bounds, status/ready.json, and api comment stats" do
+    get "/csp_header_tool", params: { default_src: "https:" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("default-src https:")
+
+    get "/foreign_key_audit"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Foreign Key Auditor")
+
+    get "/json_depth_tool", params: { raw_json: '{"a": [1, 2]}' }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Depth 3")
+
+    get "/slugify_batch", params: { lines_text: "Hello World" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("hello-world")
+
+    get "/quarter_bounds", params: { quarter: "2027-Q1" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2027-03-31")
+
+    get "/status/ready.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["ready"]).to be(true)
+
+    get "/api/v1/comment_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("comments_total")
+  end
 end
