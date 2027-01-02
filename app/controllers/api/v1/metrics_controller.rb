@@ -251,4 +251,12 @@ class Api::V1::MetricsController < ApplicationController
       watched_issues_count: IssueWatcher.distinct.count(:issue_id)
     }
   end
+
+  def activity_counts
+    render json: {
+      activities_total: Activity.count,
+      notifications_total: Notification.count,
+      unread_notifications: Notification.unread.count
+    }
+  end
 end

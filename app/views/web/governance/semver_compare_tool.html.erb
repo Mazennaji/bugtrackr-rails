@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>SemVer Comparator</h2>
+    <span class="status-pill <%= @semver_cmp[:valid] ? 'online' : 'offline' %>"><%= @semver_cmp[:valid] ? @semver_cmp[:relation] : 'Invalid' %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_semver_compare_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+    <label style="margin:0">Version A <input type="text" name="version_a" value="<%= @version_a %>" style="width:120px;font-family:monospace" /></label>
+    <label style="margin:0">Version B <input type="text" name="version_b" value="<%= @version_b %>" style="width:120px;font-family:monospace" /></label>
+    <button type="submit" class="btn btn-primary btn-sm">Compare</button>
+  </form>
+
+  <div class="panel">
+    <% if @semver_cmp[:valid] %>
+      <p><code><%= @semver_cmp[:version_a] %></code> is <strong><%= @semver_cmp[:relation].tr("_", " ") %></strong> <code><%= @semver_cmp[:version_b] %></code> (cmp: <code><%= @semver_cmp[:comparison] %></code>)</p>
+    <% else %>
+      <p class="muted"><%= @semver_cmp[:error] %></p>
+    <% end %>
+  </div>
+</section>

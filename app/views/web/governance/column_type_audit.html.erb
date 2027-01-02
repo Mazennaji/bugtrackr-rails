@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Column Type Auditor</h2>
+    <span class="status-pill online"><%= @col_types[:total_columns] %> columns · <%= @col_types[:type_count] %> types</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <div class="panel">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Column Type</th>
+          <th>Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @col_types[:types].each do |row| %>
+          <tr>
+            <td><code><%= row[:type] %></code></td>
+            <td><strong><%= row[:count] %></strong></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -34,6 +34,7 @@ Rails.application.routes.draw do
     get "status/info.json", to: "home#status_info_json"
     get "status/version.json", to: "home#status_version_json"
     get "status/metrics.json", to: "home#status_metrics_json"
+    get "status/build.json", to: "home#status_build_json"
     get "status.txt", to: "home#status_txt"
     get "docs", to: "docs#index"
     get "docs/postman", to: "docs#postman_collection", as: :docs_postman
@@ -551,6 +552,11 @@ Rails.application.routes.draw do
     get "regex_tester_tool", to: "governance#regex_tester_tool", as: :regex_tester_tool
     get "hash_digest_tool", to: "governance#hash_digest_tool", as: :hash_digest_tool
     get "cidr_range_tool", to: "governance#cidr_range_tool", as: :cidr_range_tool
+    get "tls_header_tool", to: "governance#tls_header_tool", as: :tls_header_tool
+    get "column_type_audit", to: "governance#column_type_audit", as: :column_type_audit
+    get "uuid_v4_tool", to: "governance#uuid_v4_tool", as: :uuid_v4_tool
+    get "json_pretty_tool", to: "governance#json_pretty_tool", as: :json_pretty_tool
+    get "semver_compare_tool", to: "governance#semver_compare_tool", as: :semver_compare_tool
     get "search", to: "workspace#search"
     get "search/export_csv", to: "workspace#export_search_csv", as: :export_search_csv
     get "bookmarks", to: "workspace#bookmarks"
@@ -648,6 +654,7 @@ Rails.application.routes.draw do
       get "sprint_stats", to: "metrics#sprint_stats"
       get "label_stats", to: "metrics#label_stats"
       get "watcher_stats", to: "metrics#watcher_stats"
+      get "activity_counts", to: "metrics#activity_counts"
       post "debug/echo", to: "debug#echo"
       post "auth/register", to: "auth#register"
       post "auth/login",    to: "auth#login"

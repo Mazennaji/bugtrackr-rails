@@ -1994,4 +1994,34 @@ class Web::GovernanceController < Web::BaseController
     @cidr_input = params[:cidr].presence || "10.0.0.0/24"
     @cidr_res = CidrRangeCalculator.new(cidr: @cidr_input).call
   end
+
+  def tls_header_tool
+    @tls = StrictTransportInspector.new(
+      max_age: params[:max_age].presence || 31_536_000,
+      include_subdomains: params[:include_subdomains] != "0",
+      cross_domain: params[:cross_domain].presence || "none"
+    ).call
+  end
+
+  def column_type_audit
+    @col_types = ColumnTypeAuditor.new.call
+  end
+
+  def uuid_v4_tool
+    @uuid_res = UuidV4GeneratorTool.new(
+      count: params[:count].presence || 5,
+      uppercase: params[:uppercase] == "1"
+    ).call
+  end
+
+  def json_pretty_tool
+    @raw_json = params[:raw_json].presence || '{"service":"bugtrackr","status":"ok"}'
+    @json_pretty = JsonPrettyFormatter.new(raw_json: @raw_json, indent: params[:indent].presence || 2).call
+  end
+
+  def semver_compare_tool
+    @version_a = params[:version_a].presence || "2.1.0"
+    @version_b = params[:version_b].presence || "2.0.0"
+    @semver_cmp = SemverComparatorTool.new(version_a: @version_a, version_b: @version_b).call
+  end
 end

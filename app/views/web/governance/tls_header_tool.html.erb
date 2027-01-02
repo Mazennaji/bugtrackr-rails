@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>TLS &amp; Cross-Domain Header Tool</h2>
+    <span class="status-pill online">max-age=<%= @tls[:max_age] %></span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_tls_header_tool_path %>" class="panel" style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+    <label style="margin:0">Max-Age (s) <input type="number" name="max_age" value="<%= @tls[:max_age] %>" min="0" style="width:120px" /></label>
+    <label style="margin:0"><input type="checkbox" name="include_subdomains" value="1" <%= 'checked' if params[:include_subdomains] != '0' %> /> includeSubDomains</label>
+    <label style="margin:0">Cross-Domain
+      <select name="cross_domain">
+        <% StrictTransportInspector::CROSS_DOMAIN_POLICIES.each do |pol| %>
+          <option value="<%= pol %>" <%= 'selected' if @tls[:cross_domain] == pol %>><%= pol %></option>
+        <% end %>
+      </select>
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Generate Headers</button>
+  </form>
+
+  <div class="panel stack">
+    <% @tls[:headers].each do |header| %>
+      <input type="text" value="<%= header %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" />
+    <% end %>
+  </div>
+</section>
