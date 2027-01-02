@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Regex Tester Tool</h2>
+    <span class="status-pill <%= @regex_res[:valid] && @regex_res[:matched] ? 'online' : 'offline' %>">
+      <%= @regex_res[:valid] ? (@regex_res[:matched] ? 'Matched' : 'No Match') : 'Invalid' %>
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_regex_tester_tool_path %>" class="panel stack">
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap">
+      <label style="margin:0;flex:1">Pattern <input type="text" name="pattern" value="<%= @regex_pattern %>" style="width:100%;font-family:monospace" /></label>
+      <label style="margin:0;flex:1">Sample Text <input type="text" name="text" value="<%= @regex_text %>" style="width:100%;font-family:monospace" /></label>
+      <button type="submit" class="btn btn-primary btn-sm">Test Regex</button>
+    </div>
+  </form>
+
+  <div class="panel">
+    <% if @regex_res[:valid] %>
+      <p>Full match: <code><%= @regex_res[:full_match] || "none" %></code></p>
+      <p>Captures: <code><%= @regex_res[:captures].inspect %></code></p>
+    <% else %>
+      <p class="muted"><%= @regex_res[:error] %></p>
+    <% end %>
+  </div>
+</section>

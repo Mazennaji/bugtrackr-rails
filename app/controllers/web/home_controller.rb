@@ -178,4 +178,13 @@ class Web::HomeController < Web::BaseController
     latest = ActiveRecord::Base.connection.select_value("SELECT MAX(version) FROM schema_migrations")
     render json: { service: "bugtrackr", api_version: "v1", schema_version: latest.to_s }, status: :ok
   end
+
+  def status_metrics_json
+    render json: {
+      service: "bugtrackr",
+      tables_count: ActiveRecord::Base.connection.tables.size,
+      services_count: Dir.glob(Rails.root.join("app/services/*.rb")).size,
+      timestamp: Time.current.iso8601
+    }, status: :ok
+  end
 end

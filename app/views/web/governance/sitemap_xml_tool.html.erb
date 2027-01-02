@@ -1,0 +1,27 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Sitemap XML Generator</h2>
+    <span class="status-pill online"><%= @sitemap[:url_count] %> URLs</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_sitemap_xml_tool_path %>" class="panel stack">
+    <div style="display:flex;gap:0.75rem;align-items:center">
+      <label style="margin:0">Priority <input type="text" name="priority" value="<%= @priority_input %>" style="width:80px;font-family:monospace" /></label>
+      <button type="submit" class="btn btn-primary btn-sm">Generate XML</button>
+    </div>
+    <label>URLs (one per line)
+      <textarea name="urls_text" rows="4" style="font-family:monospace;font-size:0.8rem"><%= @urls_input %></textarea>
+    </label>
+  </form>
+
+  <div class="panel stack">
+    <label>sitemap.xml
+      <textarea rows="8" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem"><%= @sitemap[:xml] %></textarea>
+    </label>
+  </div>
+</section>

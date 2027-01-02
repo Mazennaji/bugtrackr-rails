@@ -1,0 +1,26 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <h2>Hash Digest Generator</h2>
+    <span class="status-pill online"><%= @digest[:length] %> bytes</span>
+  </div>
+  <div class="topbar-actions">
+    <a href="<%= web_commands_path %>" class="btn btn-secondary btn-sm" style="text-decoration:none">Tools Hub</a>
+  </div>
+</header>
+
+<section class="view-pane stack">
+  <form method="get" action="<%= web_hash_digest_tool_path %>" class="panel stack">
+    <label>Input Text
+      <textarea name="text" rows="3" style="font-family:monospace;font-size:0.8rem"><%= @digest_input %></textarea>
+    </label>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Compute Digests</button>
+    </div>
+  </form>
+
+  <div class="panel stack">
+    <label>SHA-256 <input type="text" value="<%= @digest[:sha256] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" /></label>
+    <label>SHA-512 <input type="text" value="<%= @digest[:sha512] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" /></label>
+    <label>MD5 <input type="text" value="<%= @digest[:md5] %>" readonly onclick="this.select()" style="font-family:monospace;font-size:0.8rem" /></label>
+  </div>
+</section>
