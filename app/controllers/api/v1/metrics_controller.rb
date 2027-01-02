@@ -194,4 +194,15 @@ class Api::V1::MetricsController < ApplicationController
       inactive_webhooks: total - active
     }
   end
+
+  def worklog_stats
+    total = Worklog.count
+    total_minutes = Worklog.sum(:minutes)
+    avg_minutes = total.positive? ? (total_minutes.to_f / total).round(2) : 0.0
+    render json: {
+      worklogs_total: total,
+      total_minutes: total_minutes,
+      avg_minutes: avg_minutes
+    }
+  end
 end

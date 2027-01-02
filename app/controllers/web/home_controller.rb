@@ -153,4 +153,8 @@ class Web::HomeController < Web::BaseController
   def alive_json
     render json: { alive: true, service: "bugtrackr" }, status: :ok
   end
+
+  def status_up_json
+    render json: { up: true, timestamp: Time.current.iso8601 }, status: :ok
+  end
 end

@@ -921,4 +921,34 @@ RSpec.describe "Interactive Website Features", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to have_key("webhooks_total")
   end
+
+  it "supports referrer policy builder, table naming audit, json remap, md stats, month bounds, status/up.json, and api worklog stats" do
+    get "/referrer_policy_tool", params: { policy: "no-referrer", camera: "1" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Referrer-Policy: no-referrer")
+
+    get "/table_naming_audit"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Table Naming Auditor")
+
+    get "/json_remap", params: { raw_json: '{"a": 1}', from_key: "a", to_key: "b" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("&quot;b&quot;: 1")
+
+    get "/md_stats", params: { markdown: "# Hello\n- Item" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Markdown Stats Analyzer")
+
+    get "/month_bounds", params: { month: "2027-01" }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("2027-01-31")
+
+    get "/status/up.json"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["up"]).to be(true)
+
+    get "/api/v1/worklog_stats"
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to have_key("worklogs_total")
+  end
 end

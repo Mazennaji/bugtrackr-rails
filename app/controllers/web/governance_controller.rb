@@ -1807,4 +1807,32 @@ class Web::GovernanceController < Web::BaseController
       count: params[:count].presence || 5
     ).call
   end
+
+  def referrer_policy_tool
+    @referrer_policy = ReferrerPolicyBuilder.new(
+      policy: params[:policy].presence || "strict-origin-when-cross-origin",
+      camera: params[:camera] == "1",
+      microphone: params[:microphone] == "1"
+    ).call
+  end
+
+  def table_naming_audit
+    @table_audit = TableNamingAuditor.new.call
+  end
+
+  def json_remap
+    @raw_json = params[:raw_json].presence || '{"old_key": 1, "status": "open"}'
+    @from_key = params[:from_key].presence || "old_key"
+    @to_key = params[:to_key].presence || "new_key"
+    @json_remap = JsonKeyRemapper.new(raw_json: @raw_json, from_key: @from_key, to_key: @to_key).call
+  end
+
+  def md_stats
+    @markdown_input = params[:markdown].presence || "# Release Notes\n- Fixed login\n[Changelog](https://example.com)"
+    @md_stats = MarkdownStatsAnalyzer.new(markdown: @markdown_input).call
+  end
+
+  def month_bounds
+    @month_bounds = MonthBoundsCalculator.new(month_str: params[:month]).call
+  end
 end
